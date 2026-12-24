@@ -257,7 +257,9 @@ body:has(#menu:not(.hide)) main{max-width:1100px;padding:18px 28px 48px}
 
 /* ---------- левая колонка: наставник Бип ---------- */
 .side{display:flex;flex-direction:column;gap:12px;min-width:0;margin-top:16px}
-.lesson-id{min-width:0}
+.lesson-head{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0}
+.lesson-head .robot{width:62px;height:72px;flex:none}
+.lesson-id{min-width:0;flex:1 1 auto}
 .lesson-kicker{display:block;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.4}
 .lesson-id h1{margin:4px 0 4px;font-size:clamp(22px,2.4vw,28px);font-weight:800;color:var(--text)}
 .lesson-id p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
@@ -290,21 +292,27 @@ body:has(#menu:not(.hide)) main{max-width:1100px;padding:18px 28px 48px}
 
 /* поле робота — чёткий учебный чертёж */
 .fw{display:grid;grid-template-columns:20px max-content;grid-template-rows:18px auto;width:max-content;max-width:100%;overflow-x:auto;color:var(--muted)}
-.fw .cols{grid-column:2;display:grid;grid-template-columns:repeat(var(--w,5),34px);gap:1px;padding:0 2px}
-.fw .rows{grid-row:2;display:grid;grid-template-rows:repeat(var(--h,4),34px);gap:1px;padding:2px 0}
+.fw .cols{grid-column:2;display:grid;grid-template-columns:repeat(var(--w,5),34px);gap:0;padding:0 2px}
+.fw .rows{grid-row:2;display:grid;grid-template-rows:repeat(var(--h,4),34px);gap:0;padding:2px 0}
 .fw .cols b,.fw .rows b{display:grid;place-items:center;font-size:11px;font-weight:700;font-family:var(--mono);font-variant-numeric:tabular-nums;line-height:1}
-.field{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(var(--w,5),34px);gap:1px;background:#cbd3e1;padding:0;border:2px solid #1e293b;border-radius:2px;width:max-content;box-sizing:content-box}
-:root[data-theme="dark"] .field{background:#475569;border-color:#94a3b8}
-.field i{width:34px;height:34px;background:#ffffff;display:grid;place-items:center;position:relative}
+.field{position:relative;grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(var(--w,5),34px);gap:0;background:#ffffff;padding:0;border:2px solid #1e293b;border-radius:2px;width:max-content;box-sizing:content-box}
+:root[data-theme="dark"] .field{background:#ffffff;border-color:#94a3b8}
+.field i{width:34px;height:34px;background:#ffffff;display:grid;place-items:center;position:relative;border-right:1px solid #cbd3e1;border-bottom:1px solid #cbd3e1}
+.field i.last-c{border-right:0}
+.field i.last-r{border-bottom:0}
 .field i.wall{background:#edf1f6}
-.field i.wall-in{background:repeating-linear-gradient(-45deg,#334155,#334155 4px,#475569 4px,#475569 8px)}
+.field i.wall-in{background:repeating-linear-gradient(-45deg,#334155,#334155 4px,#475569 4px,#475569 8px);border-color:rgba(15,23,42,.35)}
+.field .walls-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;display:block;overflow:visible}
+.field .walls-svg path{fill:none;stroke:#111827;stroke-width:3px;stroke-linecap:square;vector-effect:non-scaling-stroke}
+.field .walls-svg path.edge-wall{stroke:#0f172a;stroke-width:3px;stroke-linecap:square;vector-effect:non-scaling-stroke}
 .field i.goal::before{content:"";width:12px;height:12px;background:#0f9d58;border-radius:2px}
 .field i.full{background:#e6f7ee}
 .field i.full::before{content:"";background:#0f9d58;width:30px;height:30px;border-radius:1px}
 .field i.target::after{content:"";position:absolute;left:5px;top:6px;width:6px;height:6px;background:#0f172a;border-radius:1px}
 .field i.bot.goal:not(.full)::before{opacity:.55}
 .field i.bot.full::before{opacity:.95}
-.field i.bot::after{content:"";position:absolute;inset:1px;width:auto;height:auto;z-index:2;animation:drive var(--ms,0s) ease-in-out;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><g fill='none' stroke='%232563eb' stroke-width='1.8' stroke-linecap='round'><path d='M16 5.5a6 6 0 0 1 8 0'/><path d='M13.5 2.5a10 10 0 0 1 13 0'/></g><circle cx='20' cy='24' r='14.5' fill='%23dbeafe' stroke='%231e3a8a' stroke-width='2.2'/><path d='M7.5 22.5c4-1.5 7-1.5 9.5 0M23 22.5c2.5-1.5 5.5-1.5 9.5 0' fill='none' stroke='%231e3a8a' stroke-width='1.6' stroke-linecap='round'/><circle cx='20' cy='20.5' r='3' fill='%232563eb' stroke='%231e3a8a' stroke-width='1.4'/><circle cx='20' cy='20.5' r='1' fill='%23ffffff'/><rect x='16.5' y='27' width='7' height='6.5' rx='3.2' fill='%23eff6ff' stroke='%231e3a8a' stroke-width='1.5'/><circle cx='20' cy='30.2' r='1.4' fill='%232563eb'/></svg>") center/contain no-repeat}
+.field i.bot::after{content:"";position:absolute;inset:1px;width:auto;height:auto;z-index:2;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><g fill='none' stroke='%232563eb' stroke-width='1.8' stroke-linecap='round'><path d='M16 5.5a6 6 0 0 1 8 0'/><path d='M13.5 2.5a10 10 0 0 1 13 0'/></g><circle cx='20' cy='24' r='14.5' fill='%23dbeafe' stroke='%231e3a8a' stroke-width='2.2'/><path d='M7.5 22.5c4-1.5 7-1.5 9.5 0M23 22.5c2.5-1.5 5.5-1.5 9.5 0' fill='none' stroke='%231e3a8a' stroke-width='1.6' stroke-linecap='round'/><circle cx='20' cy='20.5' r='3' fill='%232563eb' stroke='%231e3a8a' stroke-width='1.4'/><circle cx='20' cy='20.5' r='1' fill='%23ffffff'/><rect x='16.5' y='27' width='7' height='6.5' rx='3.2' fill='%23eff6ff' stroke='%231e3a8a' stroke-width='1.5'/><circle cx='20' cy='30.2' r='1.4' fill='%232563eb'/></svg>") center/contain no-repeat}
+.field i.bot.move::after{animation:drive var(--ms,.18s) ease-out both;will-change:transform}
 .field i.crashed{background:#fee2e2}
 :root[data-theme="dark"] .field i.crashed{background:rgba(239,68,68,.22)}
 .field i.crash-up{box-shadow:inset 0 4px 0 #dc2626}
@@ -312,8 +320,8 @@ body:has(#menu:not(.hide)) main{max-width:1100px;padding:18px 28px 48px}
 .field i.crash-left{box-shadow:inset 4px 0 0 #dc2626}
 .field i.crash-right{box-shadow:inset -4px 0 0 #dc2626}
 .field i.bot.crashed::after{filter:drop-shadow(0 0 3px rgba(220,38,38,.7))}
-@keyframes drive{from{transform:translate(var(--dx,0px),var(--dy,0px))}}
-@media (prefers-reduced-motion:reduce){.field i.bot::after{animation:none!important}}
+@keyframes drive{from{transform:translate(var(--dx,0px),var(--dy,0px))}to{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){.field i.bot::after,.field i.bot.move::after{animation:none!important}}
 
 .ba{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-start}
 .ba>div{min-width:0;max-width:100%}
@@ -332,6 +340,12 @@ body:has(#menu:not(.hide)) main{max-width:1100px;padding:18px 28px 48px}
 .cases.compact .case-head{margin-bottom:4px;font-size:12px}
 .cases.compact .ba{gap:8px 12px}
 .cases.compact .ba .lab{margin-bottom:3px;font-size:11px}
+.demo-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.demo-tabs button{background:var(--surface-soft);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:600 12.5px/1.25 var(--font);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.demo-tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.demo-cases .case-row{cursor:pointer}
+.demo-cases .case-row.is-active{border-color:var(--accent);background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface-soft))}
+.demo-cases .case-row.is-active .case-st{color:var(--accent)}
 
 /* код, вывод и подсказки */
 pre{margin:0;font-family:var(--mono);font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
@@ -395,6 +409,16 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
 .out.err .err-why{color:var(--bad)}
 .out .err-tip{margin-top:4px;font-family:var(--font);font-size:13px;font-weight:500;line-height:1.4;color:var(--muted);white-space:pre-wrap;overflow-wrap:break-word}
 .out .err-tip code{font-family:var(--mono);font-size:.92em;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--accent);font-weight:600}
+.out-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.fix-btn{background:var(--surface);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:8px;padding:5px 10px;font-family:var(--font);font-size:12.5px;font-weight:700;cursor:pointer;line-height:1.25}
+.fix-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+.hint-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hint-btn{background:var(--surface-soft);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-family:var(--font);font-size:12.5px;font-weight:700;cursor:pointer;line-height:1.25}
+.hint-btn:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.hint-btn:disabled{opacity:.5;cursor:default}
+.hint-box{margin-top:6px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));border:1px dashed color-mix(in srgb,var(--accent) 38%,var(--line));font-size:13px;line-height:1.45;color:var(--text)}
+.hint-box b{color:var(--accent)}
+.hint-box pre{margin:6px 0 0;padding:8px 10px;border-radius:7px;background:var(--code);color:var(--code-t);font-family:var(--mono);font-size:13px;line-height:1.48;overflow-x:auto;white-space:pre}
 .verdict{font-weight:700;font-size:14px;border-radius:8px;padding:7px 10px;margin-bottom:6px;white-space:normal}
 .verdict.yes{background:var(--good-soft);color:var(--good);border:1px solid var(--good-line)}
 .verdict.no{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad-line)}
@@ -545,53 +569,99 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
   #lesson .top{grid-column:1/-1;grid-row:1}
   #lesson .side{--side-k:1;--side-lh:1.54;--side-pad:16px;--side-gap:12px;grid-column:1;grid-row:2;align-self:stretch;min-height:0;max-height:100%;margin:0;overflow-y:auto;overflow-x:hidden;gap:var(--side-gap);scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;padding-right:2px}
   #lesson .side>*{flex:none}
-  #lesson .side[data-no-robot="1"] .scene>.robot{display:none}
-  #lesson .lesson-kicker{font-size:max(11px,calc(12.5px * var(--side-k)))}
-  #lesson .lesson-id h1{margin:calc(4px * var(--side-k)) 0 calc(3px * var(--side-k));font-size:clamp(20px,calc(27px * var(--side-k)),30px);line-height:1.12}
-  #lesson .lesson-id p{font-size:calc(13.5px * var(--side-k));line-height:1.38}
-  #lesson .scene{gap:calc(10px * var(--side-k))}
+  #lesson .lesson-head{gap:calc(10px * var(--side-k))}
+  #lesson .lesson-head .robot{width:max(44px,calc(60px * var(--side-k)));height:max(50px,calc(70px * var(--side-k)))}
+  #lesson .lesson-kicker{font-size:max(10.5px,calc(12.5px * var(--side-k)));line-height:1.25}
+  #lesson .lesson-id h1{margin:calc(3px * var(--side-k)) 0 calc(2px * var(--side-k));font-size:clamp(18px,calc(27px * var(--side-k)),30px);line-height:1.1}
+  #lesson .lesson-id p{font-size:max(11px,calc(13.5px * var(--side-k)));line-height:1.3}
+  #lesson .scene{gap:calc(8px * var(--side-k))}
   #lesson .scene .robot{width:calc(68px * var(--side-k));height:calc(80px * var(--side-k))}
-  #lesson .scene .bubble{min-height:calc(1em * var(--side-lh) + var(--side-pad) * var(--side-k) * 2);padding:calc(var(--side-pad) * var(--side-k)) calc(18px * var(--side-k));font-size:calc(14.5px * var(--side-k));line-height:var(--side-lh)}
+  #lesson .scene .bubble{min-height:calc(1em * var(--side-lh) + var(--side-pad) * var(--side-k) * 2);padding:calc(var(--side-pad) * var(--side-k)) calc(18px * var(--side-k));font-size:max(11px,calc(14.5px * var(--side-k)));line-height:var(--side-lh)}
   #lesson .meter{font-size:max(11px,calc(12.5px * var(--side-k)))}
+  #lesson .side[data-dense="1"]{--side-gap:6px;--side-pad:9px}
+  #lesson .side[data-dense="1"] .lesson-head .robot{width:40px;height:46px}
+  #lesson .side[data-dense="1"] .lesson-id h1{font-size:18px;margin:1px 0}
+  #lesson .side[data-dense="1"] .lesson-id p{font-size:11.5px;line-height:1.22}
+  #lesson .side[data-dense="1"] .scene .bubble{padding:8px 12px;font-size:11px;line-height:1.24}
 
-  #lesson #panel{--panel-k:1;--cell:32px;--demo-cell:36px;--ta-max:190px;grid-column:2;grid-row:2;align-self:stretch;display:flex;flex-direction:column;min-height:0;max-height:100%;overflow:hidden;margin:0;padding:calc(14px + 10px * var(--panel-k)) calc(16px + 10px * var(--panel-k)) calc(12px + 8px * var(--panel-k))}
+  #lesson #panel{--panel-k:1;--cell:30px;--demo-cell:34px;--ta-max:190px;grid-column:2;grid-row:2;align-self:stretch;display:flex;flex-direction:column;min-height:0;max-height:100%;overflow:hidden;margin:0;padding:calc(10px + 12px * var(--panel-k)) calc(12px + 12px * var(--panel-k)) calc(9px + 10px * var(--panel-k))}
   #lesson #panel>.panel-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;padding-right:2px}
   #lesson #panel>.res{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;padding:calc(2px + 4px * var(--panel-k)) 2px}
   #lesson #panel>.panel-body:has(>.work.demo){display:flex;flex-direction:column}
   #lesson #panel>.panel-body>.work.demo{margin-block:auto}
   #lesson #panel>.panel-body>.work.demo.field-stage{flex:1 1 auto;margin-block:0;align-items:center;justify-content:center}
-  #lesson #panel>.row{flex:none;margin-top:calc(10px + 6px * var(--panel-k));padding-top:calc(10px + 4px * var(--panel-k))}
-  #panel .row .btn{padding:calc(8px + 3px * var(--panel-k)) calc(16px + 4px * var(--panel-k));font-size:calc(14px + 1.5px * var(--panel-k))}
-  #panel .task{margin-bottom:calc(8px + 8px * var(--panel-k));padding:calc(9px + 5px * var(--panel-k)) calc(12px + 4px * var(--panel-k));font-size:calc(13.5px + 1.5px * var(--panel-k));line-height:calc(1.34 + .18 * var(--panel-k))}
-  #panel .lab{margin:calc(5px + 5px * var(--panel-k)) 0 calc(3px + 3px * var(--panel-k));font-size:max(11px,calc(11px + 1px * var(--panel-k)))}
-  #panel .keys{margin:0 0 calc(4px + 4px * var(--panel-k));gap:calc(4px + 1px * var(--panel-k))}
-  #panel .keys button{padding:calc(3px + 2px * var(--panel-k)) calc(7px + 2px * var(--panel-k));font-size:calc(11.5px + 1px * var(--panel-k))}
-  #panel textarea,#panel .ed-wrap .ed-hl{min-height:calc(72px + 24px * var(--panel-k));max-height:var(--ta-max);padding:calc(8px + 4px * var(--panel-k)) calc(10px + 4px * var(--panel-k));font-size:calc(13px + 1.5px * var(--panel-k));line-height:calc(1.38 + .15 * var(--panel-k))}
-  #panel .out{min-height:calc(36px + 10px * var(--panel-k));padding:calc(6px + 4px * var(--panel-k)) calc(9px + 3px * var(--panel-k))}
-  #panel .out pre,#panel .code pre{font-size:calc(12.5px + 2px * var(--panel-k));line-height:calc(1.35 + .18 * var(--panel-k))}
-  #panel .out .err-why{font-size:calc(12px + 1.5px * var(--panel-k))}
-  #panel .out .err-tip{font-size:calc(11.5px + 1.5px * var(--panel-k))}
-  #panel .code{padding:calc(8px + 4px * var(--panel-k)) calc(10px + 4px * var(--panel-k))}
-  #panel .verdict{padding:calc(5px + 2px * var(--panel-k)) calc(8px + 2px * var(--panel-k));font-size:calc(12.5px + 1.5px * var(--panel-k));margin-bottom:calc(4px + 3px * var(--panel-k))}
-  #panel .why{margin-top:calc(6px + 4px * var(--panel-k));padding:calc(7px + 3px * var(--panel-k)) calc(10px + 2px * var(--panel-k));min-height:calc(36px + 10px * var(--panel-k));font-size:calc(12.5px + 1.5px * var(--panel-k))}
-  #panel .ctl{margin-top:calc(6px + 4px * var(--panel-k))}
-  #panel .ctl .demo-btn{padding:calc(7px + 3px * var(--panel-k)) calc(10px + 2px * var(--panel-k));font-size:calc(12.5px + 1.5px * var(--panel-k))}
-  #panel .notes li{padding:calc(4px + 4px * var(--panel-k)) 2px;font-size:calc(12.5px + 1.5px * var(--panel-k))}
-  #panel .ba{gap:calc(8px + 6px * var(--panel-k)) calc(12px + 8px * var(--panel-k))}
-  #panel .work.task-work .fw{grid-template-columns:18px max-content;grid-template-rows:16px auto}
+  #lesson #panel>.row{flex:none;margin-top:calc(7px + 8px * var(--panel-k));padding-top:calc(7px + 6px * var(--panel-k))}
+  #panel .row .btn{padding:calc(6px + 5px * var(--panel-k)) calc(14px + 6px * var(--panel-k));font-size:calc(13px + 2.5px * var(--panel-k))}
+  #panel .task{margin-bottom:calc(6px + 10px * var(--panel-k));padding:calc(7px + 7px * var(--panel-k)) calc(10px + 6px * var(--panel-k));font-size:calc(12.5px + 2.5px * var(--panel-k));line-height:calc(1.26 + .24 * var(--panel-k))}
+  #panel .lab{margin:calc(3px + 6px * var(--panel-k)) 0 calc(2px + 4px * var(--panel-k));font-size:max(10px,calc(10.5px + 1.5px * var(--panel-k)))}
+  #panel .keys{margin:0 0 calc(3px + 5px * var(--panel-k));gap:calc(3px + 2px * var(--panel-k))}
+  #panel .keys button{padding:calc(2px + 3px * var(--panel-k)) calc(6px + 3px * var(--panel-k));font-size:calc(11px + 1.5px * var(--panel-k))}
+  #panel textarea,#panel .ed-wrap .ed-hl{min-height:calc(62px + 34px * var(--panel-k));max-height:var(--ta-max);padding:calc(6px + 6px * var(--panel-k)) calc(8px + 6px * var(--panel-k));font-size:calc(12.5px + 2px * var(--panel-k));line-height:calc(1.3 + .22 * var(--panel-k))}
+  #panel .out{min-height:calc(30px + 14px * var(--panel-k));padding:calc(5px + 5px * var(--panel-k)) calc(8px + 4px * var(--panel-k))}
+  #panel .out pre,#panel .code pre{font-size:calc(11.5px + 3px * var(--panel-k));line-height:calc(1.28 + .24 * var(--panel-k))}
+  #panel .out .err-why{font-size:calc(11.5px + 2px * var(--panel-k));line-height:1.3}
+  #panel .out .err-tip{margin-top:calc(2px + 2px * var(--panel-k));font-size:calc(11px + 2px * var(--panel-k));line-height:1.28}
+  #panel .out-actions{margin-top:calc(4px + 4px * var(--panel-k));gap:calc(4px + 2px * var(--panel-k))}
+  #panel .fix-btn{padding:calc(3px + 2px * var(--panel-k)) calc(8px + 2px * var(--panel-k));font-size:calc(11px + 1.5px * var(--panel-k))}
+  #panel .hint-bar{margin-top:calc(4px + 3px * var(--panel-k));gap:calc(4px + 2px * var(--panel-k))}
+  #panel .hint-btn{padding:calc(3px + 2px * var(--panel-k)) calc(8px + 2px * var(--panel-k));font-size:calc(11px + 1.5px * var(--panel-k))}
+  #panel .hint-box{margin-top:calc(4px + 3px * var(--panel-k));padding:calc(5px + 3px * var(--panel-k)) calc(8px + 2px * var(--panel-k));font-size:calc(11.5px + 1.5px * var(--panel-k));line-height:1.32}
+  #panel .hint-box pre{margin-top:4px;padding:calc(5px + 3px * var(--panel-k)) calc(7px + 3px * var(--panel-k));font-size:calc(11.5px + 1.5px * var(--panel-k));line-height:1.32}
+  #panel .code{padding:calc(6px + 6px * var(--panel-k)) calc(8px + 6px * var(--panel-k))}
+  #panel .verdict{padding:calc(4px + 3px * var(--panel-k)) calc(7px + 3px * var(--panel-k));font-size:calc(11.5px + 2.5px * var(--panel-k));margin-bottom:calc(3px + 4px * var(--panel-k))}
+  #panel .why{margin-top:calc(4px + 6px * var(--panel-k));padding:calc(5px + 5px * var(--panel-k)) calc(8px + 4px * var(--panel-k));min-height:calc(30px + 14px * var(--panel-k));font-size:calc(11.5px + 2.5px * var(--panel-k));line-height:1.32}
+  #panel .ctl{margin-top:calc(4px + 6px * var(--panel-k))}
+  #panel .ctl .demo-btn{padding:calc(5px + 4px * var(--panel-k)) calc(8px + 4px * var(--panel-k));font-size:calc(11.5px + 2.5px * var(--panel-k))}
+  #panel .notes li{padding:calc(3px + 4px * var(--panel-k)) 2px;font-size:calc(11.5px + 2.5px * var(--panel-k));line-height:1.32}
+  #panel .ba{gap:calc(4px + 8px * var(--panel-k)) calc(8px + 10px * var(--panel-k))}
+  #panel .demo-tabs{gap:calc(4px + 2px * var(--panel-k));margin:0 0 calc(4px + 4px * var(--panel-k))}
+  #panel .demo-tabs button{padding:calc(3px + 2px * var(--panel-k)) calc(7px + 3px * var(--panel-k));font-size:calc(11px + 1.5px * var(--panel-k))}
+  #panel .cases{gap:calc(4px + 6px * var(--panel-k))}
+  #panel .cases.compact{gap:calc(4px + 3px * var(--panel-k))}
+  #panel .cases.cases-3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(4px + 3px * var(--panel-k))}
+  #panel .cases.cases-3>.case-row:last-child{grid-column:1/-1;justify-self:center;width:max-content;max-width:100%}
+  #panel .cases.compact .ba{flex-wrap:nowrap;gap:calc(4px + 4px * var(--panel-k)) calc(6px + 6px * var(--panel-k))}
+  #panel .cases.cases-3 .case-row{padding:calc(4px + 3px * var(--panel-k)) calc(6px + 4px * var(--panel-k));min-width:0}
+  #panel .cases.cases-3 .ba{justify-content:center}
+  #panel .case-row{padding:calc(5px + 4px * var(--panel-k)) calc(7px + 4px * var(--panel-k))}
+  #panel .cases.compact .case-row{padding:calc(4px + 3px * var(--panel-k)) calc(6px + 3px * var(--panel-k))}
+  #panel .case-head{margin-bottom:calc(2px + 3px * var(--panel-k));gap:5px;font-size:max(10.5px,calc(10.5px + 2px * var(--panel-k)));flex-wrap:wrap}
+  #panel .case-head .case-st{font-size:max(10px,calc(10px + 1.5px * var(--panel-k)))}
+  #panel .cases.compact .ba .lab{margin-bottom:2px;font-size:max(9.5px,calc(9.5px + 1.5px * var(--panel-k)))}
+  @container (min-width:740px){
+    #panel .work.task-work:not(.one):has(.cases:not(.cases-3)){grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+    #panel .work.task-work:not(.one):has(.cases-3){grid-template-columns:minmax(0,.96fr) minmax(0,1.24fr)}
+    #panel .work.demo:not(.one):not(.field-stage):has(.cases-3){grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr)}
+  }
+  #panel .work.task-work:not(.one)>.work-col:first-child{padding-left:calc(12px + 10px * var(--panel-k))}
+  #panel .work.task-work:not(.one)>.work-col:last-child{padding-right:calc(12px + 10px * var(--panel-k))}
+  #panel .work.demo:not(.one):not(.field-stage)>.work-col:first-child{padding-right:calc(12px + 10px * var(--panel-k))}
+  #panel .work.demo:not(.one):not(.field-stage)>.work-col:last-child{padding-left:calc(12px + 10px * var(--panel-k))}
+  #panel .work.task-work .fw{grid-template-columns:calc(14px + 4px * var(--panel-k)) max-content;grid-template-rows:calc(12px + 4px * var(--panel-k)) auto;overflow:hidden}
   #panel .work.task-work .fw .cols{grid-template-columns:repeat(var(--w,5),var(--cell))}
   #panel .work.task-work .fw .rows{grid-template-rows:repeat(var(--h,4),var(--cell))}
-  #panel .work.task-work .fw .cols b,#panel .work.task-work .fw .rows b{font-size:max(10px,calc(11px * var(--panel-k)))}
+  #panel .work.task-work .fw .cols b,#panel .work.task-work .fw .rows b{font-size:max(9px,calc(11px * max(.65,var(--panel-k))))}
   #panel .work.task-work .field{grid-template-columns:repeat(var(--w,5),var(--cell))}
   #panel .work.task-work .field i{width:var(--cell);height:var(--cell)}
   #panel .work.task-work .field i.goal::before{width:calc(var(--cell) * .36);height:calc(var(--cell) * .36)}
   #panel .work.task-work .field i.full::before{width:calc(var(--cell) - 4px);height:calc(var(--cell) - 4px)}
+  #panel .work.demo:not(.field-stage) .fw{grid-template-columns:calc(14px + 4px * var(--panel-k)) max-content;grid-template-rows:calc(12px + 4px * var(--panel-k)) auto;overflow:hidden}
   #panel .work.demo:not(.field-stage) .fw .cols{grid-template-columns:repeat(var(--w,5),var(--demo-cell))}
   #panel .work.demo:not(.field-stage) .fw .rows{grid-template-rows:repeat(var(--h,4),var(--demo-cell))}
+  #panel .work.demo:not(.field-stage) .fw .cols b,#panel .work.demo:not(.field-stage) .fw .rows b{font-size:max(9px,calc(11px * max(.65,var(--panel-k))))}
   #panel .work.demo:not(.field-stage) .field{grid-template-columns:repeat(var(--w,5),var(--demo-cell))}
   #panel .work.demo:not(.field-stage) .field i{width:var(--demo-cell);height:var(--demo-cell)}
   #panel .work.demo:not(.field-stage) .field i.goal::before{width:calc(var(--demo-cell) * .36);height:calc(var(--demo-cell) * .36)}
   #panel .work.demo:not(.field-stage) .field i.full::before{width:calc(var(--demo-cell) - 4px);height:calc(var(--demo-cell) - 4px)}
+  #lesson #panel[data-dense="1"]{padding:8px 12px 7px}
+  #lesson #panel[data-dense="1"]>.row{margin-top:6px;padding-top:6px}
+  #lesson #panel[data-dense="1"] .task{margin-bottom:5px;padding:6px 9px;font-size:12px;line-height:1.22}
+  #lesson #panel[data-dense="1"] .cases.compact .case-row{padding:3px 5px}
+  #lesson #panel[data-dense="1"] .case-head{margin-bottom:2px;font-size:10px;line-height:1.15}
+  #lesson #panel[data-dense="1"] .notes li{padding:2px;font-size:11px;line-height:1.22}
+  #lesson #panel[data-dense="1"] .why{padding:4px 7px;min-height:24px;font-size:11px;line-height:1.22}
+  #lesson #panel[data-dense="1"] .out{padding:4px 7px;min-height:26px}
+  #lesson #panel[data-dense="1"] .hint-box{padding:4px 7px;font-size:11px;line-height:1.24}
   .result-hero{padding-bottom:calc(8px + 6px * var(--panel-k));margin-bottom:calc(8px + 6px * var(--panel-k))}
   .result-hero h2{font-size:calc(1.2rem + .3rem * var(--panel-k))}
   .result-grid{gap:calc(8px + 4px * var(--panel-k));margin-bottom:calc(8px + 6px * var(--panel-k))}
@@ -602,10 +672,10 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
   .sf input{padding:calc(6px + 3px * var(--panel-k)) 10px}
 }
 @media (min-width:900px) and (max-height:860px){
-  #lesson .scene>.robot{display:none}
-  #lesson .side{--side-pad:14px;--side-gap:10px}
-  #lesson .lesson-id h1{margin:2px 0;font-size:clamp(20px,2vw,26px)}
-  #lesson #panel{--ta-max:150px}
+  #lesson .lesson-head .robot{width:50px;height:58px}
+  #lesson .side{--side-pad:12px;--side-gap:9px}
+  #lesson .lesson-id h1{margin:2px 0;font-size:clamp(19px,2vw,25px)}
+  #lesson #panel{--ta-max:140px}
 }
 </style>
 </head>
@@ -681,12 +751,15 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
     <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
   </button></div>
   <div class="side">
-    <div class="lesson-id">
-      <span class="lesson-kicker" id="lessonKicker">Урок 1 из 5 · algo</span>
-      <h1 id="lessonTitle">Алгоритм</h1>
-      <p id="lessonDesc">Команды по порядку</p>
+    <div class="lesson-head">
+      <div class="lesson-id">
+        <span class="lesson-kicker" id="lessonKicker">Урок 1 из 5 · algo</span>
+        <h1 id="lessonTitle">Алгоритм</h1>
+        <p id="lessonDesc">Команды по порядку</p>
+      </div>
+      <div class="robot idle" id="r1"></div>
     </div>
-    <div class="scene"><div class="robot idle" id="r1"></div><div class="bubble" id="bubble"></div></div>
+    <div class="scene"><div class="bubble" id="bubble"></div></div>
     <div class="meter"><span id="mlab">Бип спокоен</span><div><i id="mfill"></i></div></div>
   </div>
   <div id="panel"></div>
@@ -774,6 +847,7 @@ const DIR_RU={up:'вверх',down:'вниз',left:'влево',right:'впра�
 const DIR_SIDE_RU={up:'сверху',down:'снизу',left:'слева',right:'справа'};
 const DIR_WALL={up:'wall_up()',down:'wall_down()',left:'wall_left()',right:'wall_right()'};
 const CYR_MAP={'а':'a','е':'e','о':'o','р':'p','с':'c','х':'x','у':'y','к':'k','м':'m','т':'t','н':'h','в':'b','і':'i','А':'A','Е':'E','О':'O','Р':'P','С':'C','Х':'X','У':'Y','К':'K','М':'M','Т':'T','Н':'H','В':'B','І':'I'};
+const YCUKEN_MAP={'й':'q','ц':'w','у':'e','к':'r','е':'t','н':'y','г':'u','ш':'i','щ':'o','з':'p','ф':'a','ы':'s','в':'d','а':'f','п':'g','р':'h','о':'j','л':'k','д':'l','я':'z','ч':'x','с':'c','м':'v','и':'b','т':'n','ь':'m','Й':'Q','Ц':'W','У':'E','К':'R','Е':'T','Н':'Y','Г':'U','Ш':'I','Щ':'O','З':'P','Ф':'A','Ы':'S','В':'D','А':'F','П':'G','Р':'H','О':'J','Л':'K','Д':'L','Я':'Z','Ч':'X','С':'C','М':'V','И':'B','Т':'N','Ь':'M','х':'[','ъ':']','ж':';','э':"'",'б':',','ю':'.'};
 const ALIAS_CMD={
   up:'move_up',go_up:'move_up',step_up:'move_up',moveup:'move_up',вверх:'move_up',
   down:'move_down',go_down:'move_down',step_down:'move_down',movedown:'move_down',вниз:'move_down',
@@ -788,6 +862,7 @@ function codeErr(msg,opts={}){
   e.marks=opts.marks||[];
   e.soft=!!opts.soft;
   e.tip=opts.tip||'';
+  if(opts.fix)e.fix=opts.fix;
   if(opts.wall)e.wall=true;
   if(opts.crash)e.crash=opts.crash;
   return e;
@@ -802,14 +877,35 @@ function findTokMarks(lineNo,raw,tok,fromCol=0,kind='err'){
   if(idx<0)return[];
   return mk(lineNo,idx,idx+tok.length,kind);
 }
+function stripComments(code){
+  return String(code||'').replace(/\r/g,'').split('\n').map(line=>{
+    let q=null;
+    for(let i=0;i<line.length;i++){
+      const c=line[i];
+      if(q){if(c===q)q=null;continue}
+      if(c==='"'||c==="'"){q=c;continue}
+      if(c==='#')return line.slice(0,i);
+    }
+    return line;
+  }).join('\n');
+}
+function replaceSpanFix(lineNo,raw,start,end,repl){
+  if(!lineNo||typeof raw!=='string'||start<0||end<start)return null;
+  return{line:lineNo,text:raw.slice(0,start)+repl+raw.slice(end)};
+}
+function decYcuken(word){
+  let out='';
+  for(const c of word)out+=YCUKEN_MAP[c]||c;
+  return out;
+}
 function cyrInfo(word){
-  const chars=[];let fixed='';
+  const chars=[];let fixed='';let ycuken='';
   for(let i=0;i<word.length;i++){
     const c=word[i];
-    if(/[А-Яа-яЁёІі]/.test(c)){chars.push({i,c,lat:CYR_MAP[c]||''});fixed+=CYR_MAP[c]||c}
-    else fixed+=c;
+    if(/[А-Яа-яЁёІі]/.test(c)){chars.push({i,c,lat:CYR_MAP[c]||'',key:YCUKEN_MAP[c]||''});fixed+=CYR_MAP[c]||c;ycuken+=YCUKEN_MAP[c]||c}
+    else{fixed+=c;ycuken+=c}
   }
-  return chars.length?{chars,fixed}:null;
+  return chars.length?{chars,fixed,ycuken}:null;
 }
 function suggestWord(word,pool){
   const lo=word.toLowerCase(),flat=lo.replace(/_/g,'');
@@ -829,39 +925,51 @@ function wordErr(word,lineNo,raw,col,isCall,pool=ALL_CMDS){
   const lo=word.toLowerCase(),flat=lo.replace(/_/g,'');
   const alias=ALIAS_CMD[lo]||ALIAS_CMD[flat];
   if(alias&&pool.includes(alias)&&/^[а-яё]+$/i.test(word)){
-    const fix=ROBOT_CMDS.includes(alias)||WALL_CMDS.includes(alias)?`${alias}()`:alias;
+    const fixTok=ROBOT_CMDS.includes(alias)||WALL_CMDS.includes(alias)?`${alias}()`:alias;
+    const repEnd=isCall?col+word.length+2:col+word.length;
+    const fix=raw&&raw.slice(col,repEnd).includes('(')?replaceSpanFix(lineNo,raw,col,raw.indexOf(')',col)+1,fixTok):replaceSpanFix(lineNo,raw,col,col+word.length,fixTok);
     return codeErr(
       `Строка ${lineNo}: команды в Python пишутся по-английски — «${word}» не подойдёт.`,
-      {line:lineNo,marks:mk(lineNo,col,col+word.length),soft:true,tip:`Напиши так: ${fix}`}
+      {line:lineNo,marks:mk(lineNo,col,col+word.length),soft:true,tip:`Напиши так: ${fixTok}`,fix}
     );
   }
   const ci=cyrInfo(word);
   if(ci){
     const marks=ci.chars.map(x=>({line:lineNo,start:col+x.i,end:col+x.i+1,kind:'err'}));
-    const sug=pool.includes(ci.fixed)?ci.fixed:suggestWord(ci.fixed,[...pool,...PY_WORDS]);
-    const list=ci.chars.slice(0,2).map(x=>x.lat?`«${x.c}» вместо английской «${x.lat}»`:`«${x.c}»`).join(', ');
-    const fixText=sug?(ROBOT_CMDS.includes(sug)||WALL_CMDS.includes(sug)?`${sug}()`:sug):'';
+    const fullPool=[...pool,...PY_WORDS];
+    const sugHom=pool.includes(ci.fixed)?ci.fixed:suggestWord(ci.fixed,fullPool);
+    const sugKey=fullPool.includes(ci.ycuken)?ci.ycuken:suggestWord(ci.ycuken,fullPool);
+    const isHom=ci.chars.every(x=>!!x.lat);
+    const sug=isHom?(sugHom||sugKey):(sugKey||sugHom);
+    const list=isHom
+      ?ci.chars.slice(0,2).map(x=>`«${x.c}» вместо английской «${x.lat}»`).join(', ')
+      :ci.chars.slice(0,2).map(x=>x.key?`«${x.c}»→«${x.key}»`:`«${x.c}»`).join(', ');
+    const fixText=sug?(isCall&&(ROBOT_CMDS.includes(sug)||WALL_CMDS.includes(sug))?`${sug}()`:sug):'';
+    const fix=sug?replaceSpanFix(lineNo,raw,col,col+word.length,sug):null;
+    const msg=!isHom&&sugKey
+      ?`Строка ${lineNo}: похоже, включена русская раскладка — «${word}» вместо «${sug}».`
+      :`Строка ${lineNo}: в «${word}» русская раскладка (${list}).`;
     return codeErr(
-      `Строка ${lineNo}: в «${word}» русская раскладка (${list}).`,
-      {line:lineNo,marks,soft:true,tip:fixText?`Переключи раскладку на английскую и напиши: ${fixText}`:'Переключи раскладку клавиатуры на английскую.'}
+      msg,
+      {line:lineNo,marks,soft:true,tip:fixText?`Переключи раскладку на английскую и напиши: ${fixText}`:'Переключи раскладку клавиатуры на английскую.',fix}
     );
   }
   if(pool.includes(lo)&&word!==lo){
-    const fix=ROBOT_CMDS.includes(lo)||WALL_CMDS.includes(lo)?`${lo}()`:lo;
+    const fixTok=ROBOT_CMDS.includes(lo)||WALL_CMDS.includes(lo)?`${lo}()`:lo;
     return codeErr(
-      `Строка ${lineNo}: пиши «${fix}» маленькими буквами — Python различает регистр.`,
-      {line:lineNo,marks:mk(lineNo,col,col+word.length),soft:true,tip:`Исправь «${word}» на «${fix}».`}
+      `Строка ${lineNo}: пиши «${fixTok}» маленькими буквами — Python различает регистр.`,
+      {line:lineNo,marks:mk(lineNo,col,col+word.length),soft:true,tip:`Исправь «${word}» на «${fixTok}».`,fix:replaceSpanFix(lineNo,raw,col,col+word.length,lo)}
     );
   }
   const sug=suggestWord(word,pool);
   if(sug){
-    const fix=ROBOT_CMDS.includes(sug)||WALL_CMDS.includes(sug)?`${sug}()`:sug;
+    const fixTok=ROBOT_CMDS.includes(sug)||WALL_CMDS.includes(sug)?`${sug}()`:sug;
     const msg=alias
       ?`Строка ${lineNo}: такой команды «${word}» нет.`
       :`Строка ${lineNo}: похоже на опечатку в «${word}».`;
     return codeErr(
       msg,
-      {line:lineNo,marks:mk(lineNo,col,col+word.length),soft:true,tip:`Возможно, ты имел в виду «${fix}».`}
+      {line:lineNo,marks:mk(lineNo,col,col+word.length),soft:true,tip:`Возможно, ты имел в виду «${fixTok}».`,fix:replaceSpanFix(lineNo,raw,col,col+word.length,sug)}
     );
   }
   if(isCall){
@@ -916,6 +1024,7 @@ function expr(e,v,io,ctx){
    if(we)throw we;
    throw codeErr(`Робот не знает такой команды или слова «${t}».`,{line:lineNo,marks:tokMark(idx),tip:'Если это проверка стены — напиши wall_up(), wall_down(), wall_left() или wall_right(). Если текст — возьми в кавычки.'})
   }
+  if(t==='!'){throw codeErr(`В Python вместо «!» пишется слово not.`,{line:lineNo,marks:tokMark(idx),soft:true,tip:`Замени «!» на «not » (с пробелом).`,fix:replaceSpanFix(lineNo,raw,pos[idx],pos[idx]+1,'not ')})}
   throw bad(idx)}
  function pw(){let a=atom();if(T[i]==='**'){i++;a=bin('**',a,pw())}return a}
  function mul(){let a=pw();while(T[i]==='*'||T[i]==='/'||T[i]==='//'||T[i]==='%'){const o=nx();a=bin(o,a,pw())}return a}
@@ -928,7 +1037,7 @@ function expr(e,v,io,ctx){
  function an(){let a=nt();while(T[i]==='and'){i++;const b=nt();a=truthy(a)&&truthy(b)}return a}
  function orx(){let a=an();while(T[i]==='or'){i++;const b=an();a=truthy(a)||truthy(b)}return a}
  const r=orx();
- if(T[i]==='=')throw codeErr('Один знак = кладёт значение в коробочку. Для сравнения нужно два знака: ==',{line:lineNo,marks:tokMark(i),soft:true,tip:'Замени = на ==.'});
+ if(T[i]==='=')throw codeErr('Один знак = кладёт значение в коробочку. Для сравнения нужно два знака: ==',{line:lineNo,marks:tokMark(i),soft:true,tip:'Замени = на ==.',fix:replaceSpanFix(lineNo,raw,pos[i],pos[i]+1,'==')});
  if(i<T.length)throw bad(i);
  return r}
 /* ---------- робот на клетчатом поле ---------- */
@@ -974,25 +1083,28 @@ function fieldHTML(w){if(!w)return'';
  for(let x=0;x<w.w;x++)s+=`<b>${x+1}</b>`;
  s+='</div><div class="rows">';
  for(let y=0;y<w.h;y++)s+=`<b>${y+1}</b>`;
- s+=`</div><div class="field" style="--w:${w.w}">`;
- for(let y=0;y<w.h;y++)for(let x=0;x<w.w;x++){const k=x+','+y,c=['cell'],sh=[];
-  /* стена — не клетка, а толстая линия на границе «стена / не стена» */
+ s+=`</div><div class="field" style="--w:${w.w};--h:${w.h}">`;
+ let wd='',ed='';
+ for(let y=0;y<w.h;y++)for(let x=0;x<w.w;x++){const k=x+','+y,c=['cell'];
+  if(x===w.w-1)c.push('last-c');
+  if(y===w.h-1)c.push('last-r');
+  /* стена — непрерывная линия на границе «стена / не стена» */
   if(w.walls.has(k)){
    c.push('wall');
    if(x>0&&x<w.w-1&&y>0&&y<w.h-1)c.push('wall-in');
-   if(!isWall(w,x,y-1)&&y>0)sh.push('inset 0 var(--wall,3px) 0 #111');
-   if(!isWall(w,x,y+1)&&y<w.h-1)sh.push('inset 0 calc(var(--wall,3px) * -1) 0 #111');
-   if(!isWall(w,x-1,y)&&x>0)sh.push('inset var(--wall,3px) 0 0 #111');
-   if(!isWall(w,x+1,y)&&x<w.w-1)sh.push('inset calc(var(--wall,3px) * -1) 0 0 #111')}
-  else if(w.edges&&w.edges.size){
-   if(w.edges.has(edgeKey(x,y,x,y-1)))sh.push('inset 0 2px 0 #111');
-   if(w.edges.has(edgeKey(x,y,x,y+1)))sh.push('inset 0 -2px 0 #111');
-   if(w.edges.has(edgeKey(x,y,x-1,y)))sh.push('inset 2px 0 0 #111');
-   if(w.edges.has(edgeKey(x,y,x+1,y)))sh.push('inset -2px 0 0 #111')}
+   if(!isWall(w,x,y-1)&&y>0)wd+=`M${x} ${y}H${x+1}`;
+   if(!isWall(w,x,y+1)&&y<w.h-1)wd+=`M${x} ${y+1}H${x+1}`;
+   if(!isWall(w,x-1,y)&&x>0)wd+=`M${x} ${y}V${y+1}`;
+   if(!isWall(w,x+1,y)&&x<w.w-1)wd+=`M${x+1} ${y}V${y+1}`}
   if(w.goals.has(k))c.push('goal');
   if(w.filled.has(k))c.push('full');if(w.targets.has(k))c.push('target');
   if(w.x===x&&w.y===y){c.push('bot');if(w.crash&&w.crash.x===x&&w.crash.y===y)c.push('crashed','crash-'+w.crash.dir)}
-  s+=`<i class="${c.join(' ')}"${sh.length?` style="box-shadow:${sh.join(',')}"`:''}></i>`}
+  s+=`<i class="${c.join(' ')}"></i>`}
+ if(w.edges&&w.edges.size){
+  for(const e of w.edges){const [a,b]=e.split('-').map(p=>p.split(',').map(Number));
+   if(a[0]===b[0]){const y=Math.max(a[1],b[1]);ed+=`M${a[0]} ${y}H${a[0]+1}`}
+   else{const x=Math.max(a[0],b[0]);ed+=`M${x} ${a[1]}V${a[1]+1}`}}}
+ if(wd||ed)s+=`<svg class="walls-svg" viewBox="0 0 ${w.w} ${w.h}" aria-hidden="true">${wd?`<path d="${wd}"/>`:''}${ed?`<path class="edge-wall" d="${ed}"/>`:''}</svg>`;
  return s+'</div></div>'}
 function allFilled(w){return w&&[...w.goals].every(k=>w.filled.has(k))}
 function noExtra(w){return w&&[...w.filled].every(k=>w.goals.has(k))}
@@ -1051,16 +1163,44 @@ function diagnoseRich(w,code){
     tips.push('Робот доехал до последней клетки, но не закрасил её — добавь fill_cell() после цикла.');
    }
   }
+  if(MAP&&extra.length){
+   const startW=makeWorld(MAP),startK=startW.x+','+startW.y;
+   if(extra.includes(startK)&&!startW.goals.has(startK)){
+    tips.push('Закрашена лишняя стартовая клетка — сначала сделай шаг, а потом fill_cell().');
+   }
+  }
+  if(MAP){
+   const clean=stripComments(code);
+   const fm=clean.match(/^\s*for\s+\w+\s+in\s+range\s*\(\s*(\d+)\s*\)\s*:\s*\n([ \t]+move_(up|down|left|right)\s*\(\s*\)\s*)$/m);
+   if(fm){
+    const n=+fm[1],dir=fm[3];
+    const startW=makeWorld(MAP);
+    const goalK=w.targets.size?[...w.targets][0]:(miss.length===1&&!extra.length?miss[0]:null);
+    if(goalK){
+     const [gx,gy]=goalK.split(',').map(Number);
+     const d=DIRS[dir],dx=gx-startW.x,dy=gy-startW.y;
+     if((d[0]!==0&&dy===0&&Math.sign(dx)===Math.sign(d[0]))||(d[1]!==0&&dx===0&&Math.sign(dy)===Math.sign(d[1]))){
+      const need=Math.abs(d[0]?dx:dy);
+      if(need!==n)tips.push(`Ты прошёл ${n} ${stepWord(n)}, а до цели ${need} — попробуй range(${need}).`);
+     }
+    }
+   }
+  }
  }
  return{text:p.join(' '),tip:tips.join(' '),marks,soft};
 }
 function diagnose(w,code){return diagnoseRich(w,code).text}
+let LOOP_STATS={forMax:0,forCount:0,whileRan:0,whileCount:0};
 function run(code,inputs){
  const rawLines=code.replace(/\r/g,'').split('\n');
  const norm=code.replace(/\r/g,'').replace(/[“”„«»]/g,'"').replace(/[‘’]/g,"'");
  const rw=MAP?makeWorld(MAP):null;
  const v={},io={out:'',k:0,inp:inputs,rw};lastWorld=rw;
- const L=norm.split('\n').map((raw,n)=>({n:n+1,raw,ind:raw.match(/^ */)[0].length,t:raw.trim()})).filter(x=>x.t&&x.t[0]!=='#');let p=0;
+ LOOP_STATS={forMax:0,forCount:0,whileRan:0,whileCount:0};
+ const L=norm.split('\n').map((raw,n)=>{
+  const lead=raw.match(/^[ \t\u00A0]*/)[0].replace(/\t/g,'    ').replace(/\u00A0/g,' ');
+  return{n:n+1,raw,ind:lead.length,t:raw.trim()};
+ }).filter(x=>x.t&&x.t[0]!=='#');let p=0;
  /* что произошло на какой строке (только когда показываем пример) */
  const ev=(n,note)=>{if(EV&&EV.length<300)EV.push({n,note,out:io.out,x:rw&&rw.x,y:rw&&rw.y,filled:rw&&new Set(rw.filled)})};
  const SAY={'move_up()':'Робот перемещается вверх','move_down()':'Робот перемещается вниз','move_left()':'Робот перемещается влево','move_right()':'Робот перемещается вправо','fill_cell()':'Робот закрашивает клетку'};
@@ -1075,163 +1215,225 @@ function run(code,inputs){
    const tip=d?`Робот пытался шагнуть ${DIR_RU[d]}, но там стена. Проверь количество шагов или добавь условие ${DIR_WALL[d]}.`:'';
    return codeErr(`Строка ${l.n}: врезался в стену${d?' '+DIR_SIDE_RU[d]:''}${posTxt}.`,{line:l.n,marks,tip,wall:true,crash:e.crash});
   }
-  if(e.marks&&e.marks.length)return e.message.startsWith('Строка')?e:codeErr(`Строка ${l.n}: ${e.message}`,{line:l.n,marks:e.marks,soft:e.soft,tip:e.tip});
-  return e.message.startsWith('Строка')?e:codeErr(`Строка ${l.n}: ${e.message}`,{line:l.n,marks:mk(l.n,l.ind,l.ind+l.t.length),soft:e.soft,tip:e.tip});
- };
- function stmt(l){
-  const n=l.n,t=l.t,raw=l.raw;let m;
-  try{
-   if((m=t.match(/^(move_up|move_down|move_left|move_right|fill_cell)\s*\(\s*\)$/))){
-    if(!io.rw)throw codeErr('Робот не подключён к этому заданию.',{line:n,marks:findTokMarks(n,raw,m[1],l.ind)});
-    robotCmd(io.rw,m[1]);
-   }else if((m=t.match(/^([A-Za-zА-Яа-яЁёІі_][\wА-Яа-яЁёІі]*)\s*\(([^)]*)\)\s*:\s*$/))){
-    throw codeErr('После обычной команды двоеточие не ставится.',{line:n,marks:findTokMarks(n,raw,':',l.ind+t.lastIndexOf(':')),soft:true,tip:`Убери двоеточие: ${m[1]}(${m[2]})`});
-   }else if((m=t.match(/^(move_up|move_down|move_left|move_right|fill_cell)\s*\((.+)\)\s*$/))){
-    const argStart=l.ind+t.indexOf('(')+1,argEnd=l.ind+t.lastIndexOf(')');
-    throw codeErr(`Команда ${m[1]}() не принимает число или текст в скобках.`,{line:n,marks:mk(n,argStart,argEnd),soft:true,tip:m[1]==='fill_cell'?'Пиши просто: fill_cell()':`Она всегда делает ровно 1 шаг. Чтобы сделать несколько шагов, повтори её в цикле for i in range(${m[2].trim()}):`});
-   }else if((m=t.match(/^(move_up|move_down|move_left|move_right|fill_cell)\s*$/))){
-    throw codeErr(`Команда «${m[1]}» знакома роботу, но ты забыл круглые скобки ().`,{line:n,marks:findTokMarks(n,raw,m[1],l.ind),soft:true,tip:`Исправь на: ${m[1]}()`});
-   }else if((m=t.match(/^(move_up|move_down|move_left|move_right|fill_cell)\s*\([^)]*$/))){
-    throw codeErr(`Команда «${m[1]}» знакома роботу, но у неё не закрыта круглая скобка ).`,{line:n,marks:findTokMarks(n,raw,'(',l.ind),soft:true,tip:`Допиши скобку: ${m[1]}()`});
-   }else if((m=t.match(/^(move_up|move_down|move_left|move_right|fill_cell)\s*\(\s*\)\s*\)+$/))){
-    const extraP=t.lastIndexOf(')');
-    throw codeErr('Лишняя закрывающая скобка ).',{line:n,marks:mk(n,l.ind+extraP,l.ind+extraP+1),soft:true,tip:`Исправь на: ${m[1]}()`});
-   }else if((m=t.match(/^(wall_up|wall_down|wall_left|wall_right)(?:\s*\(\s*\))?$/))){
-    const noParens=!m[0].includes('(');
-    throw codeErr(noParens?`Проверка «${m[1]}» знакома роботу, но ты забыл круглые скобки () — и сама по себе она не двигает робота.`:`Проверка «${m[1]}()» сама не двигает робота.`,{line:n,marks:findTokMarks(n,raw,m[0],l.ind),soft:true,tip:`Используй её внутри условия или цикла, например: while not ${m[1]}():`});
-   }else if((m=t.match(/^print\((.*)\)$/))){
-    let sep=' ',end='\n';const args=[];
-    const pCol=l.ind+t.indexOf('(')+1;
-    if(m[1].trim()!==''){
-     let off=0;
-     for(const a of splitTop(m[1],',')){
-      const aCol=pCol+off;off+=a.length+1;
-      let kw=a.match(/^\s*(sep|end)\s*=(.*)$/);
-      if(kw){const val=fmt(expr(kw[2],v,io,{line:n,raw,col:aCol+a.indexOf('=')+1})).replace(/\\n/g,'\n');kw[1]==='sep'?sep=val:end=val}
-      else args.push(fmt(expr(a,v,io,{line:n,raw,col:aCol})))
+    if(e.marks&&e.marks.length)return e.message.startsWith('Строка')?e:codeErr(`Строка ${l.n}: ${e.message}`,{line:l.n,marks:e.marks,soft:e.soft,tip:e.tip,fix:e.fix});
+    return e.message.startsWith('Строка')?e:codeErr(`Строка ${l.n}: ${e.message}`,{line:l.n,marks:mk(l.n,l.ind,l.ind+l.t.length),soft:e.soft,tip:e.tip,fix:e.fix});
+   };
+   function stmt(l){
+    const n=l.n,t=l.t,raw=l.raw;let m;
+    try{
+     if((m=t.match(/^(move_up|move_down|move_left|move_right|fill_cell)\s*\(\s*\)$/))){
+      if(!io.rw)throw codeErr('Робот не подключён к этому заданию.',{line:n,marks:findTokMarks(n,raw,m[1],l.ind)});
+      robotCmd(io.rw,m[1]);
+     }else if((m=t.match(/^([A-Za-zА-Яа-яЁёІі_][\wА-Яа-яЁёІі]*)\s*\(([^)]*)\)\s*;\s*$/))){
+      throw codeErr('В Python точка с запятой (;) в конце строки не нужна.',{line:n,marks:findTokMarks(n,raw,';',l.ind+t.lastIndexOf(';')),soft:true,tip:`Просто убери «;»: ${m[1]}(${m[2]})`,fix:replaceSpanFix(n,raw,l.ind+t.lastIndexOf(';'),l.ind+t.lastIndexOf(';')+1,'')});
+     }else if((m=t.match(/^(move|fill|wall)\s+(up|down|left|right|cell)\s*(\(\s*\))?\s*;?\s*$/i))){
+      const cmd=`${m[1].toLowerCase()}_${m[2].toLowerCase()}`;
+      if(ALL_CMDS.includes(cmd)){
+       const fixTok=cmd+'()';
+       throw codeErr(`Вместо пробела в названии команды нужно подчёркивание (_).`,{line:n,marks:mk(n,l.ind,l.ind+t.length),soft:true,tip:`Напиши так: ${fixTok}`,fix:replaceSpanFix(n,raw,l.ind,l.ind+t.length,fixTok)});
+      }
+      throw codeErr(`Не понимаю «${t}». Проверь название команды.`,{line:n,marks:mk(n,l.ind,l.ind+t.length)});
+     }else if((m=t.match(/^([A-Za-zА-Яа-яЁёІі_][\wА-Яа-яЁёІі]*)\s*\(([^)]*)\)\s*:\s*$/))){
+      throw codeErr('После обычной команды двоеточие не ставится.',{line:n,marks:findTokMarks(n,raw,':',l.ind+t.lastIndexOf(':')),soft:true,tip:`Убери двоеточие: ${m[1]}(${m[2]})`,fix:replaceSpanFix(n,raw,l.ind+t.lastIndexOf(':'),l.ind+t.lastIndexOf(':')+1,'')});
+     }else if((m=t.match(/^(move_up|move_down|move_left|move_right|fill_cell)\s*\((.+)\)\s*$/))){
+      const argStart=l.ind+t.indexOf('(')+1,argEnd=l.ind+t.lastIndexOf(')');
+      throw codeErr(`Команда ${m[1]}() не принимает число или текст в скобках.`,{line:n,marks:mk(n,argStart,argEnd),soft:true,tip:m[1]==='fill_cell'?'Пиши просто: fill_cell()':`Она всегда делает ровно 1 шаг. Чтобы сделать несколько шагов, повтори её в цикле for i in range(${m[2].trim()}):`});
+     }else if((m=t.match(/^(move_up|move_down|move_left|move_right|fill_cell)\s*$/))){
+      throw codeErr(`Команда «${m[1]}» знакома роботу, но ты забыл круглые скобки ().`,{line:n,marks:findTokMarks(n,raw,m[1],l.ind),soft:true,tip:`Исправь на: ${m[1]}()`,fix:replaceSpanFix(n,raw,l.ind,l.ind+t.length,m[1]+'()')});
+     }else if((m=t.match(/^(move_up|move_down|move_left|move_right|fill_cell)\s*\([^)]*$/))){
+      throw codeErr(`Команда «${m[1]}» знакома роботу, но у неё не закрыта круглая скобка ).`,{line:n,marks:findTokMarks(n,raw,'(',l.ind),soft:true,tip:`Допиши скобку: ${m[1]}()`,fix:replaceSpanFix(n,raw,l.ind,l.ind+t.length,m[1]+'()')});
+     }else if((m=t.match(/^(move_up|move_down|move_left|move_right|fill_cell)\s*\(\s*\)\s*\)+$/))){
+      const extraP=t.lastIndexOf(')');
+      throw codeErr('Лишняя закрывающая скобка ).',{line:n,marks:mk(n,l.ind+extraP,l.ind+extraP+1),soft:true,tip:`Исправь на: ${m[1]}()`,fix:replaceSpanFix(n,raw,l.ind,l.ind+t.length,m[1]+'()')});
+     }else if((m=t.match(/^(wall_up|wall_down|wall_left|wall_right)(?:\s*\(\s*\))?$/))){
+      const noParens=!m[0].includes('(');
+      throw codeErr(noParens?`Проверка «${m[1]}» знакома роботу, но ты забыл круглые скобки () — и сама по себе она не двигает робота.`:`Проверка «${m[1]}()» сама не двигает робота.`,{line:n,marks:findTokMarks(n,raw,m[0],l.ind),soft:true,tip:`Используй её внутри условия или цикла, например: while not ${m[1]}():`});
+     }else if((m=t.match(/^print\((.*)\)$/))){
+      let sep=' ',end='\n';const args=[];
+      const pCol=l.ind+t.indexOf('(')+1;
+      if(m[1].trim()!==''){
+       let off=0;
+       for(const a of splitTop(m[1],',')){
+        const aCol=pCol+off;off+=a.length+1;
+        let kw=a.match(/^\s*(sep|end)\s*=(.*)$/);
+        if(kw){const val=fmt(expr(kw[2],v,io,{line:n,raw,col:aCol+a.indexOf('=')+1})).replace(/\\n/g,'\n');kw[1]==='sep'?sep=val:end=val}
+        else args.push(fmt(expr(a,v,io,{line:n,raw,col:aCol})))
+       }
+      }
+      io.out+=args.join(sep)+end;
+     }else if((m=t.match(/^([A-Za-zА-Яа-я_]\w*)\s*(\*\*|\/\/|[-+*\/%])=\s*(.+)$/))){
+      if(!(m[1] in v))throw codeErr(`Я не знаю переменной «${m[1]}». Сначала положи в неё значение.`,{line:n,marks:findTokMarks(n,raw,m[1],l.ind)});
+      v[m[1]]=bin(m[2],v[m[1]],expr(m[3],v,io,{line:n,raw,col:l.ind+t.indexOf(m[3])}));
+     }else if((m=t.match(/^([A-Za-zА-Яа-я_]\w*)\s*=\s*(.+)$/))){
+      v[m[1]]=expr(m[2],v,io,{line:n,raw,col:l.ind+t.indexOf('=')+1});
+     }else if(/^Print\(/i.test(t)&&!/^print\(/.test(t)){
+      const nm=t.match(/^([A-Za-z]+)\(/)[1];
+      throw codeErr('Пиши print маленькими буквами — Python различает большие и маленькие.',{line:n,marks:findTokMarks(n,raw,nm,l.ind),soft:true,tip:`Исправь «${nm}» на «print».`,fix:replaceSpanFix(n,raw,l.ind,l.ind+nm.length,'print')});
+     }else if((m=t.match(/^([A-Za-zА-Яа-яЁёІі_][\wА-Яа-яЁёІі]*)\s*(\(.*\))?\s*:?\s*$/))){
+      const we=wordErr(m[1],n,raw,l.ind,!!m[2],[...ALL_CMDS,'print']);
+      if(we)throw we;
+      throw codeErr(`Робот не знает таких команд — «${t}».`,{line:n,marks:mk(n,l.ind,l.ind+m[1].length),tip:'Команды робота: move_up(), move_down(), move_left(), move_right(), fill_cell().'});
+     }else if((m=t.match(/^(While|If|Elif|Else|For)\b/))){
+      const fix=m[1].toLowerCase();
+      throw codeErr(`Ключевое слово «${m[1]}» пишется маленькими буквами.`,{line:n,marks:findTokMarks(n,raw,m[1],l.ind),soft:true,tip:`Исправь «${m[1]}» на «${fix}».`,fix:replaceSpanFix(n,raw,l.ind,l.ind+m[1].length,fix)});
+     }else{
+      throw codeErr(`Не понимаю «${t}». Проверь скобки и кавычки.`,{line:n,marks:mk(n,l.ind,l.ind+t.length)});
+     }
+    }catch(e){throw wrapErr(l,e)}}
+   function skip(bi){while(p<L.length&&L[p].ind>=bi)p++}
+   function chain(ind){let taken=false,first=true;
+    while(p<L.length&&L[p].ind===ind){const l=L[p],k=l.t.match(/^(if|elif|else)\b/);
+     if(!k||(first?k[1]!=='if':k[1]==='if'))break;
+     const sl=l.t.match(/^(if|elif|else)\b([^:]*):\s*(\S.+)$/);
+     if(sl){
+      const head=`${sl[1]}${sl[2]}:`;
+      throw codeErr(`Строка ${l.n}: команду после двоеточия нужно писать с новой строки с отступом.`,{line:l.n,marks:findTokMarks(l.n,l.raw,sl[3],l.ind+head.length,'warn'),soft:true,tip:`Перенеси «${sl[3]}» на следующую строку и поставь 4 пробела.`,fix:{line:l.n,text:' '.repeat(l.ind)+head+'\n'+' '.repeat(l.ind+4)+sl[3]}});
+     }
+     const th=l.t.match(/^(if|elif)\b\s+(.+?)\s+then\s*:?\s*$/i);
+     if(th){
+      const fixed=`${th[1].toLowerCase()} ${th[2]}:`;
+      throw codeErr(`Строка ${l.n}: в Python слово «then» не нужно — просто двоеточие (:) в конце.`,{line:l.n,marks:findTokMarks(l.n,l.raw,'then',l.ind,'warn'),soft:true,tip:`Исправь на: ${fixed}`,fix:{line:l.n,text:' '.repeat(l.ind)+fixed}});
+     }
+     if(/;\s*$/.test(l.t)){
+      const fixed=l.t.replace(/;\s*$/,':');
+      throw codeErr(`Строка ${l.n}: вместо точки с запятой (;) в конце нужно двоеточие (:).`,{line:l.n,marks:findTokMarks(l.n,l.raw,';',l.ind+l.t.length-1,'warn'),soft:true,tip:`Исправь на: ${fixed}`,fix:{line:l.n,text:' '.repeat(l.ind)+fixed}});
+     }
+     const m=l.t.match(/^(if|elif|else)\b\s*(.*?)\s*:$/);
+     if(!m){
+      const lastCh=l.ind+l.t.length;
+      throw codeErr(`Строка ${l.n}: после ${k[1]} не хватает двоеточия (:).`,{line:l.n,marks:mk(l.n,Math.max(l.ind,lastCh-1),lastCh),soft:true,tip:`Допиши двоеточие в конце строки: ${l.t}:`,fix:{line:l.n,text:' '.repeat(l.ind)+l.t+':'}});
+     }
+     if(m[1]==='else'&&m[2]){
+      const fixed=`elif ${m[2]}:`;
+      throw codeErr(`Строка ${l.n}: после else условие не пишут.`,{line:l.n,marks:findTokMarks(l.n,l.raw,m[2],l.ind+4,'warn'),soft:true,tip:`Если нужна ещё одна проверка, используй elif: ${fixed} А если это вариант «во всех остальных случаях», оставь просто: else:`,fix:{line:l.n,text:' '.repeat(l.ind)+fixed}});
+     }
+     if(m[1]!=='else'&&!m[2])throw codeErr(`Строка ${l.n}: после ${m[1]} нужно условие.`,{line:l.n,marks:findTokMarks(l.n,l.raw,m[1],l.ind),tip:`Например: ${m[1]} wall_up():`});
+     let c=true;
+     if(m[1]!=='else'&&!taken){
+      const cCol=l.ind+l.t.indexOf(m[2],m[1].length);
+      try{c=truthy(expr(m[2],v,io,{line:l.n,raw:l.raw,col:cCol}))}catch(e){throw wrapErr(l,e)}
+     }
+     p++;if(!(p<L.length&&L[p].ind>ind)){
+      const nl=L[p];
+      const marks=nl?mk(nl.n,nl.ind,nl.ind+nl.t.split(/\s/)[0].length):findTokMarks(l.n,l.raw,':',l.ind+l.t.lastIndexOf(':'));
+      throw codeErr(`Строка ${l.n}: после двоеточия нужна команда с отступом — 4 пробела слева.`,{line:nl?nl.n:l.n,marks,soft:true,tip:nl?`Поставь 4 пробела (или нажми Tab) перед «${nl.t}» в строке ${nl.n}.`:'Перейди на новую строку, поставь 4 пробела и напиши команду.'});
+     }
+     if(!taken)ev(l.n,m[1]==='else'?'Условия выше ложны — выполняется ветка else':`Проверка условия ${m[2]}: ${c?'истина — выполняется эта ветка':'ложь — эта ветка пропускается'}`);
+     const bi=L[p].ind;if(!taken&&c){taken=true;block(bi)}else skip(bi);first=false}}
+   let ticks=0;
+   function loop(ind){
+    const l=L[p];
+    const sl=l.t.match(/^(for|while)\b([^:]*):\s*(\S.+)$/);
+    if(sl){
+     const head=`${sl[1]}${sl[2]}:`;
+     throw codeErr(`Строка ${l.n}: команду после двоеточия нужно писать с новой строки с отступом.`,{line:l.n,marks:findTokMarks(l.n,l.raw,sl[3],l.ind+head.length,'warn'),soft:true,tip:`Перенеси «${sl[3]}» на следующую строку и поставь 4 пробела.`,fix:{line:l.n,text:' '.repeat(l.ind)+head+'\n'+' '.repeat(l.ind+4)+sl[3]}});
+    }
+    if(/;\s*$/.test(l.t)){
+     const fixed=l.t.replace(/;\s*$/,':');
+     throw codeErr(`Строка ${l.n}: вместо точки с запятой (;) в конце нужно двоеточие (:).`,{line:l.n,marks:findTokMarks(l.n,l.raw,';',l.ind+l.t.length-1,'warn'),soft:true,tip:`Исправь на: ${fixed}`,fix:{line:l.n,text:' '.repeat(l.ind)+fixed}});
+    }
+    const w=l.t.match(/^while\b\s*(.*?)\s*:$/),f=l.t.match(/^for\s+([A-Za-zА-Яа-я_]\w*)\s+in\s+range\((.*)\)\s*:$/);
+    const E=(x,opts={})=>codeErr(`Строка ${l.n}: ${x}`,{line:l.n,...opts});
+    if(!w&&!f){
+     const okColon=t=>t.match(/^while\b\s*(.*?)\s*:$/)||t.match(/^for\s+([A-Za-zА-Яа-я_]\w*)\s+in\s+range\((.*)\)\s*:$/);
+     if(okColon(l.t+':')){
+      const end=l.ind+l.t.length;
+      throw E('не хватает двоеточия (:) в конце строки.',{marks:mk(l.n,Math.max(l.ind,end-1),end),soft:true,tip:`Допиши двоеточие: ${l.t}:`,fix:{line:l.n,text:' '.repeat(l.ind)+l.t+':'}});
+     }
+     if(/^while\b/.test(l.t))throw E('в конце строки с while нужно двоеточие (:).',{marks:findTokMarks(l.n,l.raw,'while',l.ind),soft:true,tip:'Например: while not wall_right():'});
+     if(/^for\b/.test(l.t)){
+      let fm;
+      if((fm=l.t.match(/^for\s+([A-Za-zА-Яа-я_]\w*)\s+([A-Za-zА-Яа-я_]+)\s+range\s*\((.*)\)\s*:?$/))&&fm[2]!=='in'){
+       const fixed=`for ${fm[1]} in range(${fm[3]}):`;
+       throw E(`похоже на опечатку в слове «${fm[2]}» — нужно «in».`,{marks:findTokMarks(l.n,l.raw,fm[2],l.ind,'warn'),soft:true,tip:`Напиши так: ${fixed}`,fix:{line:l.n,text:' '.repeat(l.ind)+fixed}});
+      }
+      if((fm=l.t.match(/^for\s+([A-Za-zА-Яа-я_]\w*)\s+in\s+([A-Za-zА-Яа-я_]+)\s*\((.*)\)\s*:?$/))&&fm[2]!=='range'){
+       const fixed=`for ${fm[1]} in range(${fm[3]}):`;
+       throw E(`похоже на опечатку в слове «${fm[2]}» — нужно «range».`,{marks:findTokMarks(l.n,l.raw,fm[2],l.ind,'warn'),soft:true,tip:`Напиши так: ${fixed}`,fix:{line:l.n,text:' '.repeat(l.ind)+fixed}});
+      }
+      if((fm=l.t.match(/^for\s+[A-Za-zА-Яа-я_]\w*\s+in\s+range\s+([^:]+):?$/)))throw E('число после range нужно взять в круглые скобки.',{marks:findTokMarks(l.n,l.raw,fm[1].trim(),l.ind),soft:true,tip:`Напиши так: for i in range(${fm[1].trim()}):`});
+      if(/^for\s+range\s*\(/.test(l.t))throw E('после for забыто имя счётчика (например, i) и слово in.',{marks:findTokMarks(l.n,l.raw,'range',l.ind),soft:true,tip:'Правильный вид: for i in range(5):'});
+      if(/^for\s+[A-Za-zА-Яа-я_]\w*\s+range\s*\(/.test(l.t))throw E('после переменной забыто слово in.',{marks:findTokMarks(l.n,l.raw,'range',l.ind),soft:true,tip:'Правильный вид: for i in range(5):'});
+      throw E('цикл пиши так: for i in range(5):',{marks:findTokMarks(l.n,l.raw,'for',l.ind),soft:true,tip:'Проверь слова in, range(...), скобки и двоеточие в конце.'});
      }
     }
-    io.out+=args.join(sep)+end;
-   }else if((m=t.match(/^([A-Za-zА-Яа-я_]\w*)\s*(\*\*|\/\/|[-+*\/%])=\s*(.+)$/))){
-    if(!(m[1] in v))throw codeErr(`Я не знаю переменной «${m[1]}». Сначала положи в неё значение.`,{line:n,marks:findTokMarks(n,raw,m[1],l.ind)});
-    v[m[1]]=bin(m[2],v[m[1]],expr(m[3],v,io,{line:n,raw,col:l.ind+t.indexOf(m[3])}));
-   }else if((m=t.match(/^([A-Za-zА-Яа-я_]\w*)\s*=\s*(.+)$/))){
-    v[m[1]]=expr(m[2],v,io,{line:n,raw,col:l.ind+t.indexOf('=')+1});
-   }else if(/^Print\(/i.test(t)&&!/^print\(/.test(t)){
-    const nm=t.match(/^([A-Za-z]+)\(/)[1];
-    throw codeErr('Пиши print маленькими буквами — Python различает большие и маленькие.',{line:n,marks:findTokMarks(n,raw,nm,l.ind),soft:true,tip:`Исправь «${nm}» на «print».`});
-   }else if((m=t.match(/^([A-Za-zА-Яа-яЁёІі_][\wА-Яа-яЁёІі]*)\s*(\(.*\))?\s*:?\s*$/))){
-    const we=wordErr(m[1],n,raw,l.ind,!!m[2],[...ALL_CMDS,'print']);
-    if(we)throw we;
-    throw codeErr(`Робот не знает таких команд — «${t}».`,{line:n,marks:mk(n,l.ind,l.ind+m[1].length),tip:'Команды робота: move_up(), move_down(), move_left(), move_right(), fill_cell().'});
-   }else if((m=t.match(/^(While|If|Elif|Else|For)\b/))){
-    const fix=m[1].toLowerCase();
-    throw codeErr(`Ключевое слово «${m[1]}» пишется маленькими буквами.`,{line:n,marks:findTokMarks(n,raw,m[1],l.ind),soft:true,tip:`Исправь «${m[1]}» на «${fix}».`});
-   }else{
-    throw codeErr(`Не понимаю «${t}». Проверь скобки и кавычки.`,{line:n,marks:mk(n,l.ind,l.ind+t.length)});
-   }
-  }catch(e){throw wrapErr(l,e)}}
- function skip(bi){while(p<L.length&&L[p].ind>=bi)p++}
- function chain(ind){let taken=false,first=true;
-  while(p<L.length&&L[p].ind===ind){const l=L[p],k=l.t.match(/^(if|elif|else)\b/);
-   if(!k||(first?k[1]!=='if':k[1]==='if'))break;
-   const m=l.t.match(/^(if|elif|else)\b\s*(.*?)\s*:$/);
-   if(!m){
-    const lastCh=l.ind+l.t.length;
-    throw codeErr(`Строка ${l.n}: после ${k[1]} не хватает двоеточия (:).`,{line:l.n,marks:mk(l.n,Math.max(l.ind,lastCh-1),lastCh),soft:true,tip:`Допиши двоеточие в конце строки: ${l.t}:`});
-   }
-   if(m[1]!=='else'&&!m[2])throw codeErr(`Строка ${l.n}: после ${m[1]} нужно условие.`,{line:l.n,marks:findTokMarks(l.n,l.raw,m[1],l.ind),tip:`Например: ${m[1]} wall_up():`});
-   let c=true;
-   if(m[1]!=='else'&&!taken){
-    const cCol=l.ind+l.t.indexOf(m[2],m[1].length);
-    try{c=truthy(expr(m[2],v,io,{line:l.n,raw:l.raw,col:cCol}))}catch(e){throw wrapErr(l,e)}
-   }
-   p++;if(!(p<L.length&&L[p].ind>ind)){
-    const nl=L[p];
-    const marks=nl?mk(nl.n,nl.ind,nl.ind+nl.t.split(/\s/)[0].length):findTokMarks(l.n,l.raw,':',l.ind+l.t.lastIndexOf(':'));
-    throw codeErr(`Строка ${l.n}: после двоеточия нужна команда с отступом — 4 пробела слева.`,{line:nl?nl.n:l.n,marks,soft:true,tip:nl?`Поставь 4 пробела (или нажми Tab) перед «${nl.t}» в строке ${nl.n}.`:'Перейди на новую строку, поставь 4 пробела и напиши команду.'});
-   }
-   if(!taken)ev(l.n,m[1]==='else'?'Условия выше ложны — выполняется ветка else':`Проверка условия ${m[2]}: ${c?'истина — выполняется эта ветка':'ложь — эта ветка пропускается'}`);
-   const bi=L[p].ind;if(!taken&&c){taken=true;block(bi)}else skip(bi);first=false}}
- let ticks=0;
- function loop(ind){
-  const l=L[p],w=l.t.match(/^while\b\s*(.*?)\s*:$/),f=l.t.match(/^for\s+([A-Za-zА-Яа-я_]\w*)\s+in\s+range\((.*)\)\s*:$/);
-  const E=(x,opts={})=>codeErr(`Строка ${l.n}: ${x}`,{line:l.n,...opts});
-  if(!w&&!f){
-   const okColon=t=>t.match(/^while\b\s*(.*?)\s*:$/)||t.match(/^for\s+([A-Za-zА-Яа-я_]\w*)\s+in\s+range\((.*)\)\s*:$/);
-   if(okColon(l.t+':')){
-    const end=l.ind+l.t.length;
-    throw E('не хватает двоеточия (:) в конце строки.',{marks:mk(l.n,Math.max(l.ind,end-1),end),soft:true,tip:`Допиши двоеточие: ${l.t}:`});
-   }
-   if(/^while\b/.test(l.t))throw E('в конце строки с while нужно двоеточие (:).',{marks:findTokMarks(l.n,l.raw,'while',l.ind),soft:true,tip:'Например: while not wall_right():'});
-   if(/^for\b/.test(l.t)){
-    let fm;
-    if((fm=l.t.match(/^for\s+[A-Za-zА-Яа-я_]\w*\s+in\s+range\s+([^:]+):?$/)))throw E('число после range нужно взять в круглые скобки.',{marks:findTokMarks(l.n,l.raw,fm[1].trim(),l.ind),soft:true,tip:`Напиши так: for i in range(${fm[1].trim()}):`});
-    if(/^for\s+range\s*\(/.test(l.t))throw E('после for забыто имя счётчика (например, i) и слово in.',{marks:findTokMarks(l.n,l.raw,'range',l.ind),soft:true,tip:'Правильный вид: for i in range(5):'});
-    if(/^for\s+[A-Za-zА-Яа-я_]\w*\s+range\s*\(/.test(l.t))throw E('после переменной забыто слово in.',{marks:findTokMarks(l.n,l.raw,'range',l.ind),soft:true,tip:'Правильный вид: for i in range(5):'});
-    throw E('цикл пиши так: for i in range(5):',{marks:findTokMarks(l.n,l.raw,'for',l.ind),soft:true,tip:'Проверь слова in, range(...), скобки и двоеточие в конце.'});
-   }
-  }
-  if(w&&!w[1])throw E('после while нужно условие.',{marks:findTokMarks(l.n,l.raw,'while',l.ind),tip:'Например: while not wall_right():'});
-  const s0=p+1;
-  if(!(s0<L.length&&L[s0].ind>ind)){
-   const nl=L[s0];
-   const marks=nl?mk(nl.n,nl.ind,nl.ind+nl.t.split(/\s/)[0].length):findTokMarks(l.n,l.raw,':',l.ind+l.t.lastIndexOf(':'));
-   throw codeErr(`Строка ${l.n}: после двоеточия нужна команда с отступом — 4 пробела слева.`,{line:nl?nl.n:l.n,marks,soft:true,tip:nl?`Поставь 4 пробела (или нажми Tab) перед «${nl.t}» в строке ${nl.n}.`:'Перейди на новую строку, поставь 4 пробела и напиши команду.'});
-  }
-  const bi=L[s0].ind;let e=s0;while(e<L.length&&L[e].ind>=bi)e++;
-  const body=()=>{
-   if(++ticks>5000){
-    const wMark=w?findTokMarks(l.n,l.raw,w[1],l.ind):mk(l.n,l.ind,l.ind+l.t.length);
-    let tip='Проверь, меняется ли что-то внутри цикла.';
-    if(w){
-     const wm=w[1].match(/not\s+wall_(up|down|left|right)\s*\(\s*\)/);
-     if(wm){
-      const needCmd='move_'+wm[1];
-      const bodyTxt=L.slice(s0,e).map(z=>z.t).join('\n');
-      if(!bodyTxt.includes(needCmd))tip=`Цикл проверяет стену ${DIR_SIDE_RU[wm[1]]}, но внутри нет команды ${needCmd}() — робот к ней не приближается.`;
-     }
+    if(w&&!w[1])throw E('после while нужно условие.',{marks:findTokMarks(l.n,l.raw,'while',l.ind),tip:'Например: while not wall_right():'});
+    const s0=p+1;
+    if(!(s0<L.length&&L[s0].ind>ind)){
+     const nl=L[s0];
+     const marks=nl?mk(nl.n,nl.ind,nl.ind+nl.t.split(/\s/)[0].length):findTokMarks(l.n,l.raw,':',l.ind+l.t.lastIndexOf(':'));
+     throw codeErr(`Строка ${l.n}: после двоеточия нужна команда с отступом — 4 пробела слева.`,{line:nl?nl.n:l.n,marks,soft:true,tip:nl?`Поставь 4 пробела (или нажми Tab) перед «${nl.t}» в строке ${nl.n}.`:'Перейди на новую строку, поставь 4 пробела и напиши команду.'});
     }
-    throw E('цикл никак не заканчивается (зациклился)!',{marks:wMark,tip});
+    const bi=L[s0].ind;let e=s0;while(e<L.length&&L[e].ind>=bi)e++;
+    const body=()=>{
+     if(++ticks>5000){
+      const wMark=w?findTokMarks(l.n,l.raw,w[1],l.ind):mk(l.n,l.ind,l.ind+l.t.length);
+      let tip='Проверь, меняется ли что-то внутри цикла.';
+      if(w){
+       const wm=w[1].match(/not\s+wall_(up|down|left|right)\s*\(\s*\)/);
+       if(wm){
+        const needCmd='move_'+wm[1];
+        const bodyTxt=L.slice(s0,e).map(z=>z.t).join('\n');
+        if(!bodyTxt.includes(needCmd))tip=`Цикл проверяет стену ${DIR_SIDE_RU[wm[1]]}, но внутри нет команды ${needCmd}() — робот к ней не приближается.`;
+       }
+      }
+      throw E('цикл никак не заканчивается (зациклился)!',{marks:wMark,tip});
+     }
+     p=s0;
+     try{block(bi)}catch(x){if(x&&x.sig==='break')return 1;if(!(x&&x.sig==='continue'))throw x}return 0
+    };
+    const wCol=w?l.ind+l.t.indexOf(w[1],5):0;
+    const cond=()=>{let c;try{c=truthy(expr(w[1],v,io,{line:l.n,raw:l.raw,col:wCol}))}catch(x){throw wrapErr(l,x)}ev(l.n,`Проверка условия ${w[1]}: ${c?'истина — выполняется тело цикла':'ложь — цикл завершён'}`);return c};
+    if(w){LOOP_STATS.whileCount++;while(cond()){LOOP_STATS.whileRan++;if(body())break}}
+    else{
+     let a;const rCol=l.ind+l.t.indexOf('(')+1;
+     try{
+      if(!f[2].trim())throw codeErr('в скобках range() нужно написать число повторов.',{line:l.n,marks:mk(l.n,rCol-1,rCol+1),soft:true,tip:'Например: range(4)'});
+      let off=0;
+      a=splitTop(f[2],',').map(q=>{
+       const qCol=rCol+off;off+=q.length+1;
+       const r=num(expr(q,v,io,{line:l.n,raw:l.raw,col:qCol}));
+       if(!Number.isInteger(r))throw codeErr('в range нужны целые числа.',{line:l.n,marks:mk(l.n,qCol,qCol+q.length)});
+       return r
+      })
+     }catch(x){throw wrapErr(l,x)}
+     let st=0,en=a[0],sp=1;if(a.length>1){st=a[0];en=a[1]}if(a.length>2)sp=a[2];
+     if(a.length>3||!sp)throw E('в range нужно от одного до трёх чисел, а шаг — не ноль.',{marks:mk(l.n,rCol,rCol+f[2].length)});
+     LOOP_STATS.forCount++;let iters=0;
+     for(let k=st;sp>0?k<en:k>en;k+=sp){v[f[1]]=k;iters++;ev(l.n,`Очередной повтор цикла: ${f[1]} = ${k}`);if(body())break}
+     if(iters>LOOP_STATS.forMax)LOOP_STATS.forMax=iters;
+     ev(l.n,'Цикл завершён, выполнение идёт дальше')}
+    p=e}
+   function block(ind){while(p<L.length&&L[p].ind>=ind){const l=L[p];
+     if(l.ind>ind)throw codeErr(`Строка ${l.n}: лишний отступ — здесь пробелы слева не нужны.`,{line:l.n,marks:mk(l.n,0,l.ind),soft:true,tip:`Убери пробелы в начале строки ${l.n} (перед «${l.t}»).`});
+     if(/^if\b/.test(l.t)){chain(ind);continue}
+     if(/^(while|for)\b/.test(l.t)){loop(ind);continue}
+     if(l.t==='break'||l.t==='continue'){p++;throw {sig:l.t}}
+     if(/^(elif|else)\b/.test(l.t)){const kw=l.t.split(/\W/)[0];throw codeErr(`Строка ${l.n}: ${kw} без if выше. Сначала нужен if.`,{line:l.n,marks:findTokMarks(l.n,l.raw,kw,l.ind)});}
+     const leadTok=l.t.match(/^([A-Za-zА-Яа-яЁёІі_][\wА-Яа-яЁёІі]*)(?=\s|:|\(|$)/);
+     if(leadTok){
+      const wd=leadTok[1],lo=wd.toLowerCase(),ci=cyrInfo(wd),CTRL=['while','for','if','elif','else'];
+      if(ci&&(CTRL.includes(ci.fixed.toLowerCase())||CTRL.includes(ci.ycuken.toLowerCase()))){
+       throw wordErr(wd,l.n,l.raw,l.ind,false,CTRL);
+      }
+      if(!CTRL.includes(lo)&&/[:\s]/.test(l.t.slice(wd.length))){
+       let best=null,bestD=99;
+       for(const kw of CTRL){
+        const d=lev(lo,kw);
+        const maxD=Math.max(kw.length,lo.length)>=4?2:1;
+        if(d<=maxD&&d<bestD){bestD=d;best=kw}
+       }
+       if(best){
+        throw codeErr(`Строка ${l.n}: похоже на опечатку в ключевом слове «${wd}».`,{line:l.n,marks:mk(l.n,l.ind,l.ind+wd.length),soft:true,tip:`Возможно, ты имел в виду «${best}».`,fix:replaceSpanFix(l.n,l.raw,l.ind,l.ind+wd.length,best)});
+       }
+      }
+     }
+     p++;stmt(l);ev(l.n,done(l.t))}}
+   try{block(L.length?L[0].ind:0)}catch(x){
+    if(x&&x.sig){const zl=L.find(z=>z.t===x.sig)||{n:1,raw:'',ind:0};throw codeErr(`Строка ${zl.n}: ${x.sig} работает только внутри цикла.`,{line:zl.n,marks:findTokMarks(zl.n,zl.raw,x.sig,zl.ind)})}
+    throw x
    }
-   p=s0;
-   try{block(bi)}catch(x){if(x&&x.sig==='break')return 1;if(!(x&&x.sig==='continue'))throw x}return 0
-  };
-  const wCol=w?l.ind+l.t.indexOf(w[1],5):0;
-  const cond=()=>{let c;try{c=truthy(expr(w[1],v,io,{line:l.n,raw:l.raw,col:wCol}))}catch(x){throw wrapErr(l,x)}ev(l.n,`Проверка условия ${w[1]}: ${c?'истина — выполняется тело цикла':'ложь — цикл завершён'}`);return c};
-  if(w){while(cond()){if(body())break}}
-  else{
-   let a;const rCol=l.ind+l.t.indexOf('(')+1;
-   try{
-    if(!f[2].trim())throw codeErr('в скобках range() нужно написать число повторов.',{line:l.n,marks:mk(l.n,rCol-1,rCol+1),soft:true,tip:'Например: range(4)'});
-    let off=0;
-    a=splitTop(f[2],',').map(q=>{
-     const qCol=rCol+off;off+=q.length+1;
-     const r=num(expr(q,v,io,{line:l.n,raw:l.raw,col:qCol}));
-     if(!Number.isInteger(r))throw codeErr('в range нужны целые числа.',{line:l.n,marks:mk(l.n,qCol,qCol+q.length)});
-     return r
-    })
-   }catch(x){throw wrapErr(l,x)}
-   let st=0,en=a[0],sp=1;if(a.length>1){st=a[0];en=a[1]}if(a.length>2)sp=a[2];
-   if(a.length>3||!sp)throw E('в range нужно от одного до трёх чисел, а шаг — не ноль.',{marks:mk(l.n,rCol,rCol+f[2].length)});
-   for(let k=st;sp>0?k<en:k>en;k+=sp){v[f[1]]=k;ev(l.n,`Очередной повтор цикла: ${f[1]} = ${k}`);if(body())break}ev(l.n,'Цикл завершён, выполнение идёт дальше')}
-  p=e}
- function block(ind){while(p<L.length&&L[p].ind>=ind){const l=L[p];
-   if(l.ind>ind)throw codeErr(`Строка ${l.n}: лишний отступ — здесь пробелы слева не нужны.`,{line:l.n,marks:mk(l.n,0,l.ind),soft:true,tip:`Убери пробелы в начале строки ${l.n} (перед «${l.t}»).`});
-   if(/^if\b/.test(l.t)){chain(ind);continue}
-   if(/^(while|for)\b/.test(l.t)){loop(ind);continue}
-   if(l.t==='break'||l.t==='continue'){p++;throw {sig:l.t}}
-   if(/^(elif|else)\b/.test(l.t)){const kw=l.t.split(/\W/)[0];throw codeErr(`Строка ${l.n}: ${kw} без if выше. Сначала нужен if.`,{line:l.n,marks:findTokMarks(l.n,l.raw,kw,l.ind)});}
-   const cyrKw=l.t.match(/^([A-Za-zА-Яа-яЁёІі_][\wА-Яа-яЁёІі]*)\b/);
-   if(cyrKw&&cyrInfo(cyrKw[1])&&['while','for','if','elif','else'].includes(cyrInfo(cyrKw[1]).fixed)){
-    throw wordErr(cyrKw[1],l.n,l.raw,l.ind,false,PY_WORDS);
-   }
-   p++;stmt(l);ev(l.n,done(l.t))}}
- try{block(L.length?L[0].ind:0)}catch(x){
-  if(x&&x.sig){const zl=L.find(z=>z.t===x.sig)||{n:1,raw:'',ind:0};throw codeErr(`Строка ${zl.n}: ${x.sig} работает только внутри цикла.`,{line:zl.n,marks:findTokMarks(zl.n,zl.raw,x.sig,zl.ind)})}
-  throw x
- }
- return io.out}
+   return io.out}
 
 /* ---------- подсказки в окне «Что получилось» и точные метки в коде ---------- */
 function scanCode(code){
@@ -1302,22 +1504,76 @@ function scanCode(code){
 /* ---------- анимация движения робота ---------- */
 let anim=null;
 function stopAnim(finishNow){if(!anim)return;const a=anim;anim=null;clearTimeout(a.timer);if(finishNow)a.done()}
+function driveBot(box,prev,cur,ms){
+ if(!box||!prev||!cur)return;
+ const dx=prev.x-cur.x,dy=prev.y-cur.y;
+ if(!dx&&!dy)return;
+ const bot=box.querySelector('.bot');
+ if(!bot)return;
+ const cellEl=box.querySelector('.field i');
+ const stepX=cellEl?cellEl.getBoundingClientRect().width:34;
+ const stepY=cellEl?cellEl.getBoundingClientRect().height:stepX;
+ bot.style.setProperty('--dx',(dx*stepX)+'px');
+ bot.style.setProperty('--dy',(dy*stepY)+'px');
+ bot.style.setProperty('--ms',Math.round(ms)+'ms');
+ bot.classList.add('move');
+}
 function animate(world,map,done){
  const first=makeWorld(map),frames=[first,...world.trace];
- const ms=Math.max(45,Math.min(160,2400/frames.length));
+ const ms=Math.max(90,Math.min(220,2400/frames.length));
  const a=anim={done,timer:0};let i=0;
  const draw=()=>{const box=$('#field');if(anim!==a||!box)return;
   const f=frames[i],prev=frames[i-1]||f;
   box.innerHTML=fieldHTML({...first,x:f.x,y:f.y,filled:f.filled});
-  const bot=box.querySelector('.bot');
-  if(bot){bot.style.setProperty('--dx',(prev.x-f.x)*35+'px');bot.style.setProperty('--dy',(prev.y-f.y)*35+'px');bot.style.setProperty('--ms',ms*.8+'ms')}
+  if(i>0)driveBot(box,prev,f,ms*0.9);
   if(++i<frames.length)a.timer=setTimeout(draw,ms);else a.timer=setTimeout(()=>stopAnim(true),ms)};
- draw();$('#field').scrollIntoView({block:'nearest',behavior:'smooth'})}
+ draw();if(!isOneScreen())$('#field').scrollIntoView({block:'nearest',behavior:'smooth'})}
 
 /* ---------- пример: выполняем по строкам, чтобы было видно связь с кодом ---------- */
 let demo=null;
 function stopDemo(){if(demo){clearInterval(demo);demo=null}}
 function demoScreen(s,p){
+ if(s.cases&&s.cases.length){
+  const runs=s.cases.map(cs=>{
+   const sm=MAP;let ev=[];
+   EV=[];try{MAP=cs.map;run(s.code||'',s.inp||[])}catch(e){}finally{MAP=sm}
+   ev=EV;EV=null;
+   return{cs,ev,first:makeWorld(cs.map)};
+  });
+  let hl='',hr='';
+  if(s.code){
+   hl+=`<div class="lab">Пошаговое выполнение: выбери ситуацию и жми шаги</div>
+   <div class="demo-tabs" id="demoTabs">${runs.map((r,k)=>`<button type="button" data-c="${k}" class="${k===0?'on':''}">Поле ${k+1}: ${esc(r.cs.label)}</button>`).join('')}</div>
+   <div class="code"><pre>${s.code.split('\n').map(l=>`<span class="ln">${esc(l)||' '}</span>`).join('')}</pre></div>
+   <div class="why" id="why" aria-live="polite">Нажми «Следующий шаг» для поля 1, потом переключись на поле 2.</div>
+   <div class="ctl demo-ctl"><button class="btn demo-btn demo-step" id="one" type="button"><span class="demo-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h12M13 7l5 5-5 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="demo-label">Следующий шаг</span></button><button class="btn demo-btn demo-run" id="play" type="button" data-state="run"><span class="demo-ico" aria-hidden="true"><svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5.3v13.4a.7.7 0 0 0 1.07.6l10.1-6.7a.7.7 0 0 0 0-1.2L9.07 4.7A.7.7 0 0 0 8 5.3z" fill="currentColor"/></svg><svg class="ico-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/></svg><svg class="ico-replay" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4.5V9h-4.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="demo-label">Выполнить программу</span></button></div>`;
+  }
+  const is3=runs.length>=3;
+  hr+=`<div class="cases compact demo-cases${is3?' cases-3':''}">${runs.map((r,k)=>`<div class="case-row${k===0?' is-active':''}" data-dc="${k}"><div class="case-head"><span class="case-num">Поле ${k+1}</span><b>${esc(r.cs.label)}</b><span class="case-st" id="dcst${k}">${k===0?'выбрано':''}</span></div><div class="ba"><div><div class="lab">Было</div>${fieldHTML(r.first)}</div><div><div class="lab">Сейчас</div><div id="dfield${k}">${fieldHTML(r.first)}</div></div></div></div>`).join('')}</div>`;
+  if(s.notes){const notesHtml='<div class="lab">Разбираем по частям</div><ul class="notes">'+s.notes.map(n=>`<li><code>${esc(n[0])}</code> — ${esc(n[1])}</li>`).join('')+'</ul>';if(is3&&hl)hl+=notesHtml;else hr+=notesHtml}
+  p.innerHTML=`<div class="panel-body"><div class="work demo">${hl?`<div class="work-col">${hl}</div>`:''}<div class="work-col">${hr}</div></div></div><div class="row"><button class="btn" id="next">Понятно, дальше</button></div>`;
+  $('#next').onclick=()=>{step++;show()};
+  if(!s.code)return;
+  let active=0,i=-1;const play=$('#play'),lines=p.querySelectorAll('.ln');
+  const setPlay=(state,label)=>{play.dataset.state=state;play.querySelector('.demo-label').textContent=label};
+  const resetBox=k=>{const r=runs[k],box=$('#dfield'+k);if(box)box.innerHTML=fieldHTML(r.first)};
+  const draw=()=>{const r=runs[active],e=r.ev[i],prev=r.ev[i-1]||r.first;
+   lines.forEach((x,k)=>x.classList.toggle('now',!!e&&k===e.n-1));
+   $('#why').textContent=e?`Поле ${active+1} («${r.cs.label}»), строка ${e.n}. ${e.note}`:`Поле ${active+1} («${r.cs.label}»). Начало программы.`;
+   const box=$('#dfield'+active);
+   if(box){box.innerHTML=fieldHTML(e?{...r.first,x:e.x,y:e.y,filled:e.filled}:r.first);
+    if(e)driveBot(box,prev,e,240)}};
+  const pickCase=k=>{if(k===active)return;stopDemo();active=k;i=-1;setPlay('run','Выполнить программу');
+   p.querySelectorAll('#demoTabs button').forEach(b=>b.classList.toggle('on',+b.dataset.c===k));
+   p.querySelectorAll('.demo-cases .case-row').forEach(el=>{const on=+el.dataset.dc===k;el.classList.toggle('is-active',on);const st=el.querySelector('.case-st');if(st)st.textContent=on?'выбрано':''});
+   resetBox(k);draw()};
+  p.querySelectorAll('#demoTabs button').forEach(b=>b.onclick=()=>pickCase(+b.dataset.c));
+  p.querySelectorAll('.demo-cases .case-row').forEach(el=>el.onclick=()=>pickCase(+el.dataset.dc));
+  const pause=()=>{stopDemo();const ended=i>=runs[active].ev.length-1;setPlay(ended?'replay':'continue',ended?'Выполнить заново':'Продолжить')};
+  const next=()=>{const ev=runs[active].ev;if(i>=ev.length-1)i=-1;i++;draw();if(i>=ev.length-1){pause();const other=active===0&&runs.length>1?' Теперь переключись на поле 2!':'';$('#why').textContent+=' Программа завершена.'+other}};
+  $('#one').onclick=()=>{if(demo)pause();next();if(!demo&&i<runs[active].ev.length-1)setPlay('continue','Продолжить')};
+  play.onclick=()=>{if(demo){pause();return}setPlay('pause','Пауза');next();if(i<runs[active].ev.length-1)demo=setInterval(next,700)};
+  return}
  let ev=[];
  if(s.code){EV=[];try{run(s.code,s.inp||[])}catch(e){}ev=EV;EV=null}
  const first=s.map?makeWorld(s.map):null,moves=!!(first&&ev.some(e=>e.x!==first.x||e.y!==first.y||e.filled.size!==first.filled.size));
@@ -1341,7 +1597,7 @@ function demoScreen(s,p){
   $('#why').textContent=e?`Строка ${e.n}. ${e.note}`:'Начало программы.';
   if(prints)$('#dout').textContent=e&&e.out?e.out:' ';
   if(moves){const box=$('#field');box.innerHTML=fieldHTML(e?{...first,x:e.x,y:e.y,filled:e.filled}:first);
-   const bot=box.querySelector('.bot');if(bot&&e){bot.style.setProperty('--dx',(prev.x-e.x)*35+'px');bot.style.setProperty('--dy',(prev.y-e.y)*35+'px');bot.style.setProperty('--ms','.25s')}}};
+   if(e)driveBot(box,prev,e,240)}};
   const setPlay=(state,label)=>{play.dataset.state=state;play.querySelector('.demo-label').textContent=label};
   const pause=()=>{stopDemo();const ended=i>=ev.length-1;setPlay(ended?'replay':'continue',ended?'Выполнить заново':'Продолжить')};
  const next=()=>{if(i>=ev.length-1)i=-1;i++;draw();if(i>=ev.length-1){pause();$('#why').textContent+=' Программа завершена.'}};
@@ -1363,9 +1619,29 @@ function noteTypo(a,b){
 }
 const eq=(a,b)=>{const x=Q(a),y=Q(b);if(x===''||y==='')return String(a).trim()===String(b).trim();if(x===y)return true;if(!typoHint)noteTypo(a,b);return false};
 const NAME_OK=(a,b)=>a.includes('Аня')&&!a.includes('Макс')&&b.includes('Макс')&&!b.includes('Аня');
-/* проверка заданий: сначала нужные конструкции, потом результат на поле */
+/* проверка заданий: вырезаем комментарии и отсекаем фиктивные циклы, не сковывая творческие решения */
 const PAINTED=w=>allFilled(w)&&noExtra(w);
-const CHK=(need,win,msg)=>(c,r)=>{for(const [re,m] of need)if(!re.test(c))return m;r([]);return win(lastWorld)?null:msg};
+const needAntiCheat=(c,need)=>{
+ const clean=stripComments(c);
+ for(const [re,m] of need){
+  if(!re.test(clean))return m;
+ }
+ if(need.some(([re])=>re.source==='\\bfor\\b')&&LOOP_STATS.forCount>0&&LOOP_STATS.forMax<2){
+  return'Цикл for с range(1) повторяет всего 1 раз — поставь нужное число повторов в range(...).';
+ }
+ if(need.some(([re])=>re.source==='\\bwhile\\b')&&LOOP_STATS.whileCount>0&&LOOP_STATS.whileRan<1){
+  return'Твой цикл while ни разу не выполнился — проверь условие стены.';
+ }
+ return null;
+};
+const CHK=(need,win,msg)=>(c,r)=>{
+ const clean=stripComments(c);
+ for(const [re,m] of need)if(!re.test(clean))return m;
+ r([]);
+ const ac=needAntiCheat(c,need);
+ if(ac)return ac;
+ return win(lastWorld)?null:msg;
+};
 const L1=[
 {say:`**Привет! Я Бип**
 Я робот и умею ходить по клетчатому полю и красить клетки.
@@ -1401,8 +1677,8 @@ const L1=[
 3. Остальные клетки не крась.`,
  say:`Начнём с простого:\n• один шаг вправо\n• покраска`,
  map:["#####","#R*.#","#...#","#...#","#####"],
- ph:`move_right()\nfill_cell()`,
- hint:`Сначала один шаг вправо: move_right(). Потом fill_cell().`,
+ ph:`move_right()\n...`,
+ hint:`Сделай один шаг к отмеченной клетке, а потом покрась её командой покраски.`,
  sol:`move_right()\nfill_cell()`,
  check:(c,r)=>{r([]);const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Нужно закрасить клетку с зелёным квадратом: сначала дойди до неё, потом fill_cell().'}},
 {say:`**Стены и преграды**
@@ -1423,7 +1699,7 @@ const L1=[
  say:`Пройди маршрут:\n• два шага вправо\n• один шаг вниз`,
  map:["#####","#R..#","#..B#","#####"],
  ph:`move_right()\n...`,
- hint:`Два шага вправо, затем один шаг вниз.`,
+ hint:`Сначала пройди по горизонтали до нужного столбца, потом спустись вниз.`,
  sol:`move_right()\nmove_right()\nmove_down()`,
  check:(c,r)=>{r([]);const w=lastWorld;return at(w,3,2)?null:'Остановись на чёрном квадрате — два шага вправо и один вниз.'}},
 {task:`**Достань до верхней полки**
@@ -1436,7 +1712,7 @@ const L1=[
  say:`Попробуем новые направления:\n• вверх\n• влево\n• покраска`,
  map:["#####","#.*.#","#...#","#..R#","#####"],
  ph:`move_up()\n...\nfill_cell()`,
- hint:`Два шага вверх, шаг влево, потом fill_cell().`,
+ hint:`Сначала поднимись к нужной строке, затем поверни к клетке и не забудь её закрасить.`,
  sol:`move_up()\nmove_up()\nmove_left()\nfill_cell()`,
  check:(c,r)=>{r([]);const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Закрашена должна быть только клетка с зелёным квадратом.'}},
 {task:`**Посади два цветка**
@@ -1449,7 +1725,7 @@ const L1=[
  say:`Чередуй движение и покраску:\n• вправо и краска\n• вправо, вниз и краска`,
  map:["#####","#R*.#","#..*#","#####"],
  ph:`move_right()\nfill_cell()\n...`,
- hint:`move_right(), fill_cell(), move_right(), move_down(), fill_cell().`,
+ hint:`Здесь две клетки для покраски: первую закрась по пути, а до второй дойди вправо и вниз.`,
  sol:`move_right()\nfill_cell()\nmove_right()\nmove_down()\nfill_cell()`,
  check:(c,r)=>{r([]);const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Оба зелёных квадрата должны быть закрашены, а лишних клеток быть не должно.'}},
 {task:`**Обойди перегородку**
@@ -1462,7 +1738,7 @@ const L1=[
  say:`Сначала продумай маршрут глазами:\n• два шага вниз\n• два вправо\n• два вверх\n• покраска`,
  map:["#####", "#R#*#", "#.#.#", "#...#", "#####"],
  ph:`move_down()\n...`,
- hint:`Два шага вниз, два вправо, два вверх и fill_cell().`,
+ hint:`Обойди стенку снизу буквой U: вниз, вправо и вверх, а крась только конечную клетку.`,
  sol:`move_down()\nmove_down()\nmove_right()\nmove_right()\nmove_up()\nmove_up()\nfill_cell()`,
  check:CHK([],PAINTED,"Обойди стену снизу и закрась только зелёный квадрат.")},
 {task:`**Три угла и финиш**
@@ -1475,7 +1751,7 @@ const L1=[
  say:`Финал первого урока: без кнопок и подсказок в поле. Собери все команды вместе!`,
  map:["#####", "#R.*#", "#B#.#", "#*.*#", "#####"],
  ph:"",
- hint:"Вправо 2 + краска, вниз 2 + краска, влево 2 + краска, вверх 1.",
+ hint:"Иди по периметру: вправо, вниз, влево и вверх. Закрашивай только угловые клетки по очереди.",
  sol:"move_right()\nmove_right()\nfill_cell()\nmove_down()\nmove_down()\nfill_cell()\nmove_left()\nmove_left()\nfill_cell()\nmove_up()",
  check:CHK([],w=>PAINTED(w)&&at(w,1,2),"Закрась все три зелёных квадрата и остановись на чёрном квадрате.")},
 {end:1}
@@ -1504,9 +1780,9 @@ const L2=[
  say:`Посчитай свободные клетки до чёрного квадрата и напиши число в range().`,
  map:["########","#R....B#","#......#","########"],
  ph:`for i in range(...):\n    move_right()`,
- hint:`Свободных клеток справа пять, значит range(5).`,
+ hint:`Посчитай свободные клетки справа от робота — это число и будет количеством повторов цикла.`,
  sol:`for i in range(5):\n    move_right()`,
- check:(c,r)=>{if(!/\bfor\b/.test(c))return'Нужен цикл for, а не пять строк подряд.';r([]);const w=lastWorld;return at(w,6,1)?null:'Пять шагов вправо — и робот у правой стены.'}},
+ check:(c,r)=>{const ac=needAntiCheat(c,[[/\bfor\b/,'Нужен цикл for, а не пять строк подряд.']]);if(ac)return ac;r([]);const ac2=needAntiCheat(c,[[/\bfor\b/,'Нужен цикл for, а не пять строк подряд.']]);if(ac2)return ac2;const w=lastWorld;return at(w,6,1)?null:'Пять шагов вправо — и робот у правой стены.'}},
 {say:`**Действие после цикла: курьер**
 Курьер идёт 4 квартала и **только потом** отдаёт посылку.
 
@@ -1524,7 +1800,7 @@ const L2=[
  say:`Внутри цикла — только спуск вниз. А поворот вправо и покраска — уже после цикла, без отступа.`,
  map:["####", "#R##", "#.##", "#.##", "#.*#", "####"],
  ph:"for i in range(...):\n    ...\n...\n...",
- hint:"После цикла for без отступа напиши move_right(), а следующей строкой fill_cell().",
+ hint:"Внутри цикла — только одинаковые шаги вниз. Последний поворот и покраска выполняются один раз, поэтому пиши их после цикла без отступа.",
  sol:"for i in range(3):\n    move_down()\nmove_right()\nfill_cell()",
  check:CHK([[/\bfor\b/,"Нужен цикл for."]],PAINTED,"Закрась зелёный квадрат внизу справа и не трогай лишние клетки.")},
 {say:`**Несколько команд в цикле: сажаем цветы**
@@ -1545,7 +1821,7 @@ const L2=[
  say:`Здесь сразу два приёма: две команды внутри цикла и ещё один шаг после него.`,
  map:["#######","#B***R#","#.....#","#######"],
  ph:`for i in range(...):\n    ...\n    ...\n...`,
- hint:`for i in range(3): внутри move_left() и fill_cell(), а после цикла move_left().`,
+ hint:`Повторяется пара «шаг влево + закрасить». Посчитай, сколько раз она нужна, а самый последний шаг вынеси за цикл.`,
  sol:`for i in range(3):\n    move_left()\n    fill_cell()\nmove_left()`,
  check:CHK([[/\bfor\b/,"Нужен цикл for."]],w=>PAINTED(w)&&at(w,1,1),"Закрась три зелёных квадрата и остановись на чёрном квадрате.")},
 {task:`**Закрась столбик вниз**
@@ -1556,20 +1832,20 @@ const L2=[
  say:`То же самое, только теперь шагаем вниз.`,
  map:["#####","#R..#","#*..#","#*..#","#*..#","#####"],
  ph:`for i in range(...):\n    move_down()\n    ...`,
- hint:`Три клетки вниз: range(3), тело — move_down() и fill_cell().`,
+ hint:`Каждый повтор цикла — это один шаг вниз и покраска клетки. Посчитай, сколько зелёных клеток нужно закрасить.`,
  sol:`for i in range(3):\n    move_down()\n    fill_cell()`,
- check:(c,r)=>{if(!/\bfor\b/.test(c))return'Нужен цикл for.';r([]);const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Три зелёных квадрата вниз должны быть закрашены.'}},
+ check:(c,r)=>{const need=[[/\bfor\b/,'Нужен цикл for.']];const ac=needAntiCheat(c,need);if(ac)return ac;r([]);const ac2=needAntiCheat(c,need);if(ac2)return ac2;const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Три зелёных квадрата вниз должны быть закрашены.'}},
 {task:`**Фонари через один**
 
 Фонари вдоль тропинки ставят не подряд, а через одну пустую клетку.
 
 1. Посмотри на узор: два шага вправо и одна покраска.
-2. Повтори его 3 раза **одним циклом ~for~** — без обычных команд вне цикла.
+2. Повтори его циклом ~for~ (можно одним циклом на 3 раза — так короче всего).
 3. Пустые клетки между зелёными не трогай; остановись на последнем фонаре.`,
- say:`Все 3 фонаря ставятся одним циклом for: внутри два шага вправо и fill_cell().`,
+ say:`Удобнее всего поставить все 3 фонаря одним циклом for: внутри два шага вправо и fill_cell().`,
  map:["#########", "#R.*.*.*#", "#########"],
  ph:"for i in range(...):\n    ...\n    ...\n    ...",
- hint:"for i in range(3): внутри move_right(), move_right(), fill_cell().",
+ hint:"Найди повторяющийся фрагмент: сколько шагов вправо между двумя соседними закрашенными клетками?",
  sol:"for i in range(3):\n    move_right()\n    move_right()\n    fill_cell()",
  check:CHK([[/\bfor\b/,"Нужен цикл for."]],PAINTED,"Закрась все три зелёных квадрата и не трогай пустые клетки.")},
 {task:`**Лесенка по диагонали**
@@ -1580,7 +1856,7 @@ const L2=[
  say:`В повторяющемся блоке теперь три команды с отступом.`,
  map:["######", "#R...#", "#.*..#", "#..*.#", "#...*#", "######"],
  ph:"for i in range(...):\n    ...",
- hint:"Тело цикла: move_right(), move_down(), fill_cell(). Повторов — 3.",
+ hint:"Чтобы идти по диагонали, внутри одного повтора нужно сделать шаг в двух направлениях и закрасить клетку.",
  sol:"for i in range(3):\n    move_right()\n    move_down()\n    fill_cell()",
  check:CHK([[/\bfor\b/,"Нужен цикл for."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
 {task:`**Широкие ступеньки**
@@ -1591,7 +1867,7 @@ const L2=[
  say:`Как и в лесенке, но каждая ступенька длиннее на один шаг вправо.`,
  map:["##########", "#R.......#", "###*..####", "#####*..##", "#######*##", "##########"],
  ph:"for i in range(...):\n    ...\n    ...\n    ...\n    ...",
- hint:"В теле: move_right(), move_right(), move_down(), fill_cell(). Повторов — 3.",
+ hint:"Одна ступенька — это сдвиг вправо, сдвиг вниз и покраска. Посчитай внимательно, сколько шагов вправо в каждой ступеньке.",
  sol:"for i in range(3):\n    move_right()\n    move_right()\n    move_down()\n    fill_cell()",
  check:CHK([[/\bfor\b/,"Нужен цикл for."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
 {task:`**Рамка двора**
@@ -1605,7 +1881,7 @@ const L2=[
  say:`Финал урока: четыре стороны, без кнопок и подсказок в поле.`,
  map:["######", "#R***#", "#*##*#", "#*##*#", "#****#", "######"],
  ph:"",
- hint:"Вправо 3, вниз 3, влево 3, а вверх только 2.",
+ hint:"Разбей контур на 4 участка — по одному циклу на сторону. На последнем участке повторов на один меньше!",
  sol:"for i in range(3):\n    move_right()\n    fill_cell()\nfor i in range(3):\n    move_down()\n    fill_cell()\nfor i in range(3):\n    move_left()\n    fill_cell()\nfor i in range(2):\n    move_up()\n    fill_cell()",
  check:CHK([[/\bfor\b/,"Нужен цикл for."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
 {end:1}
@@ -1643,12 +1919,16 @@ const L3=[
   {label:"Высокий дом", map:["####","#B.#","#..#","#..#","#..#","#R.#","####"], check:w=>at(w,1,1)?null:"нужно доехать до чёрного квадрата наверху."}
  ],
  ph:`while not ...:\n    ...`,
- hint:`while not wall_up(): и с отступом move_up().`,
+ hint:`Сравни высоту двух полей: шагов разное количество, поэтому нужен цикл с проверкой, нет ли сверху стены.`,
  sol:`while not wall_up():\n    move_up()`,
  check:(c,r,res)=>{
-  if(!/\bwhile\b/.test(c))return'Нужен цикл while — высота дома бывает разной!';
-  if(!/wall_up/.test(c))return'Проверь стену сверху: wall_up().';
-  if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
+  const clean=stripComments(c);
+  if(!/\bwhile\b/.test(clean))return'Нужен цикл while — высота дома бывает разной!';
+  if(!/wall_up/.test(clean))return'Проверь стену сверху: wall_up().';
+  if(res&&res.length){
+   if(res.loopStats&&res.loopStats.whileRan<1)return'Твой цикл while ни разу не выполнился — проверь условие стены.';
+   const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null;
+  }
   const sm=MAP;try{for(const cs of L3[1].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
   return null}},
 {say:`**Робот-пылесос: красим до стены**
@@ -1662,15 +1942,29 @@ const L3=[
  notes:[["в цикле","почистил и поехал дальше"],["после цикла","почистил последнюю клетку у стены"]]},
 {task:`**Убери весь ряд вправо**
 
+Один и тот же код запустится в **коротком** и **длинном** зале!
+
 1. Стартовую клетку не крась — сначала сделай шаг вправо.
 2. Иди вправо циклом ~while~, пока справа нет стены, и закрашивай клетки.
 3. Не забудь закрасить последнюю клетку у стены (после цикла).`,
  say:`Сначала один шаг со старта, потом цикл, в конце — последняя клетка.`,
  map:["#######","#R****#","#.....#","#######"],
+ cases:[
+  {label:"Короткий зал", map:["######","#R***#","#....#","######"], check:w=>allFilled(w)&&noExtra(w)?null:"закрась все клетки ряда до стены, включая последнюю."},
+  {label:"Длинный зал", map:["#######","#R****#","#.....#","#######"], check:w=>allFilled(w)&&noExtra(w)?null:"закрась все клетки ряда до стены, включая последнюю."}
+ ],
  ph:`move_right()\nwhile not wall_right():\n    ...\n    ...\nfill_cell()`,
- hint:`Сначала move_right(), потом while not wall_right(): fill_cell() и move_right(), после цикла fill_cell().`,
+ hint:`Сначала сделай один шаг вправо (стартовую клетку не красим), потом в цикле до стены крась и шагай. После выхода из цикла останется последняя клетка.`,
  sol:`move_right()\nwhile not wall_right():\n    fill_cell()\n    move_right()\nfill_cell()`,
- check:(c,r)=>{if(!/\bwhile\b/.test(c))return'Нужен цикл while.';r([]);const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Закрась все клетки ряда до стены, включая последнюю.'}},
+ check:(c,r,res)=>{
+  const clean=stripComments(c);
+  if(!/\bwhile\b/.test(clean))return'Нужен цикл while — длина зала бывает разной!';
+  if(res&&res.length){
+   if(res.loopStats&&res.loopStats.whileRan<1)return'Твой цикл while ни разу не выполнился — проверь условие стены.';
+   const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null;
+  }
+  const sm=MAP;try{for(const cs of L3[3].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
+  return null}},
 {task:`**Убери ряд влево**
 
 1. Стартовую клетку справа не крась — сначала сделай шаг влево.
@@ -1679,9 +1973,9 @@ const L3=[
  say:`То же самое, только в другую сторону:\n• проверяй стену слева\n• шагай влево`,
  map:["#######","#****R#","#.....#","#######"],
  ph:`move_left()\nwhile not wall_left():\n    ...\n...`,
- hint:`Шаг влево, потом while not wall_left(): fill_cell() и move_left(). После цикла — fill_cell().`,
+ hint:`Логика та же, только движение влево: один шаг до цикла, внутри — красить и шагать, а после цикла закрасить крайнюю клетку.`,
  sol:`move_left()\nwhile not wall_left():\n    fill_cell()\n    move_left()\nfill_cell()`,
- check:(c,r)=>{if(!/\bwhile\b/.test(c))return'Нужен цикл while.';r([]);const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Закрась весь ряд влево до стены.'}},
+ check:(c,r)=>{const need=[[/\bwhile\b/,'Нужен цикл while.']];const ac=needAntiCheat(c,need);if(ac)return ac;r([]);const ac2=needAntiCheat(c,need);if(ac2)return ac2;const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Закрась весь ряд влево до стены.'}},
 {task:`**Покрась столбик вниз**
 
 1. Стартовую клетку сверху не крась — сначала сделай шаг вниз.
@@ -1689,10 +1983,10 @@ const L3=[
 3. Не забудь про самую нижнюю клетку у стены.`,
  say:`Теперь сверху вниз:\n• проверяй стену снизу\n• шагай вниз`,
  map:["#####","#R..#","#*..#","#*..#","#*..#","#####"],
- ph:`move_down()\nwhile not wall_down():\n    fill_cell()\n    move_down()\nfill_cell()`,
- hint:`Шаг вниз, потом цикл «пока снизу нет стены»: закрасить и шагнуть. В конце — закрасить нижнюю.`,
+ ph:`move_down()\nwhile not wall_down():\n    ...\n    ...\nfill_cell()`,
+ hint:`Как и на прошлом шаге, только вниз: пропусти стартовую клетку одним шагом, потом цикл до нижней стены и покраска в самом конце.`,
  sol:`move_down()\nwhile not wall_down():\n    fill_cell()\n    move_down()\nfill_cell()`,
- check:(c,r)=>{if(!/\bwhile\b/.test(c))return'Нужен цикл while.';r([]);const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'В нижней клетке у стены тоже должно быть закрашено.'}},
+ check:(c,r)=>{const need=[[/\bwhile\b/,'Нужен цикл while.']];const ac=needAntiCheat(c,need);if(ac)return ac;r([]);const ac2=needAntiCheat(c,need);if(ac2)return ac2;const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'В нижней клетке у стены тоже должно быть закрашено.'}},
 {say:`**Два цикла подряд: маршрут с поворотом**
 Представь, что нужно дойти до угла двора, а потом повернуть вдоль забора.
 
@@ -1709,7 +2003,7 @@ const L3=[
  say:`Сначала первый коридор вправо, потом второй — вниз.`,
  map:["#######", "#R....#", "#####.#", "#####.#", "#####B#", "#######"],
  ph:"while not wall_right():\n    ...\n...",
- hint:"Сначала while not wall_right(): move_right(), потом while not wall_down(): move_down().",
+ hint:"Две отдельные дороги: сначала дойди циклом до правой стены, а потом вторым циклом — до нижней.",
  sol:"while not wall_right():\n    move_right()\nwhile not wall_down():\n    move_down()",
  check:CHK([[/\bwhile\b/,"Нужен цикл while."]],w=>at(w,5,4),"Робот должен остановиться на чёрном квадрате.")},
 {task:`**Покрась уголок**
@@ -1720,7 +2014,7 @@ const L3=[
  say:`Подсказка: в обоих циклах сначала шаг, потом покраска.`,
  map:["#######", "#R****#", "#####*#", "#####*#", "#####*#", "#######"],
  ph:"while not wall_right():\n    ...\n    ...",
- hint:"В первом цикле move_right() и fill_cell(). Во втором — move_down() и fill_cell().",
+ hint:"Сначала первый цикл ведёт до правой стены и красит по дороге, потом второй — так же до нижней.",
  sol:"while not wall_right():\n    move_right()\n    fill_cell()\nwhile not wall_down():\n    move_down()\n    fill_cell()",
  check:CHK([[/\bwhile\b/,"Нужен цикл while."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
 {task:`**Коридор-змейка**
@@ -1730,20 +2024,20 @@ const L3=[
 1. Пройди вправо до стены циклом ~while~.
 2. Спустись ровно на 1 клетку вниз (обычной командой, без цикла).
 3. Пройди влево до чёрного квадрата вторым циклом ~while~.`,
- say:`Между двумя циклами — одна обычная команда move_down().`,
+ say:`Между двумя циклами — одна обычная команда move_down(). Тонкая чёрная линия между рядами — это тоже стена!`,
  map:Object.assign(["######", "#R...#", "#B...#", "######"],{edges:["1,1-1,2","2,1-2,2","3,1-3,2"]}),
  ph:"while not wall_right():\n    ...\n...\nwhile not wall_left():\n    ...",
- hint:"Вправо до стены, затем одна команда move_down() без отступа, потом влево до стены.",
+ hint:"Пройди первую линию до правой стены, потом спустись ровно на один ряд (без цикла) и вернись циклом до левой стены.",
  sol:"while not wall_right():\n    move_right()\nmove_down()\nwhile not wall_left():\n    move_left()",
  check:CHK([[/\bwhile\b/,"Нужен цикл while."]],w=>at(w,1,2),"Робот должен остановиться на чёрном квадрате.")},
 {task:`**Спуск по ступенькам**
 
 1. Используй один цикл ~while~: пока справа нет стены, делай шаг вправо и шаг вниз.
 2. Остановись на чёрном квадрате внизу справа.`,
- say:`Две команды внутри одного цикла ведут робота по диагонали.`,
+ say:`Важен порядок: сначала шаг вправо (там свободно), потом вниз — иначе робот сразу упрётся в ступеньку под собой!`,
  map:["######", "#R.###", "##..##", "###..#", "####B#", "######"],
  ph:"while not wall_right():\n    ...",
- hint:"Тело: move_right(), потом move_down().",
+ hint:"За один повтор цикла нужно сдвигаться сразу по двум направлениям — вправо и вниз, пока справа не встретится стена.",
  sol:"while not wall_right():\n    move_right()\n    move_down()",
  check:CHK([[/\bwhile\b/,"Нужен цикл while."]],w=>at(w,4,4),"Робот должен остановиться на чёрном квадрате.")},
 {task:`**Длинный лабиринт**
@@ -1755,9 +2049,9 @@ const L3=[
  say:`Разбей путь на прямые участки:\n• вправо\n• вниз\n• влево\n• вниз\n• вправо`,
  map:["#######","#R....#","#####.#","#.....#","#.#####","#....B#","#######"],
  ph:`while not wall_right():\n    move_right()\n...`,
- hint:`Сначала вправо до стены, потом вниз, влево, снова вниз и снова вправо.`,
+ hint:`Разбей лабиринт на прямые отрезки до стены: каждый поворот — это новый цикл.`,
  sol:`while not wall_right():\n    move_right()\nwhile not wall_down():\n    move_down()\nwhile not wall_left():\n    move_left()\nwhile not wall_down():\n    move_down()\nwhile not wall_right():\n    move_right()`,
- check:(c,r)=>{if(!/\bwhile\b/.test(c))return'Используй циклы while — путь длинный.';r([]);const w=lastWorld;return at(w,5,5)?null:'Робот должен оказаться в клетке с чёрным квадратом.'}},
+ check:(c,r)=>{const need=[[/\bwhile\b/,'Используй циклы while — путь длинный.']];const ac=needAntiCheat(c,need);if(ac)return ac;r([]);const ac2=needAntiCheat(c,need);if(ac2)return ac2;const w=lastWorld;return at(w,5,5)?null:'Робот должен оказаться в клетке с чёрным квадратом.'}},
 {task:`**Собери флажки в углах**
 
 1. Пройди тремя участками: вправо до стены, вниз до стены, влево до стены.
@@ -1766,7 +2060,7 @@ const L3=[
  say:`Как у курьера: доехал до стены — отметил угол!`,
  map:["#######","#R...*#","#.###.#","#*...*#","#######"],
  ph:`while not wall_right():\n    move_right()\nfill_cell()\n...`,
- hint:`Маршрут: вправо до стены, закрасить, вниз до стены, закрасить, влево до стены, закрасить.`,
+ hint:`Двигайся по стенам в три отрезка, а закрашивай только углы — каждый раз после завершения цикла (без отступа).`,
  sol:`while not wall_right():\n    move_right()\nfill_cell()\nwhile not wall_down():\n    move_down()\nfill_cell()\nwhile not wall_left():\n    move_left()\nfill_cell()`,
  check:CHK([[/\bwhile\b/,"Нужен цикл while."]],PAINTED,"Все три зелёных квадрата должны быть закрашены, а лишних клеток — нет.")},
 {task:`**Большая буква U**
@@ -1780,7 +2074,7 @@ const L3=[
  say:`Финал урока: без кнопок и подсказок в поле!`,
  map:["#######", "#R###*#", "#*###*#", "#*###*#", "#*****#", "#######"],
  ph:"",
- hint:"Порядок: вниз, вправо, вверх. В каждом цикле шаг, потом краска.",
+ hint:"Посмотри, где начинаются зелёные клетки: сначала шаг, потом покраска — и так в каждом из трёх циклов.",
  sol:"while not wall_down():\n    move_down()\n    fill_cell()\nwhile not wall_right():\n    move_right()\n    fill_cell()\nwhile not wall_up():\n    move_up()\n    fill_cell()",
  check:CHK([[/\bwhile\b/,"Нужен цикл while."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
 {end:1}
@@ -1804,16 +2098,26 @@ const L4=[
  notes:[["if", "если"], ["not wall_right()", "справа нет стены"], ["fill_cell()", "без отступа: выполнится всегда"]]},
 {task:`**Свободно ли снизу?**
 
-Проверь, свободен ли проход, прежде чем шагнуть — как на переходе через дорогу.
+Один и тот же код проверится сразу на **двух** полях:
+• **Поле 1:** снизу свободно → шагни вниз.
+• **Поле 2:** снизу стена → оставайся на месте.
 
-1. Если снизу **нет** стены — шагни вниз.
-2. Остановись на чёрном квадрате.`,
+1. Если снизу **нет** стены — шагни вниз.`,
  say:`«Нет стены» записывают через not.`,
  map:["####", "#R.#", "#B.#", "####"],
+ cases:[
+  {label:"Снизу свободно", map:["####", "#R.#", "#B.#", "####"], check:w=>at(w,1,2)?null:"снизу открыто — нужно шагнуть вниз на чёрный квадрат."},
+  {label:"Снизу стена", map:["####", "#R.#", "####"], check:w=>at(w,1,1)?null:"снизу стена — нужно остаться на месте."}
+ ],
  ph:"if not ...:\n    ...",
- hint:"Условие not wall_down(), в теле move_down().",
+ hint:"Робот должен шагнуть вниз, только если снизу путь свободен. Проверь наличие стены снизу с отрицанием.",
  sol:"if not wall_down():\n    move_down()",
- check:CHK([[/\bif\b/,"Нужно условие if."]],w=>at(w,1,2),"Робот должен остановиться на чёрном квадрате.")},
+ check:(c,r,res)=>{
+  const clean=stripComments(c);
+  if(!/\bif\b/.test(clean))return'Нужно условие if — иначе код не отличит два поля.';
+  if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
+  const sm=MAP;try{for(const cs of L4[1].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
+  return null}},
 {task:`**Стена бывает не всегда!**
 
 Один и тот же код запустится сразу на **двух** полях:
@@ -1828,10 +2132,11 @@ const L4=[
   {label:"Стены справа нет", map:["####", "#R.#", "#..#", "####"], check:w=>at(w,1,1)?null:"здесь стены справа нет — нужно остаться на месте."}
  ],
  ph:"if ...:\n    ...",
- hint:"if wall_right(): и с отступом move_down().",
+ hint:"Подумай, что нужно проверить перед шагом вниз: справа должна быть стена. Внутри условия — одно действие с отступом.",
  sol:"if wall_right():\n    move_down()",
  check:(c,r,res)=>{
-  if(!/\bif\b/.test(c))return'Нужно условие if — иначе код не отличит два поля.';
+  const clean=stripComments(c);
+  if(!/\bif\b/.test(clean))return'Нужно условие if — иначе код не отличит два поля.';
   if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
   const sm=MAP;
   try{
@@ -1840,14 +2145,24 @@ const L4=[
   return null}},
 {task:`**Шагни и отметь**
 
-1. Если справа нет стены — шагни вправо.
+Код проверится на **двух** полях:
+1. Если **слева** нет стены — шагни влево.
 2. После проверки (без отступа) закрась клетку, на которой стоишь.`,
- say:`Помни: строка без отступа выполнится в любом случае.`,
- map:["#####", "#R*.#", "#####"],
+ say:`Помни: строка без отступа выполнится в любом случае — и когда шаг был, и когда робот остался на месте.`,
+ map:["#####", "#.*R#", "#####"],
+ cases:[
+  {label:"Слева свободно", map:["#####", "#.*R#", "#####"], check:w=>allFilled(w)&&noExtra(w)?null:"слева свободно — шагни влево и закрась зелёный квадрат."},
+  {label:"Слева стена", map:["#####", "#@..#", "#####"], check:w=>allFilled(w)&&noExtra(w)?null:"слева стена — останься на месте и закрась клетку под собой."}
+ ],
  ph:"if ...:\n    ...\n...",
- hint:"Условие not wall_right(), в теле move_right(), потом fill_cell() без отступа.",
- sol:"if not wall_right():\n    move_right()\nfill_cell()",
- check:CHK([[/\bif\b/,"Нужно условие if."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
+ hint:"Шаг влево зависит от стены слева (нужен отступ), а покрасить клетку нужно в любом случае — значит эта команда стоит после условия без отступа.",
+ sol:"if not wall_left():\n    move_left()\nfill_cell()",
+ check:(c,r,res)=>{
+  const clean=stripComments(c);
+  if(!/\bif\b/.test(clean))return'Нужно условие if.';
+  if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
+  const sm=MAP;try{for(const cs of L4[3].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
+  return null}},
 {say:`**if и else: выбор из двух дорог**
 На светофоре: **если** горит зелёный — идёшь. **Иначе** — стоишь.
 
@@ -1855,18 +2170,32 @@ const L4=[
 Сколько бы команд ни было в программе, выполнится **ровно одна** ветка: либо ~if~, либо ~else~.`,
  code:"if wall_right():\n    move_down()\nelse:\n    move_right()",
  map:["####", "#R##", "#..#", "####"],
- notes:[["if wall_right():", "да: справа стена → идём вниз"], ["else:", "нет → эта ветка пропускается"]]},
+ cases:[
+  {label:"Справа стена (ветка if)", map:["####", "#R##", "#..#", "####"]},
+  {label:"Справа свободно (ветка else)", map:["####", "#R.#", "#..#", "####"]}
+ ],
+ notes:[["if wall_right():", "если стена есть → вниз"], ["else:", "иначе (свободно) → вправо"]]},
 {task:`**Что внизу?**
 
+Код запустится сразу на **двух** полях:
 1. Если снизу стена — шагни вправо.
-2. Иначе шагни вниз.
-3. Используй ~if~ и ~else~.`,
- say:`Сначала проверь глазами: какая ветка сработает на этом поле?`,
+2. Иначе шагни вниз.`,
+ say:`Здесь сработают обе ветки — по одной на каждом поле!`,
  map:["####", "#R.#", "#B.#", "####"],
+ cases:[
+  {label:"Снизу свободно (else)", map:["####", "#R.#", "#B.#", "####"], check:w=>at(w,1,2)?null:"снизу свободно — шагни вниз на чёрный квадрат."},
+  {label:"Снизу стена (if)", map:["####", "#RB#", "####"], check:w=>at(w,2,1)?null:"снизу стена — шагни вправо на чёрный квадрат."}
+ ],
  ph:"if wall_down():\n    ...\nelse:\n    ...",
- hint:"Условие wall_down(): в if шаг вправо, в else шаг вниз.",
+ hint:"Нужна развилка из двух веток: проверь стену снизу. В первой ветке обойди её вправо, в запасной — иди вниз.",
  sol:"if wall_down():\n    move_right()\nelse:\n    move_down()",
- check:CHK([[/\bif\b/,"Нужно условие if."],[/\belse\b/,"Нужна ветка else."]],w=>at(w,1,2),"Робот должен остановиться на чёрном квадрате.")},
+ check:(c,r,res)=>{
+  const clean=stripComments(c);
+  if(!/\bif\b/.test(clean))return'Нужно условие if.';
+  if(!/\belse\b/.test(clean))return'Нужна ветка else.';
+  if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
+  const sm=MAP;try{for(const cs of L4[5].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
+  return null}},
 {task:`**Обход закрытой двери**
 
 Один код должен сработать в **обоих** коридорах:
@@ -1881,25 +2210,36 @@ const L4=[
   {label:"Справа открыто", map:["####","#RB#","#..#","####"], check:w=>at(w,2,1)?null:"справа проход открыт — нужно шагнуть вправо на чёрный квадрат."}
  ],
  ph:`if wall_right():\n    ...\nelse:\n    ...`,
- hint:`Условие wall_right(). Тогда move_down(), иначе move_right().`,
+ hint:`Развилка из двух веток по датчику стены справа: если проход закрыт — спускайся, иначе иди вправо.`,
  sol:`if wall_right():\n    move_down()\nelse:\n    move_right()`,
  check:(c,r,res)=>{
-  if(!/\bif\b/.test(c))return'Без if ответ не приму: нужна проверка стены.';
-  if(!/\belse\b/.test(c))return'Без else ответ не приму: добавь ветку else для второго поля.';
+  const clean=stripComments(c);
+  if(!/\bif\b/.test(clean))return'Без if ответ не приму: нужна проверка стены.';
+  if(!/\belse\b/.test(clean))return'Без else ответ не приму: добавь ветку else для второго поля.';
   if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
   const sm=MAP;try{for(const cs of L4[6].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
   return null}},
 {task:`**Покрась внизу**
 
+Код проверится сразу на **двух** полях:
 1. Если снизу стена — закрась текущую клетку.
-2. Иначе шагни вниз и закрась клетку там.
-3. Используй ~if~ и ~else~.`,
+2. Иначе шагни вниз и закрась клетку там.`,
  say:`Внутри ветки else может быть сразу две команды с отступом.`,
  map:["#####", "#R..#", "#*..#", "#####"],
+ cases:[
+  {label:"Снизу свободно (else)", map:["#####", "#R..#", "#*..#", "#####"], check:w=>allFilled(w)&&noExtra(w)?null:"снизу свободно — шагни вниз и закрась клетку там."},
+  {label:"Снизу стена (if)", map:["#####", "#@..#", "#####"], check:w=>allFilled(w)&&noExtra(w)?null:"снизу стена — закрась клетку под собой."}
+ ],
  ph:"if ...:\n    ...\nelse:\n    ...",
- hint:"Условие wall_down(). В if fill_cell(), в else move_down() и fill_cell().",
+ hint:"Развилка по стене снизу: если упёрся в пол — крась прямо здесь, иначе сначала спустись и потом крась.",
  sol:"if wall_down():\n    fill_cell()\nelse:\n    move_down()\n    fill_cell()",
- check:CHK([[/\bif\b/,"Нужно условие if."],[/\belse\b/,"Нужна ветка else."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
+ check:(c,r,res)=>{
+  const clean=stripComments(c);
+  if(!/\bif\b/.test(clean))return'Нужно условие if.';
+  if(!/\belse\b/.test(clean))return'Нужна ветка else.';
+  if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
+  const sm=MAP;try{for(const cs of L4[7].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
+  return null}},
 {say:`**elif: несколько вариантов по очереди**
 Как с оценкой за контрольную: за пятёрку похвала, за четвёрку — «хорошо», **иначе** — повторим тему.
 
@@ -1911,7 +2251,12 @@ const L4=[
 Выполнится **ровно одна** ветка.`,
  code:"if not wall_up():\n    move_up()\nelif not wall_right():\n    move_right()\nelse:\n    move_down()",
  map:["#######", "#R....#", "#.....#", "#######"],
- notes:[["if not wall_up():", "нет: сверху стена"], ["elif not wall_right():", "да: идём вправо"], ["else:", "пропускается"]]},
+ cases:[
+  {label:"Сверху свободно (if)", map:["####", "#..#", "#R.#", "#..#", "####"]},
+  {label:"Справа свободно (elif)", map:["####", "#R.#", "#..#", "####"]},
+  {label:"Сверху и справа стены (else)", map:["####", "#.R#", "#..#", "####"]}
+ ],
+ notes:[["if not wall_up():", "первая проверка — вверх"], ["elif not wall_right():", "вторая проверка — вправо"], ["else:", "если обе выше — «нет», вниз"]]},
 {task:`**Три двери**
 
 Один код должен выбрать верную дверь сразу на **трёх** разных полях:
@@ -1926,12 +2271,13 @@ const L4=[
   {label:"Справа и снизу стены", map:["####", "#BR#", "####"], check:w=>at(w,1,1)?null:"справа и снизу стены — нужно шагнуть влево на чёрный квадрат."}
  ],
  ph:"if ...:\n    ...\nelif ...:\n    ...\nelse:\n    ...",
- hint:"not wall_right() → вправо, elif not wall_down() → вниз, else → влево.",
+ hint:"Проверь три варианта сверху вниз: сначала открыт ли путь вправо, потом — открыт ли путь вниз, а запасной вариант — влево.",
  sol:"if not wall_right():\n    move_right()\nelif not wall_down():\n    move_down()\nelse:\n    move_left()",
  check:(c,r,res)=>{
-  if(!/\bif\b/.test(c))return'Нужно условие if.';
-  if(!/\belif\b/.test(c))return'Нужна ветка elif для второго поля.';
-  if(!/\belse\b/.test(c))return'Нужна ветка else для третьего поля.';
+  const clean=stripComments(c);
+  if(!/\bif\b/.test(clean))return'Нужно условие if.';
+  if(!/\belif\b/.test(clean))return'Нужна ветка elif для второго поля.';
+  if(!/\belse\b/.test(clean))return'Нужна ветка else для третьего поля.';
   if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
   const sm=MAP;try{for(const cs of L4[9].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
   return null}},
@@ -1940,21 +2286,22 @@ const L4=[
 Один и тот же код проверится сразу в **трёх** ситуациях:
 1. Если сверху свободно — шагни вверх.
 2. Иначе, если снизу свободно, — шагни вниз.
-3. Иначе — шагни вправо.`,
- say:`Порядок вопросов важен: сначала проверяй вверх, потом вниз, и только в конце вправо.`,
+3. Иначе — закрась клетку под собой.`,
+ say:`Порядок вопросов важен: сначала проверяй вверх, потом вниз, а в ветке else просто крась текущую клетку.`,
  map:["####", "#B.#", "#R.#", "#..#", "####"],
  cases:[
-  {label:"Сверху свободно", map:["####", "#B.#", "#R.#", "#..#", "####"], check:w=>at(w,1,1)?null:"сверху свободно — нужно шагнуть вверх на чёрный квадрат."},
-  {label:"Сверху стена, снизу открыто", map:["####", "#R.#", "#B.#", "####"], check:w=>at(w,1,2)?null:"сверху стена, снизу открыто — нужно шагнуть вниз на чёрный квадрат."},
-  {label:"Сверху и снизу стены", map:["####", "#RB#", "####"], check:w=>at(w,2,1)?null:"сверху и снизу стены — нужно шагнуть вправо на чёрный квадрат."}
+  {label:"Сверху свободно", map:["####", "#B.#", "#R.#", "#..#", "####"], check:w=>at(w,1,1)&&noExtra(w)?null:"сверху свободно — нужно шагнуть вверх на чёрный квадрат."},
+  {label:"Сверху стена, снизу открыто", map:["####", "#R.#", "#B.#", "####"], check:w=>at(w,1,2)&&noExtra(w)?null:"сверху стена, снизу открыто — нужно шагнуть вниз на чёрный квадрат."},
+  {label:"Сверху и снизу стены", map:["####", "#@.#", "####"], check:w=>allFilled(w)&&noExtra(w)?null:"сверху и снизу стены — нужно закрасить клетку под собой."}
  ],
  ph:"if ...:\n    ...\nelif ...:\n    ...\nelse:\n    ...",
- hint:"not wall_up() → вверх, elif not wall_down() → вниз, else → вправо.",
- sol:"if not wall_up():\n    move_up()\nelif not wall_down():\n    move_down()\nelse:\n    move_right()",
+ hint:"Цепочка из трёх веток: сначала проверь, свободно ли сверху, затем — свободно ли снизу, а если обе стороны закрыты — крась текущую клетку.",
+ sol:"if not wall_up():\n    move_up()\nelif not wall_down():\n    move_down()\nelse:\n    fill_cell()",
  check:(c,r,res)=>{
-  if(!/\bif\b/.test(c))return'Нужно условие if.';
-  if(!/\belif\b/.test(c))return'Нужна ветка elif для второго поля.';
-  if(!/\belse\b/.test(c))return'Нужна ветка else для третьего поля.';
+  const clean=stripComments(c);
+  if(!/\bif\b/.test(clean))return'Нужно условие if.';
+  if(!/\belif\b/.test(clean))return'Нужна ветка elif для второго поля.';
+  if(!/\belse\b/.test(clean))return'Нужна ветка else для третьего поля.';
   if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
   const sm=MAP;try{for(const cs of L4[10].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
   return null}},
@@ -1972,12 +2319,13 @@ const L4=[
   {label:"Стен нет", map:["#####", "#.@.#", "#####"], check:w=>allFilled(w)&&noExtra(w)?null:"стен с боков нет — нужно закрасить клетку под собой."}
  ],
  ph:"",
- hint:"wall_right() → move_left(), elif wall_left() → move_right(), else → fill_cell().",
+ hint:"Сначала проверь стену справа (уходи от неё влево), затем стену слева (уходи вправо), а если стен нет — крась на месте.",
  sol:"if wall_right():\n    move_left()\nelif wall_left():\n    move_right()\nelse:\n    fill_cell()",
  check:(c,r,res)=>{
-  if(!/\bif\b/.test(c))return'Нужно условие if.';
-  if(!/\belif\b/.test(c))return'Нужна ветка elif.';
-  if(!/\belse\b/.test(c))return'Нужна ветка else.';
+  const clean=stripComments(c);
+  if(!/\bif\b/.test(clean))return'Нужно условие if.';
+  if(!/\belif\b/.test(clean))return'Нужна ветка elif.';
+  if(!/\belse\b/.test(clean))return'Нужна ветка else.';
   if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
   const sm=MAP;try{for(const cs of L4[11].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
   return null}},
@@ -1987,179 +2335,171 @@ const L5=[
 {say:`**Цикл и условие вместе**
 Представь садовника: он идёт вдоль клумб и поливает **только** те, где сухо.
 • **Цикл** (~for~ или ~while~) ведёт по всем клеткам подряд.
-• **Условие** (~if~) на каждой клетке решает: красить или пройти мимо.
+• **Условие** (~if~) на каждой клетке проверяет датчик стены: ~wall_up()~, ~wall_down()~, ~wall_left()~, ~wall_right()~.
 
 **Отступы — как ступеньки**
 • 0 пробелов — один раз.
 • 4 пробела — тело цикла: повторяется.
 • 8 пробелов — тело ~if~: только когда условие верно.`,
  code:`for i in range(4):\n    move_right()\n    if wall_down():\n        fill_cell()`,
- map:["#######","#R....#","##.#.##"],
+ map:["#######","#R.*.*#","##.#.##","#######"],
  notes:[["for (4 пробела)","идём по клеткам"],["if wall_down() (8 пробелов)","проверяем стену снизу"],["fill_cell()","красим, только если стена есть"]]},
-{task:`**Два шага с проверкой**
+{task:`**Фонари у стены справа**
 
-1. Сделай два шага вправо циклом ~for~.
-2. На каждом шаге проверяй: если снизу стена — закрась клетку.
-3. Клетку над проходом не трогай.`,
- say:`Сначала шаг, потом проверка — следи за отступом в 8 пробелов.`,
- map:["######","#R.*.#","##.#.#"],
- ph:`for i in range(...):\n    move_right()\n    if ...:\n        ...`,
- hint:`В цикле move_right(), потом if wall_down(): fill_cell().`,
- sol:`for i in range(2):\n    move_right()\n    if wall_down():\n        fill_cell()`,
- check:(c,r)=>{if(!/\bif\b/.test(c))return'Без if ответ не приму: проверяй стену через if.';r([]);const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Закрась только клетку, под которой стена.'}},
-{task:`**Метки под стеной**
+В примере робот шёл вправо и проверял стену снизу. Теперь идём **вниз** и проверяем стену **справа**!
 
-1. Пройди 5 клеток вправо циклом ~for~.
-2. На каждой клетке проверяй: если снизу стена — закрась её.
-3. Пустые клетки над проходами не трогай.`,
- say:`Та же идея, только дорога длиннее.`,
- map:["########", "#R*..**#", "#.#..###"],
- ph:"for i in range(...):\n    ...",
- hint:"После шага: if wall_down(): fill_cell().",
- sol:"for i in range(5):\n    move_right()\n    if wall_down():\n        fill_cell()",
- check:CHK([[/\bfor\b/,"Нужен цикл for."],[/\bif\b/,"Нужно условие if."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
-{task:`**Забор через одну**
+1. Сделай 4 шага вниз циклом ~for~.
+2. На каждом шаге проверяй: если справа стена — закрась клетку.
+3. Клетку напротив прохода не трогай.`,
+ say:`Сначала шаг вниз, потом проверка стены справа — не забудь про отступ в 8 пробелов.`,
+ map:["####","#R.#","#*##","#..#","#*##","#*##","####"],
+ ph:`for i in range(...):\n    move_down()\n    if ...:\n        ...`,
+ hint:`Внешний цикл просто ведёт робота вниз по шагам. А внутри цикла проверяй, есть ли стена справа: если да — крась.`,
+ sol:`for i in range(4):\n    move_down()\n    if wall_right():\n        fill_cell()`,
+ check:(c,r)=>{if(!/\bfor\b/.test(c))return'Нужен цикл for.';if(!/\bif\b/.test(c))return'Без if ответ не приму: проверяй стену через if.';r([]);const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Закрась только клетки, справа от которых стена.'}},
+{say:`**while + if not: когда длина неизвестна и стена прерывается**
+В 1-м примере мы знали число шагов (~for~) и красили, когда стена **есть**.
+Теперь всё наоборот:
+• **Длина неизвестна** — берём ~while not wall_right():~ и идём до конца.
+• **Стена прерывается** — ставим слово ~not~, чтобы красить там, где стены **нет**: ~if not wall_down():~.`,
+ code:`while not wall_right():\n    move_right()\n    if not wall_down():\n        fill_cell()`,
+ map:["#########","#R...*.*#","#####.#.#","#########"],
+ notes:[["while not wall_right()","идёт до упора при любой длине"],["if not wall_down():","ловит проём (стены снизу нет)"],["fill_cell()","красит клетку напротив проёма"]]},
+{task:`**Проёмы в потолке**
 
-Представь, что ты красишь только те участки, где снизу стоит забор.
-
-1. Пройди 6 клеток вправо циклом ~for~.
-2. Если снизу стена — закрась клетку.`,
- say:`Не считай вручную, где красить — пусть проверяет if!`,
- map:["#########", "#R*.*.*.#", "###.#.#.#"],
- ph:"for i in range(...):\n    ...\n    if ...:\n        ...",
- hint:"Внутри цикла: move_right(), потом if wall_down(): fill_cell().",
- sol:"for i in range(6):\n    move_right()\n    if wall_down():\n        fill_cell()",
- check:CHK([[/\bfor\b/,"Нужен цикл for."],[/\bif\b/,"Нужно условие if."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
-{say:`**while + if: когда длина дороги неизвестна**
-Мойщик окон едет вдоль этажа до самого конца и моет **только** те места, где есть окно.
-
-Когда заранее не знаешь, сколько клеток в ряду, берём ~while not wall_right():~, а внутри него — ту же проверку ~if~.`,
- code:`while not wall_right():\n    move_right()\n    if wall_up():\n        fill_cell()`,
- map:["########","#.#.#.##","#R*.*.*#","########"],
- notes:[["while not wall_right()","едем, пока справа есть проход"],["if wall_up():","проверяем потолок над собой"],["fill_cell()","красим, только если сверху стена"]]},
-{task:`**Плитки под навесом**
-
-Длина коридора и узор навеса меняются — один и тот же код проверится сразу на **двух** полях!
+Теперь стена идёт **сверху**. Один и тот же код проверится сразу на **двух** залах!
 
 1. Иди вправо до стены циклом ~while~.
-2. На каждой клетке проверяй: если сверху стена — закрась её.
-3. Остальные клетки не трогай.`,
- say:`Вот зачем связка while + if: один короткий код подходит к любому коридору!`,
- map:["#######","#.##.##","#R**.*#","#######"],
+2. Если сверху стена **прерывается** (нет стены) — закрась клетку.
+3. Клетки под стеной не трогай.`,
+ say:`Слово not переворачивает проверку: «стены сверху нет».`,
+ map:["#######","###.#.#","#R.*.*#","#######"],
  cases:[
-  {label:"Короткий коридор", map:["#######","#.##.##","#R**.*#","#######"], check:w=>allFilled(w)&&noExtra(w)?null:"закрась только клетки под навесом."},
-  {label:"Длинный коридор", map:["#########","#.#.#.###","#R*.*.**#","#########"], check:w=>allFilled(w)&&noExtra(w)?null:"закрась только клетки под навесом."}
+  {label:"Короткий зал", map:["#######","###.#.#","#R.*.*#","#######"], check:w=>allFilled(w)&&noExtra(w)?null:"закрась только клетки, над которыми нет стены."},
+  {label:"Длинный зал", map:["#########","##.##.#.#","#R*..*.*#","#########"], check:w=>allFilled(w)&&noExtra(w)?null:"закрась только клетки, над которыми нет стены."}
  ],
- ph:`while not wall_right():\n    move_right()\n    if ...:\n        ...`,
- hint:`Внутри цикла шаг, потом if wall_up(): fill_cell().`,
- sol:`while not wall_right():\n    move_right()\n    if wall_up():\n        fill_cell()`,
+ ph:`while not wall_right():\n    move_right()\n    if not ...:\n        ...`,
+ hint:`Двигайся циклом до правой стены, и после каждого шага проверяй проём сверху. Где стены сверху нет — там и крась.`,
+ sol:`while not wall_right():\n    move_right()\n    if not wall_up():\n        fill_cell()`,
  check:(c,r,res)=>{
-  if(!/\bwhile\b/.test(c))return'Без while ответ не приму: длина коридора разная!';
-  if(!/\bif\b/.test(c))return'Без if внутри цикла ответ не приму: узор навеса разный!';
+  if(!/\bwhile\b/.test(c))return'Без while ответ не приму: длина зала разная!';
+  if(!/\bif\b/.test(c))return'Без if ответ не приму: проёмы в разных местах!';
+  if(!/\bnot\b/.test(c))return'Используй not, чтобы проверить, что стены нет.';
+  if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
+  const sm=MAP;try{for(const cs of L5[3].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
+  return null}},
+{say:`**Заходим в туннель (нишу) и возвращаемся**
+Курьер идёт по коридору. Если открылась дверь в нишу сверху — он заходит туда, ставит отметку и **возвращается обратно** в коридор, чтобы идти дальше.
+
+Внутри ~if~ можно написать несколько команд подряд — все с отступом **8 пробелов**!`,
+ code:`while not wall_right():\n    move_right()\n    if not wall_up():\n        move_up()\n        fill_cell()\n        move_down()`,
+ map:["#######","##*#*##","#R....#","#######"],
+ notes:[["if not wall_up():","если сверху открыта ниша"],["move_up() + fill_cell()","заходим и красим клетку"],["move_down()","обязательно возвращаемся в коридор"]]},
+{task:`**Ниши снизу**
+
+Как в настоящих задачах про коридор с нишами — только здесь проёмы открываются **вниз**.
+
+1. Иди вправо до стены циклом ~while~.
+2. Если снизу открылась ниша — зайди в неё, закрась клетку и вернись обратно.
+3. Проверяется сразу на **двух** коридорах!`,
+ say:`Не забудь вернуть робота в коридор после покраски, иначе следующий шаг врежется в стену!`,
+ map:["#######","#R....#","##*##*#","#######"],
+ cases:[
+  {label:"Две ниши", map:["#######","#R....#","##*##*#","#######"], check:w=>allFilled(w)&&noExtra(w)?null:"зайди в каждую нишу снизу и закрась её."},
+  {label:"Три ниши", map:["#########","#R......#","##*#*##*#","#########"], check:w=>allFilled(w)&&noExtra(w)?null:"зайди в каждую нишу снизу и закрась её."}
+ ],
+ ph:`while not wall_right():\n    move_right()\n    if not ...:\n        ...\n        ...\n        ...`,
+ hint:`Иди до правой стены. Если снизу открылся проём — зайди туда, закрась клетку и обязательно вернись на верхний ряд, чтобы идти дальше.`,
+ sol:`while not wall_right():\n    move_right()\n    if not wall_down():\n        move_down()\n        fill_cell()\n        move_up()`,
+ check:(c,r,res)=>{
+  if(!/\bwhile\b/.test(c))return'Нужен цикл while.';
+  if(!/\bif\b/.test(c))return'Нужно условие if для проверки входа в нишу.';
+  if(!/\bnot\b/.test(c))return'Используй not, чтобы проверить, что проход открыт.';
   if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
   const sm=MAP;try{for(const cs of L5[5].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
   return null}},
-{task:`**Отметь стену снизу**
+{say:`**Глубокий туннель: while внутри if**
+А если туннели **разной глубины**? Одного ~move_up()~ уже не хватит!
+
+Тогда внутри ~if~ ставим вложенный ~while~ (отступ **12 пробелов**):
+• поднимаемся до самого конца туннеля
+• красим тупик
+• спускаемся обратно до пола коридора`,
+ code:`while not wall_right():\n    move_right()\n    if not wall_up():\n        while not wall_up():\n            move_up()\n        fill_cell()\n        while not wall_down():\n            move_down()`,
+ map:["#######","##*####","##.##*#","#R....#","#######"],
+ notes:[["if not wall_up(): (8 пробелов)","нашли вход в туннель"],["while not wall_up(): (12 пробелов)","идём до самого верха"],["while not wall_down(): (12 пробелов)","возвращаемся в коридор"]]},
+{task:`**Глубокие шахты**
+
+Теперь туннели уходят **вниз** и имеют разную глубину.
 
 1. Иди вправо до стены циклом ~while~.
-2. На каждой клетке проверяй: если снизу стена — закрась её.
-3. Клетки над пустым местом не крась.`,
- say:`Проверяй wall_down() после каждого шага.`,
- map:["#######","#R*.*.#","#.#.#.#"],
- ph:`while not wall_right():\n    move_right()\n    if ...:\n        ...`,
- hint:`Внутри цикла шаг, потом if wall_down(): fill_cell().`,
- sol:`while not wall_right():\n    move_right()\n    if wall_down():\n        fill_cell()`,
- check:(c,r)=>{if(!/\bwhile\b/.test(c))return'Без while ответ не приму: иди циклом до стены.';if(!/\bif\b/.test(c))return'Без if внутри цикла ответ не приму.';r([]);const w=lastWorld;return allFilled(w)&&noExtra(w)?null:'Закрась только клетки, под которыми стена.'}},
-{task:`**Найди выходы вниз**
+2. Если снизу открылась шахта — спустись до самого дна, закрась нижнюю клетку и вернись обратно в коридор.
+3. Один и тот же код проверится на **двух** полях!`,
+ say:`Следи за ступеньками отступов:\n• 4 пробела — шаг по коридору\n• 8 пробелов — внутри if\n• 12 пробелов — внутри вложенного while`,
+ map:["#######","#R....#","##*##.#","#####*#","#######"],
+ cases:[
+  {label:"Две шахты", map:["#######","#R....#","##*##.#","#####*#","#######"], check:w=>allFilled(w)&&noExtra(w)?null:"дойди до дна каждой шахты и закрась только нижнюю клетку."},
+  {label:"Три шахты", map:["#########","#R......#","##.##*#.#","##*####*#","#########"], check:w=>allFilled(w)&&noExtra(w)?null:"дойди до дна каждой шахты и закрась только нижнюю клетку."}
+ ],
+ ph:`while not wall_right():\n    move_right()\n    if not wall_down():\n        while not ...:\n            ...\n        fill_cell()\n        while not ...:\n            ...`,
+ hint:`Похоже на нишу, но глубина разная: внутри проверки проёма нужны два вложенных цикла — один спускается до дна, а после покраски второй поднимает обратно наверх.`,
+ sol:`while not wall_right():\n    move_right()\n    if not wall_down():\n        while not wall_down():\n            move_down()\n        fill_cell()\n        while not wall_up():\n            move_up()`,
+ check:(c,r,res)=>{
+  const wCount=(c.match(/\bwhile\b/g)||[]).length;
+  if(wCount<2)return'Нужны вложенные циклы while: глубина шахт бывает разной!';
+  if(!/\bif\b/.test(c))return'Нужно условие if, чтобы проверять вход в шахту.';
+  if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
+  const sm=MAP;try{for(const cs of L5[7].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
+  return null}},
+{say:`**Наоборот: цикл внутри if / else**
+Иногда нужно сначала проверить ситуацию, а потом запустить **один из двух разных циклов**.
 
-Теперь наоборот: нужно отметить места, где в заборе снизу есть калитка (нет стены).
+Представь развилку:
+• если справа свободно — запускаем цикл **вправо** до стены
+• иначе — запускаем цикл **вниз** до стены`,
+ code:`if not wall_right():\n    while not wall_right():\n        move_right()\n        fill_cell()\nelse:\n    while not wall_down():\n        move_down()\n        fill_cell()`,
+ map:["######","#R***#","#.####","#.####","######"],
+ cases:[
+  {label:"Открыто справа (ветка if)", map:["######","#R***#","#.####","#.####","######"]},
+  {label:"Справа стена (ветка else)", map:["######","#R####","#*####","#*####","######"]}
+ ],
+ notes:[["if not wall_right():","проверяем развилку один раз"],["while внутри if","едем и красим до конца вправо"],["while внутри else","если справа стена — едем вниз"]]},
+{task:`**Выбери коридор**
 
-1. Иди вправо до стены циклом ~while~.
-2. Если снизу **нет** стены — закрась клетку.
-3. Клетки со стеной снизу не трогай.`,
- say:`Вспомни слово not для проверки «стены нет».`,
- map:["########", "#R*..*.#", "##.##.##", "########"],
- ph:"while not wall_right():\n    ...",
- hint:"После шага: if not wall_down(): fill_cell().",
- sol:"while not wall_right():\n    move_right()\n    if not wall_down():\n        fill_cell()",
- check:CHK([[/\bwhile\b/,"Нужен цикл while."],[/\bif\b/,"Нужно условие if."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
-{task:`**Шахматный шаг**
+Робот стоит на развилке — проверь один раз, открыт ли проход **слева**, и запусти нужный цикл!
 
-Идём по коридору и красим каждую вторую клетку — но перед вторым шагом нужно убедиться, что впереди нет стены, иначе робот врежется!
+1. Если слева свободно — иди **влево** до стены циклом ~while~, закрашивая клетки.
+2. Иначе — иди **вниз** до стены циклом ~while~, закрашивая клетки.
+3. Один и тот же код проверится сразу на **двух** полях!`,
+ say:`Здесь наоборот: снаружи if / else, а внутри каждой ветки — свой цикл while.`,
+ map:["#######","#****R#","#####.#","#####.#","#######"],
+ cases:[
+  {label:"Открыто слева (ветка if)", map:["#######","#****R#","#####.#","#####.#","#######"], check:w=>allFilled(w)&&noExtra(w)?null:"если слева свободно — закрась коридор влево."},
+  {label:"Слева стена (ветка else)", map:["#######","#####R#","#####*#","#####*#","#######"], check:w=>allFilled(w)&&noExtra(w)?null:"если слева стена — закрась коридор вниз."}
+ ],
+ ph:`if not ...:\n    while not ...:\n        ...\n        ...\nelse:\n    while not ...:\n        ...\n        ...`,
+ hint:`Здесь наоборот — условие снаружи! В начале проверь, открыто ли слева: для каждой из двух веток запусти свой цикл до стены с покраской.`,
+ sol:`if not wall_left():\n    while not wall_left():\n        move_left()\n        fill_cell()\nelse:\n    while not wall_down():\n        move_down()\n        fill_cell()`,
+ check:(c,r,res)=>{
+  const wCount=(c.match(/\bwhile\b/g)||[]).length;
+  if(!/\bif\b/.test(c)||!/\belse\b/.test(c))return'Нужна развилка if / else.';
+  if(wCount<2)return'Нужны два разных цикла while — по одному в ветках if и else!';
+  if(res&&res.length){const f=res.find(x=>!x.ok);return f?`Поле «${f.label}»: ${f.bad}`:null}
+  const sm=MAP;try{for(const cs of L5[9].cases){MAP=cs.map;r([]);const b=cs.check(lastWorld);if(b)return`Поле «${cs.label}»: ${b}`}}finally{MAP=sm}
+  return null}},
+{task:`**Коридор с поворотом и проёмами**
 
-1. Иди вправо до стены циклом ~while~.
-2. Закрашивай каждую вторую клетку (зелёные квадраты).
-3. Перед вторым шагом проверяй, нет ли справа стены.`,
- say:`В цикле:\n• шаг\n• покраска\n• осторожный второй шаг через ~if~`,
- map:["########", "#R*.*.*#", "########"],
- ph:"while not wall_right():\n    ...",
- hint:"В цикле: move_right(), fill_cell(), потом if not wall_right(): move_right().",
- sol:"while not wall_right():\n    move_right()\n    fill_cell()\n    if not wall_right():\n        move_right()",
- check:CHK([[/\bwhile\b/,"Нужен цикл while."],[/\bif\b/,"Нужно условие if."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
-{say:`**Счётчик i и проверка ==**
-В цикле ~for i in range(5):~ переменная ~i~ считает повторы:
-• 1-й повтор: ~i~ равно ~0~
-• 2-й повтор: ~i~ равно ~1~
-• 3-й повтор: ~i~ равно ~2~
-• 4-й повтор: ~i~ равно ~3~
-• 5-й повтор: ~i~ равно ~4~
+Самостоятельное задание! Нужно пройти два коридора и отметить разные условия.
 
-Чтобы **сравнить** два числа в Python, ставят **два** знака равенства: ~if i == 0:~. Так можно отметить только первый и последний шаг, как два фонаря в начале и в конце улицы.`,
- code:`for i in range(5):\n    move_right()\n    if i == 0:\n        fill_cell()`,
- map:["########", "#R*....#", "########"],
- notes:[["i == 0","первый повтор (счёт с нуля)"],["==","два знака равенства для сравнения"]]},
-{task:`**Первый и последний фонарь**
-
-Включи свет только в самом начале и в самом конце аллеи.
-
-1. Сделай 5 шагов вправо циклом ~for~.
-2. На первом шаге (~i == 0~) закрась клетку.
-3. Иначе, если шаг последний (~i == 4~), тоже закрась.
-4. Клетки посередине не трогай.`,
- say:`Помни: сравнение пишется через два знака ==.`,
- map:["########", "#R*...*#", "########"],
- ph:"for i in range(5):\n    move_right()\n    if ...:\n        ...\n    elif ...:\n        ...",
- hint:"if i == 0: и elif i == 4:, в обеих ветках fill_cell().",
- sol:"for i in range(5):\n    move_right()\n    if i == 0:\n        fill_cell()\n    elif i == 4:\n        fill_cell()",
- check:CHK([[/\bif\b/,"Нужно условие if."],[/\belif\b/,"Нужна ветка elif."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
-{task:`**Автопилот на лесенке**
-
-Настоящий робот сам решает, куда свернуть на каждом шаге.
-
-1. Сделай 7 шагов циклом ~for~.
-2. Если справа стена — шагни вниз, иначе — вправо.
-3. Остановись на чёрном квадрате.`,
- say:`Добавь if и else прямо внутрь цикла for.`,
- map:["#######", "#R..###", "###..##", "####..#", "#####B#", "#######"],
- ph:"for i in range(7):\n    if ...:\n        ...\n    else:\n        ...",
- hint:"if wall_right(): move_down(), а в else move_right().",
- sol:"for i in range(7):\n    if wall_right():\n        move_down()\n    else:\n        move_right()",
- check:CHK([[/\bif\b/,"Нужно условие if."],[/\belse\b/,"Нужна ветка else."]],w=>at(w,5,4),"Робот должен остановиться на чёрном квадрате.")},
-{task:`**Автопилот с покраской**
-
-1. Повтори 5 раз циклом ~for~.
-2. Если справа свободно — шагни вправо.
-3. Иначе, если снизу свободно — шагни вниз.
-4. Иначе закрась клетку (зелёный квадрат в тупике).`,
- say:`Три ветки внутри for: робот сам дойдёт и отметит финиш.`,
- map:["######", "#R..##", "###.##", "###*##", "######"],
- ph:"for i in range(5):\n    if ...:\n        ...\n    elif ...:\n        ...\n    else:\n        ...",
- hint:"not wall_right(), потом elif not wall_down(), в else fill_cell().",
- sol:"for i in range(5):\n    if not wall_right():\n        move_right()\n    elif not wall_down():\n        move_down()\n    else:\n        fill_cell()",
- check:CHK([[/\bif\b/,"Нужно условие if."],[/\belif\b/,"Нужна ветка elif."],[/\belse\b/,"Нужна ветка else."]],w=>PAINTED(w)&&at(w,3,3),"Дойди до зелёного квадрата и закрась только его.")},
-{task:`**Докрась уголок**
-
-Самостоятельное задание! Нужно разметить стену по двум коридорам сразу.
-
-1. Иди вправо до стены и крась клетки, над которыми есть стена.
-2. Затем иди вниз до стены и крась клетки, справа от которых есть стена.
-3. Используй ~while~ и ~if~ в обоих циклах.`,
+1. Иди вправо до стены и крась клетки, под которыми **нет** стены (стена прерывается).
+2. Затем иди вниз до стены и крась клетки, слева от которых **есть** стена.
+3. Используй ~while~, ~if~ и ~not~.`,
  say:`Финал всего курса: без кнопок и подсказок в поле. Удачи!`,
- map:["#######", "#R****#", "#####*#", "#####*#", "#######"],
+ map:["#######", "#R.*.*#", "###.#*#", "####..#", "#####*#", "#######"],
  ph:"",
- hint:"В первом цикле: if wall_up(): fill_cell(). Во втором: if wall_right(): fill_cell().",
- sol:"while not wall_right():\n    move_right()\n    if wall_up():\n        fill_cell()\nwhile not wall_down():\n    move_down()\n    if wall_right():\n        fill_cell()",
- check:CHK([[/\bwhile\b/,"Нужен цикл while."],[/\bif\b/,"Нужно условие if."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
+ hint:"Разбей задачу на две похожие части: сначала проход вправо до стены с проверкой проёма снизу, потом проход вниз с проверкой стены слева.",
+ sol:"while not wall_right():\n    move_right()\n    if not wall_down():\n        fill_cell()\nwhile not wall_down():\n    move_down()\n    if wall_left():\n        fill_cell()",
+ check:CHK([[/\bwhile\b/,"Нужен цикл while."],[/\bif\b/,"Нужно условие if."],[/\bnot\b/,"Проверь, где стены нет, с помощью not."]],PAINTED,"Закрась все зелёные квадраты и не трогай лишние клетки.")},
 {end:1}
 ];
 let STEPS=L1,LV=1;
@@ -2467,6 +2807,23 @@ function syncLessonChrome(){
  $('#lessonDesc').textContent=info[1];
  $('#stepCount').textContent=`${Math.min(step+1,STEPS.length-1)} / ${STEPS.length-1}`;
 }
+function makeSkeleton(sol){
+ if(!sol)return'';
+ return sol.split('\n').map(line=>{
+  const ind=line.match(/^ */)[0],t=line.trim();
+  if(/^for\s+\w+\s+in\s+range\([^)]*\):$/.test(t))return ind+'for i in range(___):';
+  if(/^while\s+not\s+wall_\w+\(\):$/.test(t))return ind+'while not ___():';
+  if(/^while\s+wall_\w+\(\):$/.test(t))return ind+'while ___():';
+  if(/^if\s+not\s+wall_\w+\(\):$/.test(t))return ind+'if not ___():';
+  if(/^if\s+wall_\w+\(\):$/.test(t))return ind+'if ___():';
+  if(/^elif\s+not\s+wall_\w+\(\):$/.test(t))return ind+'elif not ___():';
+  if(/^elif\s+wall_\w+\(\):$/.test(t))return ind+'elif ___():';
+  if(t==='else:')return ind+'else:';
+  if(/^move_(up|down|left|right)\(\)$/.test(t))return ind+'move____()';
+  if(t==='fill_cell()')return ind+'fill_cell()';
+  return ind+t;
+ }).join('\n');
+}
 function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const s=STEPS[step];MAP=s.map||null;lastWorld=null;saveState();persist();fails=0;runs=0;lastRunCode='';lastTry='';typoHint='';mood('idle');meter(0);
  $('#dots').innerHTML=STEPS.slice(0,-1).map((_,i)=>`<i class="${i<step?'on':i===step?'now':''}"></i>`).join('');
  syncLessonChrome();
@@ -2476,14 +2833,16 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
  if(!s.task){passed[step]=true;nav();say(s.say);demoScreen(s,p);return}
  /* последнее задание категории решаем руками — без кнопок-подсказок */
  const lastTask=STEPS.reduce((a,x,i)=>x.task?i:a,-1);
+ const isFinal=step===lastTask;
  if(s.say)say(s.say);
  p.innerHTML=`<div class="panel-body"><div class="task">${rich(s.task)}</div>
  <div class="work task-work${s.map?'':' one'}">
- ${s.cases&&s.cases.length?`<div class="work-col"><div class="cases${s.cases.length>=3?' compact':''}">${s.cases.map((cs,i)=>`<div class="case-row" data-case="${i}"><div class="case-head"><span class="case-num">Поле ${i+1}</span><b>${esc(cs.label)}</b><span class="case-st" id="cst${i}"></span></div><div class="ba"><div><div class="lab">Надо</div>${fieldHTML(solvedWorld(cs.map,s.sol))}</div><div><div class="lab">Робот</div><div id="${i===0?'field':'field'+i}">${fieldHTML(makeWorld(cs.map))}</div></div></div></div>`).join('')}</div></div>`:s.map?`<div class="work-col"><div class="ba"><div><div class="lab">Что надо сделать</div>${fieldHTML(solvedWorld(s.map,s.sol))}</div><div><div class="lab">Робот</div><div id="field">${fieldHTML(makeWorld(s.map))}</div></div></div></div>`:''}
+ ${s.cases&&s.cases.length?`<div class="work-col"><div class="cases${s.cases.length>=3?' compact cases-3':''}">${s.cases.map((cs,i)=>`<div class="case-row" data-case="${i}"><div class="case-head"><span class="case-num">Поле ${i+1}</span><b>${esc(cs.label)}</b><span class="case-st" id="cst${i}"></span></div><div class="ba"><div><div class="lab">Надо</div>${fieldHTML(solvedWorld(cs.map,s.sol))}</div><div><div class="lab">Робот</div><div id="${i===0?'field':'field'+i}">${fieldHTML(makeWorld(cs.map))}</div></div></div></div>`).join('')}</div></div>`:s.map?`<div class="work-col"><div class="ba"><div><div class="lab">Что надо сделать</div>${fieldHTML(solvedWorld(s.map,s.sol))}</div><div><div class="lab">Робот</div><div id="field">${fieldHTML(makeWorld(s.map))}</div></div></div></div>`:''}
  <div class="work-col">
- ${step===lastTask?'':'<div class="keys">'+keyList(s).map(k=>`<button type="button" data-k="${esc(k)}">${esc(k==='TAB'?'⇥ отступ':k)}</button>`).join('')+'</div>'}
- <div class="ed-wrap" id="edWrap"><pre class="ed-hl" id="edHl" aria-hidden="true"></pre><textarea id="ed" class="ed-ta" rows="3" placeholder="${esc(step===lastTask?'':s.ph)}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></div>
+ ${isFinal?'':'<div class="keys">'+keyList(s).map(k=>`<button type="button" data-k="${esc(k)}">${esc(k==='TAB'?'⇥ отступ':k)}</button>`).join('')+'</div>'}
+ <div class="ed-wrap" id="edWrap"><pre class="ed-hl" id="edHl" aria-hidden="true"></pre><textarea id="ed" class="ed-ta" rows="3" placeholder="${esc(isFinal?'':s.ph)}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></div>
  <div class="lab">Что получилось</div><div class="out" id="con"><pre> </pre></div>
+ ${isFinal?'':'<div class="hint-bar hide" id="hintBar"><button type="button" class="hint-btn" id="hintBtn">💡 Подсказка</button><button type="button" class="hint-btn hide" id="hintMoreBtn">Показать следующую</button></div><div class="hint-box hide" id="hintBox"></div>'}
  </div></div></div>
  <div class="row"><button class="btn sec hide" id="rerun" type="button">↻ Запустить ещё раз</button><button class="btn" id="go">Запустить ▶</button></div>`;
  const ed=$('#ed'),edHl=$('#edHl');
@@ -2583,6 +2942,73 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
   const filt=hints.filter(h=>!errMsg||!errMsg.includes(h.replace(/^Строка \d+:\s*/,'')));
   return filt.length?`<div class="hint">${filt.map(h=>'⚠ '+esc(h)).join('\n')}</div>`:'';
  };
+ const solAll=s.sol?s.sol.split('\n'):[];
+ let hintLevel=0,revealedLines=0,hintOpen=false;
+ const hintBar=$('#hintBar'),hintBtn=$('#hintBtn'),hintMoreBtn=$('#hintMoreBtn'),hintBox=$('#hintBox');
+ const hintCap=()=>{
+  const eff=fails+Math.floor(runs/2);
+  if(fails>=6)return{lvl:3,lines:Math.min(solAll.length,Math.max(1,fails-5))};
+  if(eff>=4)return{lvl:2,lines:0};
+  if(eff>=2)return{lvl:1,lines:0};
+  return{lvl:0,lines:0};
+ };
+ const renderHint=()=>{
+  if(!hintBox||!hintBtn)return;
+  const cap=hintCap();
+  if(hintBar)hintBar.classList.toggle('hide',cap.lvl<=0);
+  if(cap.lvl<=0){hintBox.classList.add('hide');if(hintMoreBtn)hintMoreBtn.classList.add('hide');return}
+  if(!hintOpen||hintLevel<=0){
+   hintBox.classList.add('hide');
+   if(hintMoreBtn)hintMoreBtn.classList.add('hide');
+   hintBtn.textContent=hintLevel>0?`💡 Показать подсказку (${hintLevel}/3)`:'💡 Подсказка';
+   scheduleFit();return;
+  }
+  hintBox.classList.remove('hide');
+  const parts=[];
+  if(s.hint)parts.push(`<div><b>Шаг 1 · Идея:</b> ${esc(typoText(s.hint))}</div>`);
+  if(hintLevel>=2&&s.sol)parts.push(`<div style="margin-top:6px"><b>Шаг 2 · Скелет кода:</b> заполни пропуски <code>___</code> сам<pre>${esc(makeSkeleton(s.sol))}</pre></div>`);
+  if(hintLevel>=3&&solAll.length){
+   const n=Math.min(Math.max(1,revealedLines),solAll.length);
+   parts.push(`<div style="margin-top:6px"><b>Шаг 3 · Строки ${n} из ${solAll.length}:</b><pre>${esc(solAll.slice(0,n).join('\n'))}</pre></div>`);
+  }
+  hintBox.innerHTML=parts.join('');
+  hintBtn.textContent=`💡 Скрыть подсказку (${hintLevel}/3)`;
+  if(hintMoreBtn){
+   const canMore=(hintLevel<2&&cap.lvl>=2)||(hintLevel===2&&cap.lvl>=3&&solAll.length>0)||(hintLevel>=3&&revealedLines<cap.lines);
+   hintMoreBtn.classList.toggle('hide',!canMore);
+   hintMoreBtn.textContent=hintLevel===1?'Показать скелет кода':hintLevel===2?'Открыть 1-ю строку':'Открыть ещё строку';
+  }
+  scheduleFit();
+ };
+ const bumpHint=()=>{
+  if(!hintBtn)return;
+  const cap=hintCap();
+  if(cap.lvl<=0)return;
+  hintOpen=true;
+  if(hintLevel<1&&cap.lvl>=1)hintLevel=1;
+  else if(hintLevel===1&&cap.lvl>=2)hintLevel=2;
+  else if(hintLevel===2&&cap.lvl>=3){hintLevel=3;revealedLines=1}
+  else if(hintLevel>=3&&revealedLines<cap.lines)revealedLines++;
+  renderHint();
+ };
+ if(hintBtn)hintBtn.onclick=()=>{
+  const cap=hintCap();
+  if(cap.lvl<=0)return;
+  if(hintLevel<=0){hintLevel=1;hintOpen=true}
+  else hintOpen=!hintOpen;
+  renderHint();
+ };
+ if(hintMoreBtn)hintMoreBtn.onclick=bumpHint;
+ const applyFix=fix=>{
+  if(!fix||!fix.line||!ed)return;
+  const lines=ed.value.replace(/\r/g,'').split('\n');
+  const idx=fix.line-1;
+  if(idx<0||idx>=lines.length)return;
+  lines[idx]=fix.text;
+  ed.value=lines.join('\n');
+  DR[dk]=ed.value;touch();curMarks=[];renderHl();grow();fitPh();ed.focus();
+  renderOut($('#con'),{kind:'info',title:`Строка ${fix.line} исправлена`,why:'Проверь код и нажми «Запустить ▶».'});
+ };
  const renderOut=(con,opts)=>{
   const cls=opts.kind==='err'?'out err':opts.kind==='warn'?'out warn':opts.kind==='info'?'out info':'out';
   con.className=cls;
@@ -2592,19 +3018,31 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
   if(opts.hintsHtml)h+=opts.hintsHtml;
   if(opts.why)h+=`<div class="err-why">${esc(typoText(opts.why))}</div>`;
   if(opts.tip)h+=`<div class="err-tip">${esc(typoText(opts.tip))}</div>`;
+  if(opts.fix&&opts.fix.line)h+=`<div class="out-actions"><button type="button" class="fix-btn" data-fix="1">Исправить строку ${opts.fix.line}</button></div>`;
   if(opts.pre!==undefined&&opts.pre!=='')h+=`<pre>${opts.pre}</pre>`;
   con.innerHTML=h;
+  const fb=con.querySelector('[data-fix]');
+  if(fb&&opts.fix)fb.onclick=()=>applyFix(opts.fix);
   scheduleFit();
  };
  const isOnlyComments=code=>code.split('\n').every(l=>!l.trim()||l.trim().startsWith('#'));
- const runCases=code=>s.cases.map(cs=>{
-  const sm=MAP;let ce=null,cw=null;
-  try{MAP=cs.map;run(code,[]);cw=lastWorld}
-  catch(e){ce=e;cw=lastWorld}
-  finally{MAP=sm}
-  const cb=ce?ce.message:(cs.check?cs.check(cw)||'':'');
-  return{label:cs.label,map:cs.map,world:cw,err:ce,bad:cb,ok:!ce&&!cb};
- });
+ const runCases=code=>{
+  let anyWhileRan=0,maxFor=0,forCount=0,whileCount=0;
+  const res=s.cases.map(cs=>{
+   const sm=MAP;let ce=null,cw=null;
+   try{MAP=cs.map;run(code,[]);cw=lastWorld}
+   catch(e){ce=e;cw=lastWorld}
+   finally{MAP=sm}
+   anyWhileRan+=LOOP_STATS.whileRan;
+   whileCount+=LOOP_STATS.whileCount;
+   forCount+=LOOP_STATS.forCount;
+   if(LOOP_STATS.forMax>maxFor)maxFor=LOOP_STATS.forMax;
+   const cb=ce?ce.message:(cs.check?cs.check(cw)||'':'');
+   return{label:cs.label,map:cs.map,world:cw,err:ce,bad:cb,ok:!ce&&!cb};
+  });
+  res.loopStats={forMax:maxFor,forCount,whileRan:anyWhileRan,whileCount};
+  return res;
+ };
  const paintCases=res=>{
   res.forEach((cr,i)=>{
    const box=$(i===0?'#field':'#field'+i),row=document.querySelector(`.case-row[data-case="${i}"]`),st=$(`#cst${i}`);
@@ -2634,7 +3072,7 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
    if(err){
     const marks=[...sc.marks,...(err.marks||[])];
     setMarks(marks);
-    renderOut(con,{kind:err.soft?'warn':'err',title:err.line?`Ошибка в строке ${err.line}`:'Ошибка в коде',hintsHtml:outHints(sc.hints,err.message),why:err.message,tip:err.tip||''});
+    renderOut(con,{kind:err.soft?'warn':'err',title:err.line?`Ошибка в строке ${err.line}`:'Ошибка в коде',hintsHtml:outHints(sc.hints,err.message),why:err.message,tip:err.tip||'',fix:err.fix||null});
    }else if(ok){
     setMarks([]);
     renderOut(con,{kind:'yes',title:'Работает! Задание выполнено',pre:s.map?'':outText(o,s)});
@@ -2649,12 +3087,18 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
   const normCode=code.replace(/\r/g,'').trim();
   const isRepeat=!!lastRunCode&&normCode===lastRunCode;
   if(!normCode){setMarks([]);renderOut(con,{kind:'warn',title:'Пока пусто',why:'Напиши команду робота — иначе нечего проверять.'});say('Тут пусто! Напиши команду — иначе мне нечего проверять.','info');return}
-  if(isOnlyComments(code)){setMarks([]);renderOut(con,{kind:'warn',title:'В коде только комментарии',why:'Строки со знаком # пропускаются и не выполняются.',tip:'Напиши команду без # в начале строки.'});say('**Пробный запуск** (ошибка не засчитана)\n\nТут только комментарии (строки со знаком ~#~) — я их пропускаю. Напиши команду без ~#~.','info');return}
+  if(isOnlyComments(code)){setMarks([]);renderOut(con,{kind:'warn',title:'В коде только комментарии',why:'Строки со знаком # пропускаются и не выполняются.',tip:'Напиши команду без # в начале строки.'});say('Тут только комментарии (строки со знаком ~#~) — я их пропускаю. Напиши команду без ~#~.','info');return}
   const sc=scanCode(code);
   let o='',err=null;
   const cres=s.cases?runCases(code):null;
   try{o=run(code,s.inp||[])}catch(e){err=e}
   const world=s.map?lastWorld:null;
+  const syncAutoHint=()=>{
+   if(!hintBtn)return;
+   const cap=hintCap();
+   if(cap.lvl>=1&&hintLevel<1)hintLevel=1;
+   renderHint();
+  };
   const verdict=()=>{
    $('#go').disabled=false;ed.readOnly=false;
    if(cres)paintCases(cres);
@@ -2662,15 +3106,12 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
    const showErr=e=>{
     const marks=[...sc.marks,...(e.marks||[])];
     setMarks(marks);
-    const noPenalty=!!e.soft||isRepeat;
-    const kind=noPenalty?(e.soft?'warn':'info'):'err';
-    const tag=isRepeat?' · повторный запуск, ошибка не засчитана':(e.soft?' · ошибка не засчитана':'');
-    const title=e.wall?(e.line?`Столкновение со стеной (строка ${e.line})`:'Столкновение со стеной')+(isRepeat?' · повтор':''):(e.soft?(e.line?`Проверь строку ${e.line}${tag}`:`Проверь написание${tag}`):(e.line?`Ошибка в строке ${e.line}${isRepeat?' · повтор':''}`:'Ошибка в коде'));
-    renderOut(con,{kind,title,hintsHtml:outHints(sc.hints,e.message),why:e.message,tip:e.tip||''});
+    const kind=e.soft?'warn':'err';
+    const title=e.wall?(e.line?`Столкновение со стеной (строка ${e.line})`:'Столкновение со стеной'):(e.soft?(e.line?`Проверь строку ${e.line}`:'Проверь написание'):(e.line?`Ошибка в строке ${e.line}`:'Ошибка в коде'));
+    renderOut(con,{kind,title,hintsHtml:outHints(sc.hints,e.message),why:e.message,tip:e.tip||'',fix:e.fix||null});
     const fullMsg=e.tip?`${e.message}\n\n${e.tip}`:e.message;
     lastRunCode=normCode;
-    if(isRepeat){mood('idle');meter(0);say('**Повторный запуск** (ошибка не засчитана)\n\n'+fullMsg,'info');return}
-    fail(fullMsg,s,!!e.soft);
+    fail(fullMsg,s,!!e.soft,'',isRepeat);syncAutoHint();
    };
    if(err){showErr(err);return}
    try{
@@ -2682,10 +3123,9 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
      if(softOut){
       const cut=x=>{const t=String(x).trim();return t?'«'+t.slice(0,160)+(t.length>160?'…':'')+'»':'(пусто)'};
       setMarks(sc.marks);
-      renderOut(con,{kind:'warn',title:'Вывод не совпал с ожидаемым · ошибка не засчитана',hintsHtml:outHints(sc.hints),why:bad,tip:`Твой вывод: ${cut(o)}`,pre:outText(o,s)});
+      renderOut(con,{kind:'warn',title:'Вывод не совпал с ожидаемым',hintsHtml:outHints(sc.hints),why:bad,tip:`Твой вывод: ${cut(o)}`,pre:outText(o,s)});
       lastRunCode=normCode;
-      if(isRepeat){mood('idle');meter(0);say('**Повторный запуск** (ошибка не засчитана)\n\n'+bad,'info');return}
-      fail(`Код запустился, но вывод не совпал с ожидаемым.\n\nТвой вывод: ${cut(o)}\n\n${bad}`,s,true);return;
+      fail(`Код запустился, но вывод не совпал с ожидаемым.\n\nТвой вывод: ${cut(o)}\n\n${bad}`,s,true,'',isRepeat);syncAutoHint();return;
      }
      const w=world||lastWorld;
      const dg=diagnoseRich(w,code);
@@ -2697,32 +3137,26 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
      /* черновик без штрафа: робот двигался без ошибок и лишней краски, просто ещё не закончил */
      const isDraft=!!(s.map&&w&&!dg.soft&&noExtra(w)&&!fieldDone&&w.trace.length>0);
      lastRunCode=normCode;
-     if(isRepeat){
-      renderOut(con,{kind:'info',title:'Повторный запуск — ошибка не засчитана',hintsHtml:outHints(sc.hints),why,tip:dg.tip||''});
-      mood('idle');meter(0);
-      say('**Повторный запуск** (ошибка не засчитана)\n\n'+(dg.text?dg.text+'\n\n':'')+bad,'info');
-      return;
-     }
      if(isDraft){
-      runs++;runsTotal++;saveState();persist();
-      renderOut(con,{kind:'info',title:'Промежуточный запуск — ошибка не засчитана',hintsHtml:outHints(sc.hints),why,tip:dg.tip||'Допиши оставшиеся шаги и запусти снова.'});
-      mood('idle');meter(0);
-      let t='**Промежуточный запуск** (ошибка не засчитана)\n\n'+(dg.text||'Робот прошёл часть пути.')+(dg.tip?'\n\n'+dg.tip:'');
-      if(runs>=4&&s.hint)t+='\n\n**Подсказка**\n'+s.hint;
-      say(t,'info');
+      if(!isRepeat){runs++;runsTotal++;saveState();persist()}
+      renderOut(con,{kind:'info',title:'Промежуточный запуск',hintsHtml:outHints(sc.hints),why,tip:dg.tip||'Допиши оставшиеся шаги и запусти снова.'});
+      mood('idle');meter(fails);
+      let t='**Промежуточный запуск**\n\n'+(dg.text||'Робот прошёл часть пути.')+(dg.tip?'\n\n'+dg.tip:'');
+      if(runs>=3&&s.hint)t+='\n\n**Подсказка**\n'+s.hint;
+      say(t,'info');syncAutoHint();
       return;
      }
      const softField=dg.soft;
      renderOut(con,{
       kind:softField?'warn':'err',
-      title:softField?'Проверь условие — ошибка не засчитана':'Код запустился, но задание не выполнено',
+      title:softField?'Проверь условие':'Код запустился, но задание не выполнено',
       hintsHtml:outHints(sc.hints),
       why,
       tip:dg.tip||'',
       pre:s.map?'':outText(o,s)
      });
      const diagMsg=[dg.text,dg.tip].filter(Boolean).join('\n');
-     fail(bad,s,softField,diagMsg);return;
+     fail(bad,s,softField,diagMsg,isRepeat);syncAutoHint();return;
     }
     setMarks([]);lastRunCode=normCode;
     renderOut(con,{kind:'yes',title:'Работает! Задание выполнено',pre:s.map?'':outText(o,s)});
@@ -2735,24 +3169,29 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
    animate(world,s.map,verdict)
   }else verdict()};
 }
-function fail(msg,s,soft,diag){
+function fail(msg,s,soft,diag,repeat){
  const dg=diag?'**Что не так:** '+diag:'';
  /* мягкие ошибки (опечатка, раскладка, забытые скобки, while без not) не портят счётчик и настроение */
  if(soft){
-  runs++;runsTotal++;saveState();persist();
-  mood('idle');meter(0);
-  let t=[dg,'**Почти получилось!** (ошибка не засчитана)\n\n'+msg].filter(Boolean).join('\n\n');
+  if(!repeat){runs++;runsTotal++;saveState();persist()}
+  mood('idle');meter(fails);
+  let t=[dg,'**Почти получилось!**\n\n'+msg].filter(Boolean).join('\n\n');
   if((runs>=3||fails>=2)&&s.hint)t+='\n\n**Подсказка**\n'+s.hint;
   say(t,'info');return;
  }
- fails++;total++;log[step]=fails;saveState();persist();const L=Math.min(fails,4);
+ if(!repeat){fails++;total++;log[step]=fails;saveState();persist()}
+ const L=Math.min(Math.max(1,fails),4);
  const solLines=s.sol?s.sol.split('\n').filter(x=>x.trim()).length:0;
- const midNudge=(fails===4&&solLines>0)?`\n\n**Наводка:** в решении примерно ${solLines} ${solLines===1?'строка':solLines<5?'строки':'строк'} кода.`:'';
- if(typoHint)mood('idle'),meter(0);else mood('angry',L),meter(fails);
+ const midNudge=(fails===4&&solLines>0)?`\n\n**Наводка:** в решении примерно ${solLines} ${solLines===1?'строка':solLines<5?'строки':'строк'} кода. Ниже стала доступна подсказка со скелетом кода.`:'';
+ if(typoHint)mood('idle'),meter(fails);else mood('angry',L),meter(fails);
  let t=typoHint?[dg,'**Почти получилось!**\n\n'+typoHint+'\n\n'+msg].filter(Boolean).join('\n\n'):[dg,pick(BAD[L-1])+'\n\n'+msg].filter(Boolean).join('\n\n');
  if(fails>=2)t+='\n\n**Подсказка**\n'+s.hint;
  t+=midNudge;
- if(fails>=6)t+='\n\n**Вот ответ** — перепиши его сам:\n'+s.sol;
+ if(fails>=6&&s.sol){
+  const lines=s.sol.split('\n');
+  const k=Math.min(lines.length,Math.max(1,fails-5));
+  t+=`\n\n**Подсказка по строкам (${k} из ${lines.length})** — допиши остальное сам:\n`+lines.slice(0,k).join('\n');
+ }
  say(t,'bad');
  if(L<3)setTimeout(()=>{if($('#r1').classList.contains('angry'))mood('idle')},1600)}
 
@@ -2772,6 +3211,7 @@ function clearFitVars(side,panel){
   side.style.removeProperty('--side-k');
   side.style.removeProperty('--side-lh');
   delete side.dataset.noRobot;
+  delete side.dataset.dense;
  }
  if(panel){
   panel.style.zoom='';
@@ -2779,6 +3219,7 @@ function clearFitVars(side,panel){
   panel.style.removeProperty('--cell');
   panel.style.removeProperty('--demo-cell');
   panel.style.removeProperty('--ta-max');
+  delete panel.dataset.dense;
  }
 }
 function fitLesson(){
@@ -2796,6 +3237,7 @@ function fitSide(){
  side.style.setProperty('--side-k','1');
  side.style.setProperty('--side-lh','1.52');
  delete side.dataset.noRobot;
+ delete side.dataset.dense;
  /* На время расчёта подставляем полный текст реплики, чтобы масштаб не прыгал при печати */
  let saved=null;
  if(sayFullFrag){
@@ -2805,25 +3247,23 @@ function fitSide(){
  }
  const fits=()=>side.scrollHeight<=side.clientHeight+1;
  if(!fits()){
-  /* Сначала убираем декоративного робота — это даёт максимум места при крупном тексте */
-  side.dataset.noRobot='1';
-  if(!fits()){
-   const apply=k=>{
-    side.style.setProperty('--side-k',k.toFixed(3));
-    const lh=1.24+Math.max(0,(k-0.72)/0.28)*0.28;
-    side.style.setProperty('--side-lh',lh.toFixed(3));
-   };
-   const MIN_K=0.72;
-   apply(MIN_K);
-   if(fits()){
-    let lo=MIN_K,hi=1;
-    for(let i=0;i<12;i++){
-     const mid=(lo+hi)/2;
-     apply(mid);
-     if(fits())lo=mid;else hi=mid;
-    }
-    apply(lo);
+  const apply=k=>{
+   side.style.setProperty('--side-k',k.toFixed(3));
+   const lh=1.24+Math.max(0,(k-0.72)/0.28)*0.28;
+   side.style.setProperty('--side-lh',lh.toFixed(3));
+  };
+  const MIN_K=0.72;
+  apply(MIN_K);
+  if(fits()){
+   let lo=MIN_K,hi=1;
+   for(let i=0;i<12;i++){
+    const mid=(lo+hi)/2;
+    apply(mid);
+    if(fits())lo=mid;else hi=mid;
    }
+   apply(lo);
+  }else{
+   side.dataset.dense='1';
   }
  }
  if(saved){
@@ -2836,27 +3276,37 @@ function fitPanel(){
  if(!panel)return;
  if(!isOneScreen()){clearFitVars(null,panel);return}
  panel.style.zoom='';
+ delete panel.dataset.dense;
  const scroller=panel.querySelector('.res')||panel.querySelector('.panel-body');
  if(!scroller){panel.style.removeProperty('--panel-k');return}
- const apply=k=>{
+ const apply=(k,dense)=>{
   panel.style.setProperty('--panel-k',k.toFixed(3));
-  panel.style.setProperty('--cell',Math.round(18+12*k)+'px');
-  panel.style.setProperty('--demo-cell',Math.round(20+14*k)+'px');
-  panel.style.setProperty('--ta-max',Math.round(Math.min(innerHeight*0.24,96+84*k))+'px');
+  const cMin=dense?12:14,dcMin=dense?12:14,taMin=dense?80:96;
+  panel.style.setProperty('--cell',Math.round(cMin+(30-cMin)*k)+'px');
+  panel.style.setProperty('--demo-cell',Math.round(dcMin+(34-dcMin)*k)+'px');
+  panel.style.setProperty('--ta-max',Math.round(Math.min(innerHeight*(dense?0.2:0.24),taMin+(180-taMin)*k))+'px');
  };
- apply(1);
- const fits=()=>scroller.scrollHeight<=scroller.clientHeight+1&&scroller.scrollWidth<=scroller.clientWidth+1;
+ const fits=()=>{
+  if(scroller.scrollHeight>scroller.clientHeight+1||scroller.scrollWidth>scroller.clientWidth+1)return false;
+  const fws=scroller.querySelectorAll('.fw');
+  for(const fw of fws){if(fw.scrollWidth>fw.clientWidth+1)return false}
+  return true;
+ };
+ apply(1,false);
  if(fits())return;
- const MIN_K=0;
- apply(MIN_K);
- if(!fits())return;
- let lo=MIN_K,hi=1;
- for(let i=0;i<12;i++){
-  const mid=(lo+hi)/2;
-  apply(mid);
-  if(fits())lo=mid;else hi=mid;
+ apply(0,false);
+ if(fits()){
+  let lo=0,hi=1;
+  for(let i=0;i<12;i++){
+   const mid=(lo+hi)/2;
+   apply(mid,false);
+   if(fits())lo=mid;else hi=mid;
+  }
+  apply(lo,false);
+  return;
  }
- apply(lo);
+ panel.dataset.dense='1';
+ apply(0,true);
 }
 function initFit(){
  addEventListener('resize',scheduleFit);
@@ -2866,7 +3316,11 @@ function initFit(){
  if(document.fonts){try{document.fonts.ready.then(scheduleFit);document.fonts.addEventListener('loadingdone',scheduleFit)}catch(e){}}
  /* Вывод, вердикт, кнопка «Дальше» и высота редактора меняют высоту панели. */
  const panel=$('#panel');
- if(panel&&window.MutationObserver)new MutationObserver(scheduleFit).observe(panel,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+ if(panel&&window.MutationObserver)new MutationObserver(muts=>{
+  if(anim)return;
+  if(muts.every(m=>m.target&&m.target.closest&&m.target.closest('.fw,.field,[id^="field"],[id^="dfield"]')))return;
+  scheduleFit();
+ }).observe(panel,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
 }
 initFit();
 

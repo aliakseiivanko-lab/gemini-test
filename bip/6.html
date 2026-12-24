@@ -516,6 +516,116 @@ footer{border-top:2.5px solid var(--edge);text-align:left}
 #panel .out .hint.mob{margin:8px 0 0}.out .hint.ok{color:#8dffb0}
 #replay{margin:10px 0 2px;width:100%}
 </style>
+<style id="bip-turtle-upgrades">
+/* подсветка ошибок прямо в редакторе */
+.ed-wrap{position:relative;width:100%;max-width:100%;border-radius:14px;background:var(--code);border:2px solid transparent}
+.ed-wrap:focus-within{border-color:var(--accent)}
+.ed-wrap .ed-hl,.ed-wrap textarea{
+  margin:0;width:100%;box-sizing:border-box;
+  border:0;border-radius:12px;
+  padding:12px 14px;
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:15.5px;line-height:1.5;letter-spacing:0;
+  white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word;tab-size:4;
+  font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;
+  overflow-y:auto;scrollbar-width:thin;
+}
+.ed-wrap .ed-hl{
+  position:absolute;inset:0;pointer-events:none;
+  background:transparent;color:var(--code-t);
+  scrollbar-color:transparent transparent;
+}
+.ed-wrap .ed-hl mark{color:inherit;background:transparent;border-radius:3px;padding:0;margin:0;font-weight:inherit}
+.ed-wrap .ed-hl mark.tok-err{background:rgba(248,113,113,.3);color:#fecaca;box-shadow:inset 0 -2px 0 #f87171}
+.ed-wrap .ed-hl mark.tok-warn{background:rgba(251,191,36,.26);color:#fde68a;box-shadow:inset 0 -2px 0 #fbbf24}
+.ed-wrap .ed-hl mark.tok-tab{background:rgba(251,191,36,.28);box-shadow:inset 0 -2px 0 #fbbf24}
+.ed-wrap textarea.ed-ta{position:relative;z-index:1;display:block;min-height:108px;max-height:70vh;resize:vertical;background:transparent;color:transparent;caret-color:var(--code-t)}
+.ed-wrap textarea.ed-ta:focus{border:0;outline:0}
+.ed-wrap textarea.ed-ta::placeholder{color:rgba(233,236,255,.45)}
+.ed-wrap textarea.ed-ta::selection{background:rgba(91,147,255,.42);color:transparent}
+
+/* структурированный вывод, подсказки по ошибкам и кнопка исправления */
+.out.warn{background:#231c0e;color:#fde68a;border:2px solid #f59e0b}
+.out.info{background:#122038;color:#bfdbfe;border:2px solid #3b82f6}
+.out.err{background:#271215;color:#fecaca;border:2px solid var(--bad)}
+.verdict{font-weight:800;font-size:14.5px;border-radius:10px;padding:6px 10px;margin-bottom:6px;white-space:normal}
+.verdict.yes{background:#8dffb0;color:#063b1c}
+.verdict.no{background:#ffb3b3;color:#5c0a0a}
+.verdict.warn{background:#fde68a;color:#451a03}
+.verdict.info{background:#bfdbfe;color:#172554}
+.out .err-why{font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;font-size:14px;font-weight:700;line-height:1.4;white-space:pre-wrap;overflow-wrap:break-word}
+.out .err-tip{margin-top:4px;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;font-size:13px;font-weight:600;line-height:1.38;opacity:.92;white-space:pre-wrap;overflow-wrap:break-word}
+.out-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.fix-btn{background:var(--card);color:var(--text);border:2px solid var(--accent);border-radius:10px;padding:5px 11px;font-family:"Nunito",system-ui,sans-serif;font-size:13px;font-weight:800;cursor:pointer;line-height:1.25;box-shadow:2px 2px 0 var(--edge)}
+.fix-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--edge)}
+
+/* поэтапные подсказки */
+.hint-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hint-btn{background:var(--card);color:var(--text);border:2px solid var(--edge);border-radius:10px;padding:5px 11px;font-family:"Nunito",system-ui,sans-serif;font-size:13px;font-weight:800;cursor:pointer;line-height:1.25;box-shadow:2px 2px 0 var(--edge)}
+.hint-btn:hover{background:var(--glow);transform:translate(-1px,-1px)}
+.hint-box{margin-top:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--glow) 62%,var(--card));border:2px dashed var(--accent);font-size:13.5px;line-height:1.42;color:var(--text)}
+.hint-box b{color:var(--text);font-weight:900}
+.hint-box code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:var(--card);padding:0 5px;border-radius:5px;font-weight:800;font-size:.92em}
+.hint-box pre{margin:5px 0 0;padding:8px 10px;border-radius:10px;background:var(--code);color:var(--code-t);font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;overflow-x:auto;white-space:pre}
+
+/* холст черепахи */
+.tsv{display:block;width:100%;max-width:min(100%,var(--svg-max,380px));max-height:var(--svg-max,380px);height:auto;aspect-ratio:1/1;margin:0 auto}
+#field,#demoCv{min-width:0;max-width:100%}
+.tpos{margin-top:4px;font-size:12.5px}
+
+/* адаптация урока в один экран на компьютере (Бип всегда виден) */
+@media (min-width:900px){
+ body:has(#lesson:not(.hide)) main{max-width:1360px;padding:10px 20px}
+ #lesson:not(.hide){grid-template-columns:minmax(290px,340px) minmax(0,1fr);column-gap:20px;row-gap:10px;height:calc(100dvh - 20px)}
+ #lesson .top{padding:6px 10px}
+ #lesson .side{--side-k:1;--side-lh:1.48;--side-pad:12px;--side-gap:10px;gap:var(--side-gap);overflow-y:auto;overflow-x:hidden;padding:2px 4px 4px 2px}
+ #lesson .lesson-kicker{font-size:max(10px,calc(11px * var(--side-k)));padding:2px 8px}
+ #lesson .lesson-id h1{margin:calc(5px * var(--side-k)) 0 calc(2px * var(--side-k));font-size:clamp(18px,calc(24px * var(--side-k)),28px)}
+ #lesson .lesson-id p{font-size:max(11.5px,calc(13.5px * var(--side-k)));line-height:1.3}
+ #lesson .scene{padding:calc(12px * var(--side-k)) calc(14px * var(--side-k));gap:calc(8px * var(--side-k));border-radius:20px}
+ #lesson .scene .robot{width:max(52px,calc(80px * var(--side-k)));height:max(60px,calc(94px * var(--side-k)))}
+ #lesson .scene .bubble{min-height:0;padding:calc(var(--side-pad) * var(--side-k)) calc(14px * var(--side-k));font-size:max(11px,calc(14px * var(--side-k)));line-height:var(--side-lh);border-radius:18px}
+ #lesson .meter{padding:calc(7px * var(--side-k)) calc(11px * var(--side-k));font-size:max(11px,calc(12px * var(--side-k)))}
+ #lesson .side[data-dense="1"]{--side-gap:6px;--side-pad:8px}
+ #lesson .side[data-dense="1"] .lesson-id h1{font-size:17px;margin:2px 0}
+ #lesson .side[data-dense="1"] .lesson-id p{font-size:11px;line-height:1.2}
+ #lesson .side[data-dense="1"] .scene{padding:8px 10px;gap:5px}
+ #lesson .side[data-dense="1"] .scene .robot{width:46px;height:54px}
+ #lesson .side[data-dense="1"] .scene .bubble{padding:7px 10px;font-size:11px;line-height:1.24}
+
+ #lesson #panel{--panel-k:1;--svg-max:340px;--ta-max:175px;padding:calc(10px + 10px * var(--panel-k)) calc(12px + 10px * var(--panel-k)) calc(8px + 8px * var(--panel-k));border-radius:22px}
+ #lesson #panel>.panel-body{overflow-y:auto;overflow-x:hidden;padding-right:4px}
+ #lesson #panel>.row{margin-top:calc(6px + 6px * var(--panel-k));padding-top:calc(6px + 5px * var(--panel-k))}
+ #panel .row .btn{padding:calc(7px + 5px * var(--panel-k)) calc(14px + 6px * var(--panel-k));font-size:calc(13.5px + 2px * var(--panel-k))}
+ #panel .task{margin:0 0 calc(6px + 6px * var(--panel-k));padding:calc(7px + 6px * var(--panel-k)) calc(10px + 6px * var(--panel-k));font-size:calc(12px + 2.5px * var(--panel-k));line-height:calc(1.25 + .22 * var(--panel-k))}
+ #panel .work{gap:calc(8px + 4px * var(--panel-k))}
+ #panel .work>.work-col{padding:calc(8px + 6px * var(--panel-k));border-radius:16px}
+ #panel .lab{margin:calc(3px + 4px * var(--panel-k)) 0 calc(2px + 3px * var(--panel-k));font-size:max(10.5px,calc(11px + 2px * var(--panel-k)))}
+ #panel .keys{margin:0 0 calc(4px + 4px * var(--panel-k));gap:calc(3px + 2px * var(--panel-k))}
+ #panel .keys button{padding:calc(3px + 3px * var(--panel-k)) calc(6px + 4px * var(--panel-k));font-size:calc(11.5px + 2px * var(--panel-k));border-radius:10px}
+ #panel .ed-wrap .ed-hl,#panel .ed-wrap textarea.ed-ta{min-height:calc(68px + 36px * var(--panel-k));max-height:var(--ta-max);padding:calc(7px + 5px * var(--panel-k)) calc(9px + 5px * var(--panel-k));font-size:calc(12.5px + 2.5px * var(--panel-k));line-height:calc(1.3 + .2 * var(--panel-k))}
+ #panel .out{min-height:calc(36px + 18px * var(--panel-k));padding:calc(5px + 5px * var(--panel-k)) calc(8px + 4px * var(--panel-k));margin-top:0}
+ #panel .out pre,#panel .code pre{font-size:calc(11.5px + 3px * var(--panel-k));line-height:calc(1.28 + .2 * var(--panel-k))}
+ #panel .out .verdict{font-size:calc(12px + 2px * var(--panel-k));padding:calc(4px + 2px * var(--panel-k)) calc(8px + 2px * var(--panel-k));margin-bottom:calc(3px + 3px * var(--panel-k))}
+ #panel .out .err-why{font-size:calc(11.5px + 2px * var(--panel-k));line-height:1.3}
+ #panel .out .err-tip{font-size:calc(11px + 1.5px * var(--panel-k));line-height:1.28}
+ #panel .hint-bar{margin-top:calc(4px + 4px * var(--panel-k))}
+ #panel .hint-btn{font-size:calc(11px + 2px * var(--panel-k));padding:calc(3px + 2px * var(--panel-k)) calc(8px + 3px * var(--panel-k))}
+ #panel .hint-box{margin-top:calc(4px + 4px * var(--panel-k));padding:calc(6px + 4px * var(--panel-k)) calc(8px + 4px * var(--panel-k));font-size:calc(11px + 2px * var(--panel-k));line-height:1.34}
+ #panel .hint-box pre{font-size:calc(11px + 2px * var(--panel-k));padding:calc(5px + 3px * var(--panel-k)) calc(7px + 3px * var(--panel-k));line-height:1.34}
+ #panel .notes li{padding:calc(4px + 3px * var(--panel-k)) calc(8px + 3px * var(--panel-k));font-size:calc(12px + 2.5px * var(--panel-k));line-height:1.32}
+ #panel #replay{margin:calc(6px + 4px * var(--panel-k)) 0 0;padding:calc(6px + 4px * var(--panel-k)) 12px;font-size:calc(12px + 2px * var(--panel-k))}
+ #panel .tpos{font-size:max(10.5px,calc(10.5px + 2px * var(--panel-k)))}
+ #lesson #panel[data-dense="1"] .task{font-size:12px;line-height:1.24;padding:6px 10px;margin-bottom:5px}
+ #lesson #panel[data-dense="1"] .work>.work-col{padding:7px}
+ #lesson #panel[data-dense="1"] .hint-box pre{max-height:110px;overflow-y:auto}
+}
+@media (min-width:900px) and (max-width:1120px){
+ #lesson:not(.hide){grid-template-columns:284px minmax(0,1fr);column-gap:16px}
+}
+@media (max-width:899px){
+ .tsv{max-width:min(100%,380px)}
+}
+</style>
 </head>
 <body>
 <main>
@@ -584,23 +694,62 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* лёгкая разметка: ~код~ и **жирный** */
 const rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/~([^~]+)~/g,'<code>$1</code>');
 
-/* разбор опечаток в названии команды */
+/* разбор опечаток, раскладки и понятных ошибок */
 const CMDS=['forward','backward','left','right','penup','pendown','goto','circle','dot','color','begin_fill','end_fill','pensize'];
+const CYR_MAP={'а':'a','е':'e','о':'o','р':'p','с':'c','х':'x','у':'y','к':'k','м':'m','т':'t','н':'h','в':'b','і':'i','А':'A','Е':'E','О':'O','Р':'P','С':'C','Х':'X','У':'Y','К':'K','М':'M','Т':'T','Н':'H','В':'B','І':'I'};
+const YCUKEN_MAP={'й':'q','ц':'w','у':'e','к':'r','е':'t','н':'y','г':'u','ш':'i','щ':'o','з':'p','ф':'a','ы':'s','в':'d','а':'f','п':'g','р':'h','о':'j','л':'k','д':'l','я':'z','ч':'x','с':'c','м':'v','и':'b','т':'n','ь':'m','Й':'Q','Ц':'W','У':'E','К':'R','Е':'T','Н':'Y','Г':'U','Ш':'I','Щ':'O','З':'P','Ф':'A','Ы':'S','В':'D','А':'F','П':'G','Р':'H','О':'J','Л':'K','Д':'L','Я':'Z','Ч':'X','С':'C','М':'V','И':'B','Т':'N','Ь':'M','х':'[','ъ':']','ж':';','э':"'",'б':',','ю':'.'};
+const RU_ALIAS={'вперед':'forward','вперёд':'forward','назад':'backward','налево':'left','влево':'left','направо':'right','вправо':'right','поднять':'penup','опустить':'pendown','круг':'circle','цвет':'color','точка':'dot','идти':'goto'};
+const ZERO_ARG=new Set(['penup','pendown','begin_fill','end_fill','home','pu','pd']);
+function codeErr(msg,opts={}){const e=Error(msg);e.line=opts.line||0;e.marks=opts.marks||[];e.soft=!!opts.soft;e.tip=opts.tip||'';if(opts.fix)e.fix=opts.fix;return e}
+function mkSpan(line,start,end,kind='err'){if(!line||start<0||end<=start)return[];return[{line,start,end,kind}]}
+function replaceSpanFix(lineNo,raw,start,end,repl){if(!lineNo||typeof raw!=='string'||start<0||end<start)return null;return{line:lineNo,text:raw.slice(0,start)+repl+raw.slice(end)}}
+function stripComments(code){return String(code||'').replace(/\r/g,'').split('\n').map(line=>{let q=null;for(let i=0;i<line.length;i++){const c=line[i];if(q){if(c===q)q=null;continue}if(c==='"'||c==="'"){q=c;continue}if(c==='#')return line.slice(0,i)}return line}).join('\n')}
+function decYcuken(word){let out='';for(const c of word)out+=YCUKEN_MAP[c]||c;return out}
+function cyrInfo(word){const chars=[];let fixed='',yc='';for(let i=0;i<word.length;i++){const c=word[i];if(/[А-Яа-яЁёІі]/.test(c)){chars.push(c);fixed+=CYR_MAP[c]||c;yc+=YCUKEN_MAP[c]||c}else{fixed+=c;yc+=c}}return chars.length?{chars,fixed,yc}:null}
+function suggestWord(word,pool){const lo=word.toLowerCase(),flat=lo.replace(/_/g,'');if(RU_ALIAS[lo])return RU_ALIAS[lo];let best=null,bestD=99;for(const cand of pool){if(cand===word)continue;if(cand.toLowerCase()===lo)return cand;if(cand.replace(/_/g,'').toLowerCase()===flat)return cand;const d=lev(lo,cand.toLowerCase());if(d<bestD&&d<=Math.max(1,Math.floor(Math.max(lo.length,cand.length)*0.34))){bestD=d;best=cand}}return best}
 function parenErr(t){const o=(t.match(/\(/g)||[]).length,c=(t.match(/\)/g)||[]).length;
  if(o>c)return `В строке не хватает закрывающей скобки «)»: открытых — ${o}, закрытых — ${c}.`;
  if(c>o)return `В строке лишняя закрывающая скобка «)»: открытых — ${o}, закрытых — ${c}.`;return null}
-function nameErr(t,fn){const m=t.match(/^([A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё_0-9]*)/);if(!m)return null;const w=m[1],names=[...CMDS,...fn],hasP=/^\s*\(/.test(t.slice(w.length));
- if(names.includes(w)){if(!hasP)return `После названия «${w}» нужны скобки: ${w}(…).`;
-  const o=(t.match(/\(/g)||[]).length,c=(t.match(/\)/g)||[]).length;
-  if(o>c)return `В строке не хватает закрывающей скобки «)»: открытых — ${o}, закрытых — ${c}.`;
-  if(c>o)return `В строке лишняя закрывающая скобка «)»: открытых — ${o}, закрытых — ${c}.`;
-  if(!/\)\s*$/.test(t))return `После закрывающей скобки ничего писать не нужно — убери лишнее в конце строки.`;
-  return null}
- if(/^def\b/i.test(t)===false&&/:\s*$/.test(t)&&!hasP&&LV>=6&&lev(w.toLowerCase(),'def')<=1&&w!=='def')return `В слове «${w}» ошибка. Свою команду создают словом «def»: def имя():`;
+function nameErrDetail(t,fn,lineNo=0,raw=''){
+ const m=t.match(/^([A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё_0-9]*)/);if(!m)return null;
+ const w=m[1],rest=t.slice(w.length),hasP=/^\s*\(/.test(rest),col=raw?Math.max(0,raw.indexOf(w)):0;
+ const names=[...CMDS,...Object.keys(ALIAS),...fn];
+ const pool=[...new Set([...names,...(LV>=6?['def']:[])])];
+ const wm=mkSpan(lineNo,col,col+w.length,'warn');
+ const mkTok=cand=>ZERO_ARG.has(cand)?cand+'()':cand;
+ if(names.includes(w)){
+  if(!hasP){const arg=rest.trim();
+   if(arg&&/^[\d.,\s\-"'a-zA-Z]+$/.test(arg)&&!ZERO_ARG.has(w))return codeErr(`После команды «${w}» нужны скобки вокруг аргумента.`,{line:lineNo,soft:true,marks:wm,tip:`Запиши так: ${w}(${arg})`,fix:replaceSpanFix(lineNo,raw,col,raw.trimEnd().length,`${w}(${arg})`)});
+   return codeErr(`После названия «${w}» нужны скобки: ${w}().`,{line:lineNo,soft:true,marks:wm,tip:`Добавь скобки: ${w}()`,fix:replaceSpanFix(lineNo,raw,col,col+w.length,`${w}()`)})}
+  const pe=parenErr(t);if(pe)return codeErr(pe,{line:lineNo,soft:true,marks:wm,tip:`Проверь пары скобок «(» и «)» в этой строке.`});
+  if(!/\)\s*$/.test(t))return codeErr(`После закрывающей скобки ничего писать не нужно — убери лишнее в конце строки.`,{line:lineNo,soft:true,marks:wm});
+  return null;
+ }
  const low=w.toLowerCase();
- if(low!==w&&names.includes(low))return `Такой команды нет: «${w}». Название пишется с маленькой буквы: «${low}».`;
- if(/[А-Яа-яЁё]/.test(w)&&/[A-Za-z]/.test(w))return `Такой команды нет: «${w}». В названии есть русская буква — пиши только английскими.`;
- return `Такой команды нет: «${w}». Проверь, как она пишется.`+(LV>=6?' Если это твоя команда — сначала создай её через def.':'')}
+ if(low!==w&&names.includes(low))return codeErr(`Команда «${w}» пишется с маленькой буквы: «${low}».`,{line:lineNo,soft:true,marks:wm,tip:`Замени «${w}» на «${low}».`,fix:replaceSpanFix(lineNo,raw,col,col+w.length,hasP?low:mkTok(low))});
+ if(RU_ALIAS[low])return codeErr(`Команды в Python пишутся по-английски: вместо «${w}» пиши «${RU_ALIAS[low]}».`,{line:lineNo,soft:true,marks:wm,tip:`Английская команда: ${mkTok(RU_ALIAS[low])}`,fix:replaceSpanFix(lineNo,raw,col,col+w.length,hasP?RU_ALIAS[low]:mkTok(RU_ALIAS[low]))});
+ const ci=cyrInfo(w);
+ if(ci){
+  const yc=decYcuken(w).toLowerCase(),sy=pool.includes(yc)?yc:suggestWord(yc,pool);
+  if(sy&&/[А-Яа-яЁё]/.test(w)&&!/[A-Za-z]/.test(w)){
+   const rep=sy==='def'?'def':(hasP?sy:mkTok(sy));
+   return codeErr(`Похоже, включена русская раскладка: «${w}» вместо «${sy}».`,{line:lineNo,soft:true,marks:wm,tip:`Переключи клавиатуру на английский (Alt+Shift / Win+Space) и напиши «${sy}».`,fix:replaceSpanFix(lineNo,raw,col,col+w.length,rep)});
+  }
+  const sf=pool.includes(ci.fixed.toLowerCase())?ci.fixed.toLowerCase():suggestWord(ci.fixed,pool);
+  if(sf&&/[A-Za-z]/.test(w)){
+   const rep=sf==='def'?'def':(hasP?sf:mkTok(sf));
+   return codeErr(`В слове «${w}» попала русская буква.`,{line:lineNo,soft:true,marks:wm,tip:`Команда пишется только английскими буквами: «${sf}».`,fix:replaceSpanFix(lineNo,raw,col,col+w.length,rep)});
+  }
+  return codeErr(`Такой команды нет: «${w}». В названии есть русские буквы — пиши только английскими.`,{line:lineNo,soft:true,marks:wm});
+ }
+ if(!hasP&&/:\s*$/.test(t)&&LV>=6&&lev(low,'def')<=1&&low!=='def')return codeErr(`В слове «${w}» ошибка. Свою команду создают словом «def»: def имя():`,{line:lineNo,soft:true,marks:wm,fix:replaceSpanFix(lineNo,raw,col,col+w.length,'def')});
+ const sug=suggestWord(w,pool);
+ if(sug){
+  const rep=sug==='def'?'def':(hasP?sug:mkTok(sug));
+  return codeErr(`Опечатка в команде «${w}».`,{line:lineNo,soft:true,marks:wm,tip:`Возможно, ты имел в виду «${sug}».`,fix:replaceSpanFix(lineNo,raw,col,col+w.length,rep)});
+ }
+ return codeErr(`Такой команды нет: «${w}». Проверь, как она пишется.`+(LV>=6?' Если это твоя команда — сначала создай её через def.':''),{line:lineNo,marks:mkSpan(lineNo,col,col+w.length,'err')});
+}
 /* ---------- мини-Python: print, input, type, int, float, + - * / ---------- */
 class Fl{constructor(n){this.n=n}}
 const isF=x=>x instanceof Fl,num=x=>isF(x)?x.n:x;
@@ -698,13 +847,14 @@ function tHTML(w,tg){w=w||newTurtle();const C=c=>COLORS[c]||c;
  const me=`<g transform="translate(${w.x} ${w.y}) rotate(${w.a})"><ellipse rx="11" ry="9" fill="#1f9d55" stroke="#0e6b38" stroke-width="2"/><circle cx="13" r="5" fill="#35c46e" stroke="#0e6b38" stroke-width="1.5"/></g>`;
  return `<svg class="tsv" viewBox="-215 -215 430 430" role="img" aria-label="Холст черепахи">${g}<g transform="scale(1,-1)">${t}${d}${me}</g></svg><div class="tpos">🐢 x = ${Math.round(w.x*10)/10}, y = ${Math.round(w.y*10)/10}, угол ${Math.round((((w.a%360)+360)%360)*10)/10}°</div>`}
 function run(code,inputs){
- code=code.replace(/[“”„«»]/g,'"').replace(/[‘’]/g,"'");
+ code=code.replace(/\r/g,'').replace(/\u00a0/g,' ').replace(/[“”„«»]/g,'"').replace(/[‘’]/g,"'");
+ const rawLines=code.split('\n');
  const rw=newTurtle();
  const v={},funcs={},io={out:'',k:0,inp:inputs,rw};lastWorld=rw;let depth=0;
- const L=code.split('\n').map((raw,n)=>({n:n+1,ind:raw.match(/^ */)[0].length,t:raw.trim()})).filter(x=>x.t&&x.t[0]!=='#');let p=0;
+ const L=rawLines.map((raw,n)=>{const norm=raw.replace(/^([ \t]+)/,m=>m.replace(/\t/g,'    '));return{n:n+1,raw,ind:norm.match(/^ */)[0].length,t:norm.trim()}}).filter(x=>x.t&&x.t[0]!=='#');let p=0;
  function stmt(l){const n=l.n,t=l.t;let m;const at=x=>Error(`Строка ${n}: ${x}`);
   try{
-   if(/^[A-Za-zА-Яа-яЁё_]\w*\s*\(/.test(t)&&!/["']/.test(t)){const pe=parenErr(t);if(pe)throw Error(pe)}
+   if(/^[A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё_0-9]*\s*\(/.test(t)&&!/["']/.test(t)){const pe=parenErr(t);if(pe)throw codeErr(pe,{line:n,soft:true,marks:mkSpan(n,0,l.raw.length,'warn'),tip:'Проверь открывающие и закрывающие скобки.'})}
    if((m=t.match(/^(forward|fd|backward|back|bk|left|lt|right|rt|goto|setpos|setx|sety|penup|pu|pendown|pd|pensize|width|color|pencolor|fillcolor|begin_fill|end_fill|circle|setheading|seth|home|dot)\s*\((.*)\)$/))){
     if(!io.rw)throw Error('Робот не подключён к этому заданию.');
     robotCmd(io.rw,m[1],splitTop(m[2],',').filter(q=>q.trim()).map(q=>expr(q,v,io)));{const r=io.rw;r.hist.push({n:m[1],x:r.x,y:r.y,a:r.a,s:r.segs.length,f:r.fills.length,d:r.dots.length})}
@@ -717,8 +867,8 @@ function run(code,inputs){
    }else if((m=t.match(/^([A-Za-zА-Яа-я_]\w*)\s*(\*\*|\/\/|[-+*\/%])=\s*(.+)$/))){if(!(m[1] in v))throw Error(`Я не знаю слова «${m[1]}». Сначала положи в неё значение.`);v[m[1]]=bin(m[2],v[m[1]],expr(m[3],v,io))}
    else if((m=t.match(/^([A-Za-zА-Яа-я_]\w*)\s*=\s*(.+)$/))){v[m[1]]=expr(m[2],v,io)}
    else if((m=t.match(/^([A-Za-zА-Яа-я_]\w*)\s*\((.*)\)$/))&&funcs[m[1]]){callF(m[1],splitTop(m[2],',').filter(q=>q.trim()).map(q=>expr(q,v,io)),n)}
-   else throw Error(nameErr(t,Object.keys(funcs))||`Не понимаю «${t}». Проверь скобки и кавычки.`);
-  }catch(e){throw e.message.startsWith('Строка')?e:at(e.message)}}
+   else{const ne=nameErrDetail(t,Object.keys(funcs),n,l.raw);if(ne)throw ne;throw codeErr(`Не понимаю «${t}». Проверь скобки и кавычки.`,{line:n,marks:mkSpan(n,0,l.raw.length,'err')})}
+  }catch(e){if(e&&e.line)throw e;const msg=e.message.startsWith('Строка')?e.message:`Строка ${n}: ${e.message}`;const ce=Error(msg);ce.line=n;if(/нужно писать в кавычках|кавычк|скобк|двоеточи/.test(e.message))ce.soft=true;ce.marks=mkSpan(n,0,l.raw.length,ce.soft?'warn':'err');throw ce}}
  function skip(bi){while(p<L.length&&L[p].ind>=bi)p++}
  function chain(ind){let taken=false,first=true;
   while(p<L.length&&L[p].ind===ind){const l=L[p],k=l.t.match(/^(if|elif|else)\b/);
@@ -736,7 +886,7 @@ function run(code,inputs){
   const sp=p;p=f.start;
   try{block(f.bi)}finally{p=sp;depth--;sv.forEach(([q,x,had])=>{if(had)v[q]=x;else delete v[q]})}}
  function defn(ind){const l=L[p],m=l.t.match(/^def\s+([A-Za-zА-Яа-я_]\w*)\s*\((.*)\)\s*:$/);
-  if(!m){if(/^def\b.*\)\s*$/.test(l.t))throw Error(`Строка ${l.n}: ошибка — не хватает двоеточия.`);throw Error(`Строка ${l.n}: свою команду создают так: def имя():`)}
+  if(!m){if(/^def\b.*\)\s*$/.test(l.t))throw codeErr('Не хватает двоеточия «:» в конце строки.',{line:l.n,soft:true,marks:mkSpan(l.n,0,l.raw.length,'warn'),tip:`Допиши двоеточие в конец: ${l.t}:`,fix:{line:l.n,text:l.raw.trimEnd()+':'}});throw codeErr('Свою команду создают так: def имя():',{line:l.n,soft:true,marks:mkSpan(l.n,0,l.raw.length,'warn')})}
   const s0=p+1;if(!(s0<L.length&&L[s0].ind>ind))throw Error(`Неправильный отступ.\nСтрока ${l.n}: после : нужна строка с отступом.\nСледующая строка должна начинаться с 4 пробелов.`);
   funcs[m[1]]={params:m[2].split(',').map(x=>x.trim()).filter(Boolean),start:s0,bi:L[s0].ind};p=s0;skip(L[s0].ind)}
  let ticks=0;
@@ -769,10 +919,10 @@ function run(code,inputs){
  try{block(L.length?L[0].ind:0)}catch(x){if(x&&x.sig)throw Error(`Строка ${(L.find(z=>z.t===x.sig)||{n:1}).n}: ${x.sig} работает только внутри цикла.`);throw x}return io.out}
 
 /* ---------- анимация: черепаха идёт по записанным командам ---------- */
-let animTok=0;
+let animTok=0,animActive=false;
 function playAnim(w,tg,el,done){
  const tok=++animTok,H=(w&&w.hist)||[];
- const fin=()=>{if(tok!==animTok)return;el.innerHTML=tHTML(w,tg);if(done)done()};
+ const fin=()=>{if(tok!==animTok)return;animActive=false;el.innerHTML=tHTML(w,tg);if(done)done()};
  if(H.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches){fin();return}
  const k=H.length>25?.45:1,dur=[0],end=[0];
  for(let i=1;i<H.length;i++){const A=H[i-1],B=H[i],d=Math.hypot(B.x-A.x,B.y-A.y),da=Math.abs(B.a-A.a);
@@ -783,6 +933,7 @@ function playAnim(w,tg,el,done){
   if(n>0&&j<B.s){const g=w.segs[j],f=q-fl;x=g[0]+(g[2]-g[0])*f;y=g[1]+(g[3]-g[1])*f;segs.push([g[0],g[1],x,y,g[4],g[5]])}
   else if(n>0){x=B.x;y=B.y}
   return{x,y,a,segs,fills:w.fills.slice(0,p>=1?B.f:A.f),dots:w.dots.slice(0,p>=1?B.d:A.d)}};
+ animActive=true;
  let t0=null;
  const tick=now=>{if(tok!==animTok)return;if(t0===null)t0=now;const t=now-t0;
   if(t>=total){fin();return}
@@ -793,36 +944,36 @@ function playAnim(w,tg,el,done){
 
 /* ---------- подсказки в окне «Что получилось»: скобки, кавычки, отступы ---------- */
 function scanCode(code){
- const out=[],opens=[],extra=[];let q=null,line=1,oAll=0,cAll=0,tabLine=0;
- for(let i=0;i<code.length;i++){const c=code[i];
-  if(c==='\n'){if(q&&q.length<3)q=null;line++;continue}
-  if(q){if(q.length===3){if(code.startsWith(q,i)){i+=2;q=null}}else if(c===q)q=null;continue}
-  if(c==='#'){const j=code.indexOf('\n',i);if(j<0)break;i=j-1;continue}
-  if(c==='"'||c==="'"){if(code.startsWith(c+c+c,i)){q=c+c+c;i+=2}else q=c;continue}
-  if(c==='('){oAll++;opens.push(line)}
-  else if(c===')'){cAll++;if(opens.length)opens.pop();else extra.push(line)}
+ const hints=[],marks=[],opens=[],extra=[];let q=null,qLine=0,qCol=0,line=1,col=0,oAll=0,cAll=0,tabLine=0;
+ const norm=String(code||'').replace(/\r/g,'');
+ for(let i=0;i<norm.length;i++){const c=norm[i];
+  if(c==='\n'){if(q&&q.length<3){hints.push(`Строка ${qLine}: не закрыта кавычка.`);marks.push({line:qLine,start:qCol,end:col,kind:'warn'});q=null}line++;col=0;continue}
+  if(q){if(q.length===3){if(norm.startsWith(q,i)){i+=2;col+=3;q=null;continue}}else if(c===q){q=null;col++;continue}col++;continue}
+  if(c==='#'){const j=norm.indexOf('\n',i);if(j<0)break;i=j-1;continue}
+  if(c==='"'||c==="'"){if(norm.startsWith(c+c+c,i)){q=c+c+c;qLine=line;qCol=col;i+=2;col+=3}else{q=c;qLine=line;qCol=col;col++}continue}
+  if(c==='('){oAll++;opens.push({line,col})}
+  else if(c===')'){cAll++;if(opens.length)opens.pop();else extra.push({line,col})}
+  col++;
  }
+ if(q)hints.push(`Строка ${qLine}: не закрыта кавычка — открой и закрой одной и той же кавычкой.`);
  if(oAll!==cAll||extra.length){
-  const info=[`Неправильное количество скобок.`,`Открытых — ${oAll}`,`Закрытых — ${cAll}`];
-  if(extra.length)info.push(`Лишняя закрывающая скобка в строке ${extra[0]}.`);
-  else if(oAll>cAll)info.push(`Не хватает закрывающих скобок: ${oAll-cAll}.`+(opens.length?` Скобка из строки ${opens[opens.length-1]} осталась без пары.`:''));
-  else info.push(`Закрывающих больше на ${cAll-oAll}.`);
-  out.push(info.join('\n'));
+  if(extra.length){hints.push(`Строка ${extra[0].line}: лишняя закрывающая скобка «)».`);marks.push({line:extra[0].line,start:extra[0].col,end:extra[0].col+1,kind:'warn'})}
+  else if(oAll>cAll){const op=opens[opens.length-1];hints.push(`Не хватает закрывающих скобок: ${oAll-cAll}.`);if(op)marks.push({line:op.line,start:op.col,end:op.col+1,kind:'warn'})}
+  else hints.push(`Закрывающих скобок больше на ${cAll-oAll}.`);
  }
- if(q)out.push('Не закрыта кавычка — открой и закрой одной и той же кавычкой.');
- const lines=code.split('\n');
+ const lines=norm.split('\n');
  lines.forEach((raw,idx)=>{
   const lead=raw.match(/^[ \t]*/)[0];
-  if(lead.includes('\t')&&!tabLine)tabLine=idx+1;
-  const body=raw.trim().replace(/\s+#.*$/,'');
-  if(!body||body[0]==='#'||!body.endsWith(':'))return;
-  let j=idx+1;while(j<lines.length&&!lines[j].trim())j++;
-   if(j>=lines.length){out.push(`Неправильный отступ.\nСтрока ${idx+1}: после : нужна строка с отступом.\nДобавь следующую строку и начни её с 4 пробелов.`);return}
+  if(lead.includes('\t')){if(!tabLine)tabLine=idx+1;for(let k=0;k<lead.length;k++)if(lead[k]==='\t')marks.push({line:idx+1,start:k,end:k+1,kind:'tab'})}
+  const body=stripComments(raw).trim();
+  if(!body||!body.endsWith(':'))return;
+  let j=idx+1;while(j<lines.length&&!stripComments(lines[j]).trim())j++;
+  if(j>=lines.length){hints.push(`Строка ${idx+1}: после «:» нужна следующая строка с отступом (4 пробела).`);return}
   const nxt=lines[j].match(/^[ \t]*/)[0].replace(/\t/g,'    ').length;
-   if(nxt<=lead.replace(/\t/g,'    ').length)out.push(`Неправильный отступ.\nСтрока ${idx+1}: после : нужна строка с отступом.\nНачни следующую строку с 4 пробелов.`);
+  if(nxt<=lead.replace(/\t/g,'    ').length)hints.push(`Строка ${idx+1}: после «:» следующая строка должна быть с отступом (4 пробела).`);
  });
-  if(tabLine)out.push(`Неправильный отступ.\nСтрока ${tabLine}: в отступе стоит табуляция.\nЗамени табуляцию на 4 пробела.`);
- return out;
+ if(tabLine)hints.push(`Строка ${tabLine}: в отступе стоит табуляция — лучше 4 пробела.`);
+ return{hints,marks};
 }
 
 /* ---------- урок ---------- */
@@ -851,78 +1002,100 @@ function diag(w,t,g){const a=plen(w),b=plen(t);
  if(a<b-5)return'Черепаха не доехала: линии короче, чем на образце. Проверь числа в скобках.';
  if(a>b+5)return'Черепаха проехала лишнее: линии длиннее, чем на образце. Проверь числа в скобках.';
  return g?'Длина линий такая же, но рисунок другой: проверь координаты точек и порядок обхода.':'Длина линий такая же, но рисунок другой: проверь повороты — налево или направо и на сколько градусов.'}
-const TK=(task,say,sol,ph,hint,o={})=>({task,say,cv:1,tgt:sol,sol,ph,hint,check:(c,r)=>{
+function hasUserDef(code,needParam){
+ const lines=stripComments(code).split('\n');
+ const defs=[];
+ for(let i=0;i<lines.length;i++){
+  const m=lines[i].match(/^(\s*)def\s+([A-Za-zА-Яа-яЁё_]\w*)\s*\(([^)]*)\)\s*:/);
+  if(m){defs.push({name:m[2],params:m[3].split(',').map(x=>x.trim()).filter(Boolean),defLine:i})}
+ }
+ if(!defs.length)return'В этом задании нужно создать свою команду через def (имя и двоеточие), а потом вызвать её.';
+ const def=defs.find(d=>needParam?d.params.length>0:true);
+ if(!def)return'Добавь параметр в скобки своей команды, чтобы передавать в неё размер.';
+ const callRe=new RegExp(`\\b${def.name}\\s*\\(`);
+ let calls=0;
+ lines.forEach((ln,i)=>{
+  if(i===def.defLine)return;
+  if(new RegExp(`\\bdef\\s+${def.name}\\b`).test(ln))return;
+  if(callRe.test(ln))calls++;
+ });
+ if(calls<2)return`Свою команду «${def.name}» нужно вызвать несколько раз (сейчас вызовов: ${calls}).`;
+ return null;
+}
+const TK=(task,say,sol,ph,hint,o={})=>({task,say,cv:1,tgt:sol,sol,ph,hint,reqDef:o.reqDef||0,check:(c,r)=>{
  r([]);const w=lastWorld,t=tw(sol);
  if(!sameDraw(w,t))return diag(w,t,/goto\(/.test(sol))+' Сравни с пунктиром.';
- for(const p of o.pts||[])if(colAt(w,p[0],p[1])!==colAt(t,p[0],p[1]))return'Цвет не тот. Проверь color(...), begin_fill() и end_fill().';return null}});
+ for(const p of o.pts||[])if(colAt(w,p[0],p[1])!==colAt(t,p[0],p[1]))return'Цвет не тот. Проверь color(...), begin_fill() и end_fill().';
+ if(o.reqDef){const de=hasUserDef(c,o.reqDef===2);if(de)return de}
+ return null}});
 const DEF=(n,a,b)=>`def ${n}(${a}):\n`+b.split('\n').map(l=>'    '+l).join('\n');
 const L1=[
 {say:`**Привет! Я Бип, а это — черепаха** 🐢\nОна ходит по холсту и рисует за собой линию.\n\n**Холст**\nЦентр — точка (0, 0). Одна клетка — 50 шагов. Черепаха стоит в центре и повёрнута вправо.\n\n**Две команды**\n~forward(100)~ — вперёд на 100 шагов.\n~backward(50)~ — назад на 50 шагов. Это не поворот: черепаха остаётся повёрнутой вправо, просто пятится.\n\n**Смотрим пример**\nКоманды идут сверху вниз. Сначала вперёд на 100, потом назад на 150 — черепаха пройдёт центр и продолжит линию влево.`,code:`forward(100)\nbackward(150)`,cv:1,notes:[['forward(100)','линия вправо от центра на 100 шагов'],['backward(150)','пятимся на 150 шагов: до центра 100 и ещё 50 влево']]},
-Object.assign(TK(`**Нарисуй линию**\n\n1. Черепаха стоит в центре холста и повёрнута вправо.\n2. Тебе нужно провести линию вправо длиной 150 шагов.\n3. Запиши одну команду forward(150).\n4. Нажми «Запустить ▶» и сравни свою линию с оранжевым пунктиром.`,`Пунктир — образец. Твоя линия должна лечь точно на него.`,`forward(150)`,`forward(...)`,`Одна команда: forward(150). Число в скобках — сколько шагов пройдёт черепаха.`),{nt:1}),
-Object.assign(TK(`**Линия влево**\n\n1. Черепаха стоит в центре и повёрнута вправо.\n2. Нужна линия от центра влево длиной 100 шагов.\n3. Используй команду backward(100): она ведёт черепаху назад, а перо продолжает рисовать.\n4. Проверь по пунктиру.`,`Команда backward(100) двигает черепаху назад, не поворачиваясь. Поэтому линия пойдёт влево от центра.`,`backward(100)`,`backward(...)`,`Одна команда: backward(100). Назад — значит в сторону, противоположную той, куда она повёрнута.`),{nt:1}),
-Object.assign(TK(`**Линия через центр**\n\n1. Черепаха стоит в центре и повёрнута вправо.\n2. Сначала пройди назад на 100 шагов — доберёшься до левого края.\n3. Потом пройди вперёд на 200 шагов — линия пойдёт через центр до правого края.\n4. Сравни с пунктиром: всего получится линия длиной 200 шагов.`,`Сначала пятимся влево, потом идём вперёд вправо — линия пройдёт через центр.`,`backward(100)\nforward(200)`,`backward(100)\nforward(...)`,`Две команды: backward(100), потом forward(200).`),{nt:1}),
+Object.assign(TK(`**Нарисуй линию**\n\n1. Черепаха стоит в центре холста и повёрнута вправо.\n2. Тебе нужно провести линию вправо длиной 150 шагов.\n3. Запиши одну команду forward(150).\n4. Нажми «Запустить ▶» и сравни свою линию с оранжевым пунктиром.`,`Пунктир — образец. Твоя линия должна лечь точно на него.`,`forward(150)`,`forward(...)`,`Черепаха уже смотрит вправо — нужна одна команда движения вперёд на нужную длину.`),{nt:1}),
+Object.assign(TK(`**Линия влево**\n\n1. Черепаха стоит в центре и повёрнута вправо.\n2. Нужна линия от центра влево длиной 100 шагов.\n3. Используй команду backward(100): она ведёт черепаху назад, а перо продолжает рисовать.\n4. Проверь по пунктиру.`,`Команда backward(100) двигает черепаху назад, не поворачиваясь. Поэтому линия пойдёт влево от центра.`,`backward(100)`,`backward(...)`,`Используй движение назад: черепаха попятится влево и проведёт линию без поворота.`),{nt:1}),
+Object.assign(TK(`**Линия через центр**\n\n1. Черепаха стоит в центре и повёрнута вправо.\n2. Сначала пройди назад на 100 шагов — доберёшься до левого края.\n3. Потом пройди вперёд на 200 шагов — линия пойдёт через центр до правого края.\n4. Сравни с пунктиром: всего получится линия длиной 200 шагов.`,`Сначала пятимся влево, потом идём вперёд вправо — линия пройдёт через центр.`,`backward(100)\nforward(200)`,`backward(100)\nforward(...)`,`Сначала отойди назад до левого края линии, а потом пройди вперёд всю её длину.`),{nt:1}),
 {say:`**Повороты**\nЧтобы черепаха пошла не по прямой, её нужно повернуть.\n\n~left(90)~ — повернуться налево на 90° (против часовой стрелки).\n~right(90)~ — повернуться направо на 90° (по часовой стрелке).\n\n**Важно**\nПоворот линию не рисует — черепаха просто поворачивается на месте. Дальше ~forward~ ведёт её в новую сторону.\n\n**Смотрим пример**\nВперёд на 100, поворот направо — теперь она повёрнута вниз — и снова вперёд на 50.`,code:`forward(100)\nright(90)\nforward(50)`,cv:1,notes:[['forward(100)','линия вправо длиной 100 шагов'],['right(90)','поворот направо на месте, без линии'],['forward(50)','линия вниз длиной 50 шагов']]},
-TK(`**Уголок вверх**\n\n1. Начни в центре: черепаха повёрнута вправо.\n2. Пройди вперёд на 100 шагов — линия пойдёт вправо.\n3. Поверни налево на 90°. Налево — против часовой стрелки, теперь она повёрнута вверх.\n4. Пройди вперёд ещё на 100 шагов — линия пойдёт вверх.\n5. Запусти и сравни уголок с пунктиром.`,`Поворот left(90) не рисует линию: черепаха просто поворачивается на месте и дальше пойдёт вверх.`,`forward(100)\nleft(90)\nforward(100)`,`forward(100)\nleft(90)\n...`,`forward(100), left(90), forward(100). Сначала линия вправо, потом линия вверх из её конца.`),
-TK(`**Уголок вниз**\n\n1. Начни в центре: черепаха повёрнута вправо.\n2. Пройди вперёд на 50 шагов — линия пойдёт вправо.\n3. Поверни направо на 90°. Направо — по часовой стрелке, теперь она повёрнута вниз.\n4. Пройди вперёд ещё на 50 шагов — линия пойдёт вниз.\n5. Запусти и сравни уголок с пунктиром.`,`Направо — по часовой стрелке. После right(90) черепаха повёрнута вниз, поэтому вторая линия пойдёт вниз.`,`forward(50)\nright(90)\nforward(50)`,`forward(50)\nright(90)\n...`,`forward(50), right(90), forward(50). Сначала вправо, потом вниз из конца первой линии.`),
+TK(`**Уголок вверх**\n\n1. Начни в центре: черепаха повёрнута вправо.\n2. Пройди вперёд на 100 шагов — линия пойдёт вправо.\n3. Поверни налево на 90°. Налево — против часовой стрелки, теперь она повёрнута вверх.\n4. Пройди вперёд ещё на 100 шагов — линия пойдёт вверх.\n5. Запусти и сравни уголок с пунктиром.`,`Поворот left(90) не рисует линию: черепаха просто поворачивается на месте и дальше пойдёт вверх.`,`forward(100)\nleft(90)\nforward(100)`,`forward(100)\nleft(90)\n...`,`Сначала проведи горизонтальный отрезок, затем поверни на прямой угол против часовой стрелки и дойди вверх.`),
+TK(`**Уголок вниз**\n\n1. Начни в центре: черепаха повёрнута вправо.\n2. Пройди вперёд на 50 шагов — линия пойдёт вправо.\n3. Поверни направо на 90°. Направо — по часовой стрелке, теперь она повёрнута вниз.\n4. Пройди вперёд ещё на 50 шагов — линия пойдёт вниз.\n5. Запусти и сравни уголок с пунктиром.`,`Направо — по часовой стрелке. После right(90) черепаха повёрнута вниз, поэтому вторая линия пойдёт вниз.`,`forward(50)\nright(90)\nforward(50)`,`forward(50)\nright(90)\n...`,`Сначала проведи отрезок вправо, затем поверни по часовой стрелке, чтобы направить черепаху вниз.`),
 {say:`**Любой угол**\nПоворачивать можно не только на 90°. 45° — половина прямого угла, 90° — прямой угол, 180° — полный разворот.\n\n**Смотрим пример**\nЧерепаха поворачивается на 45° и идёт по диагонали, потом поворачивает направо на 135° и снова идёт.`,code:`left(45)\nforward(100)\nright(135)\nforward(100)`,cv:1,notes:[['left(45)','повёрнута вправо-вверх'],['right(135)','поворот направо на 135°, теперь повёрнута вниз'],['угол в градусах','чем больше число, тем круче поворот']]},
-TK(`**Ступеньки**\n\n1. Начни в центре, черепаха повёрнута вправо.\n2. Первая ступенька: forward(50) — вправо, left(90) — поворот вверх, forward(50) — вверх, right(90) — снова поворот вправо.\n3. Запиши такие же четыре команды ещё раз: forward(50), left(90), forward(50), right(90).\n4. В конце пройди вперёд ещё 50 шагов — это верхняя площадка.\n5. Всего нужно записать 9 команд. Запусти и сравни с пунктиром.`,`Пара «вперёд — налево — вперёд — направо» поднимает черепаху на одну ступеньку. Потом так же поднимаемся на вторую.`,`forward(50)\nleft(90)\nforward(50)\nright(90)\nforward(50)\nleft(90)\nforward(50)\nright(90)\nforward(50)`,`forward(50)\nleft(90)\n...`,`Девять строк: forward(50), left(90), forward(50), right(90) — это первая ступенька; те же четыре команды — вторая; и в конце ещё forward(50).`),
-TK(`**Буква Т**\n\n1. Начни в центре: черепаха повёрнута вправо.\n2. Поверни налево на 90° — черепаха повёрнута вверх — и пройди вперёд 100 шагов. Получилась ножка буквы.\n3. Поверни направо на 90° — снова повёрнута вправо.\n4. Пройди вперёд 50 шагов — это правая половина перекладины.\n5. Вернись назад командой backward(100): 50 шагов ты пройдёшь обратно до верхушки ножки и ещё 50 шагов влево. Получится вся перекладина.\n6. Сравни букву с пунктиром.`,`Сначала ножка вверх, потом перекладина в обе стороны от верхушки. Команда backward(100) рисует линию назад, не поворачивая черепаху.`,`left(90)\nforward(100)\nright(90)\nforward(50)\nbackward(100)`,`left(90)\nforward(100)\n...`,`Ножка: left(90), forward(100). Потом right(90), forward(50) и backward(100) — перекладина вправо и влево.`),
-TK(`**Буква П**\n\n1. Начни в центре: черепаха повёрнута вправо.\n2. Поверни налево на 90° и пройди вперёд 100 шагов — это левая ножка буквы.\n3. Поверни направо на 90° и пройди вперёд 50 шагов — верхняя перекладина.\n4. Поверни направо на 90° и пройди вперёд 100 шагов — правая ножка.\n5. Проверь: три линии, вверх — вправо — вниз, и все повороты на 90°.`,`В букве П три линии: вверх, вправо, вниз. После перекладины поворачиваем направо, чтобы пойти вниз.`,`left(90)\nforward(100)\nright(90)\nforward(50)\nright(90)\nforward(100)`,`left(90)\nforward(100)\nright(90)\n...`,`left(90), forward(100), right(90), forward(50), right(90), forward(100).`),
-TK(`**Прямоугольник**\n\n1. Начни в центре: черепаха повёрнута вправо.\n2. Пройди вперёд 150 шагов — это длинная нижняя сторона.\n3. Поверни налево на 90° и пройди вперёд 100 шагов — короткая правая сторона.\n4. Поверни налево на 90° и пройди вперёд 150 шагов — длинная верхняя сторона.\n5. Поверни налево на 90°, пройди вперёд 100 шагов — короткая левая сторона.\n6. В конце поверни налево на 90° — черепаха снова повёрнута вправо. Сравни прямоугольник с пунктиром.`,`У прямоугольника противоположные стороны равны: две стороны по 150 шагов и две по 100. Каждый угол — поворот налево на 90°.`,`forward(150)\nleft(90)\nforward(100)\nleft(90)\nforward(150)\nleft(90)\nforward(100)\nleft(90)`,`forward(150)\nleft(90)\n...`,`Восемь строк: forward(150), left(90), forward(100), left(90), затем снова forward(150), left(90), forward(100), left(90).`),
-TK(`**Квадрат**\n\n1. Начни в центре: черепаха повёрнута вправо.\n2. Пройди вперёд 100 шагов — первая сторона.\n3. Поверни налево на 90° — это первый угол.\n4. Снова пройди вперёд 100 шагов и поверни налево на 90°.\n5. Всего нужно сделать четыре стороны по 100 шагов и четыре поворота на 90°.\n6. После последнего поворота черепаха снова повёрнута вправо. Сравни квадрат с пунктиром.`,`У квадрата все четыре стороны и все четыре угла одинаковые. Запиши пару «forward(100), left(90)» четыре раза подряд.`,`forward(100)\nleft(90)\nforward(100)\nleft(90)\nforward(100)\nleft(90)\nforward(100)\nleft(90)`,`forward(100)\nleft(90)\n...`,`Восемь строк: forward(100), left(90) — и так четыре пары. Каждая пара рисует одну сторону и поворачивает к следующей.`),
+TK(`**Ступеньки**\n\n1. Начни в центре, черепаха повёрнута вправо.\n2. Первая ступенька: forward(50) — вправо, left(90) — поворот вверх, forward(50) — вверх, right(90) — снова поворот вправо.\n3. Запиши такие же четыре команды ещё раз: forward(50), left(90), forward(50), right(90).\n4. В конце пройди вперёд ещё 50 шагов — это верхняя площадка.\n5. Всего нужно записать 9 команд. Запусти и сравни с пунктиром.`,`Пара «вперёд — налево — вперёд — направо» поднимает черепаху на одну ступеньку. Потом так же поднимаемся на вторую.`,`forward(50)\nleft(90)\nforward(50)\nright(90)\nforward(50)\nleft(90)\nforward(50)\nright(90)\nforward(50)`,`forward(50)\nleft(90)\n...`,`Одна ступенька состоит из двух отрезков (вправо и вверх) и двух поворотов в разные стороны. Повтори этот узор дважды и заверши верхней площадкой.`),
+TK(`**Буква Т**\n\n1. Начни в центре: черепаха повёрнута вправо.\n2. Поверни налево на 90° — черепаха повёрнута вверх — и пройди вперёд 100 шагов. Получилась ножка буквы.\n3. Поверни направо на 90° — снова повёрнута вправо.\n4. Пройди вперёд 50 шагов — это правая половина перекладины.\n5. Вернись назад командой backward(100): 50 шагов ты пройдёшь обратно до верхушки ножки и ещё 50 шагов влево. Получится вся перекладина.\n6. Сравни букву с пунктиром.`,`Сначала ножка вверх, потом перекладина в обе стороны от верхушки. Команда backward(100) рисует линию назад, не поворачивая черепаху.`,`left(90)\nforward(100)\nright(90)\nforward(50)\nbackward(100)`,`left(90)\nforward(100)\n...`,`Сначала поверни вверх и проведи ножку. Затем поверни вправо, нарисуй правую половину перекладины и отступи назад через верхушку влево.`),
+TK(`**Буква П**\n\n1. Начни в центре: черепаха повёрнута вправо.\n2. Поверни налево на 90° и пройди вперёд 100 шагов — это левая ножка буквы.\n3. Поверни направо на 90° и пройди вперёд 50 шагов — верхняя перекладина.\n4. Поверни направо на 90° и пройди вперёд 100 шагов — правая ножка.\n5. Проверь: три линии, вверх — вправо — вниз, и все повороты на 90°.`,`В букве П три линии: вверх, вправо, вниз. После перекладины поворачиваем направо, чтобы пойти вниз.`,`left(90)\nforward(100)\nright(90)\nforward(50)\nright(90)\nforward(100)`,`left(90)\nforward(100)\nright(90)\n...`,`Буква состоит из трёх сторон по очереди: сначала вверх, затем поворот вправо для перекладины и снова поворот вправо для правой ножки.`),
+TK(`**Прямоугольник**\n\n1. Начни в центре: черепаха повёрнута вправо.\n2. Пройди вперёд 150 шагов — это длинная нижняя сторона.\n3. Поверни налево на 90° и пройди вперёд 100 шагов — короткая правая сторона.\n4. Поверни налево на 90° и пройди вперёд 150 шагов — длинная верхняя сторона.\n5. Поверни налево на 90°, пройди вперёд 100 шагов — короткая левая сторона.\n6. В конце поверни налево на 90° — черепаха снова повёрнута вправо. Сравни прямоугольник с пунктиром.`,`У прямоугольника противоположные стороны равны: две стороны по 150 шагов и две по 100. Каждый угол — поворот налево на 90°.`,`forward(150)\nleft(90)\nforward(100)\nleft(90)\nforward(150)\nleft(90)\nforward(100)\nleft(90)`,`forward(150)\nleft(90)\n...`,`Чередуй длинную и короткую стороны, каждый раз поворачивая налево на прямой угол, пока фигура не замкнётся.`),
+TK(`**Квадрат**\n\n1. Начни в центре: черепаха повёрнута вправо.\n2. Пройди вперёд 100 шагов — первая сторона.\n3. Поверни налево на 90° — это первый угол.\n4. Снова пройди вперёд 100 шагов и поверни налево на 90°.\n5. Всего нужно сделать четыре стороны по 100 шагов и четыре поворота на 90°.\n6. После последнего поворота черепаха снова повёрнута вправо. Сравни квадрат с пунктиром.`,`У квадрата все четыре стороны и все четыре угла одинаковые. Запиши пару «forward(100), left(90)» четыре раза подряд.`,`forward(100)\nleft(90)\nforward(100)\nleft(90)\nforward(100)\nleft(90)\nforward(100)\nleft(90)`,`forward(100)\nleft(90)\n...`,`Все четыре стороны одинаковой длины. Повторяй пару «отрезок и поворот налево на прямой угол» четыре раза.`),
 {end:1}];
 const L2=[
 {say:`**Перо**\nПока перо опущено, черепаха рисует, когда идёт.\n\n~penup()~ — поднять перо: черепаха идёт без следа.\n~pendown()~ — опустить перо: она снова рисует.\n\n**Важно**\nВ скобках ничего не пишем. Поднятое перо остаётся поднятым, пока не напишешь ~pendown()~.\n\n**Смотрим пример**\nЛиния, пропуск и снова линия.`,code:`forward(50)\npenup()\nforward(50)\npendown()\nforward(50)`,cv:1,notes:[['forward(50)','линия вправо на 50 шагов'],['penup()','перо поднято — дальше следа нет'],['forward(50)','черепаха идёт, но ничего не рисует'],['pendown()','перо опущено — снова рисует'],['forward(50)','ещё одна линия, уже после пропуска']]},
-TK(`**Линия с пропуском**\n\n1. Нарисуй линию вперёд на 100 шагов.\n2. Подними перо: penup().\n3. Пройди вперёд на 50 шагов — это пропуск.\n4. Опусти перо: pendown().\n5. Нарисуй ещё 50 шагов вперёд.\n6. Сравни с пунктиром.`,`Пока перо поднято, черепаха идёт, но не рисует. Потом перо нужно опустить.`,`forward(100)\npenup()\nforward(50)\npendown()\nforward(50)`,`forward(100)\npenup()\n...`,`forward(100), penup(), forward(50), pendown(), forward(50).`),
-TK(`**Линия правее**\n\n1. Подними перо: penup().\n2. Пройди вперёд на 50 шагов — следа нет.\n3. Опусти перо: pendown().\n4. Нарисуй вперёд 100 шагов.\n5. Сравни с пунктиром: линия начинается не в центре.`,`Сначала переезжаем с поднятым пером, потом опускаем перо и рисуем.`,`penup()\nforward(50)\npendown()\nforward(100)`,`penup()\nforward(50)\n...`,`penup(), forward(50), pendown(), forward(100).`),
-TK(`**Линия левее**\n\n1. Подними перо: penup().\n2. Пройди назад на 100 шагов — черепаха встанет левее центра, следа нет.\n3. Опусти перо: pendown().\n4. Нарисуй вперёд 50 шагов.\n5. Сравни с пунктиром.`,`Назад — тоже без следа, если перо поднято. Потом опускаем перо и рисуем вперёд.`,`penup()\nbackward(100)\npendown()\nforward(50)`,`penup()\nbackward(100)\n...`,`penup(), backward(100), pendown(), forward(50).`),
-TK(`**Пропуск в центре**\n\n1. Подними перо: penup().\n2. Пройди назад на 100 шагов — до левого края линии.\n3. Опусти перо: pendown() и нарисуй вперёд 50 шагов — первая половина.\n4. Подними перо, пройди вперёд 100 шагов — это пропуск через центр.\n5. Опусти перо и нарисуй вперёд ещё 50 шагов.\n6. Сравни с пунктиром: линия через центр с большим пропуском.`,`Две короткие линии по краям и пропуск между ними. Перо поднимаем перед каждым пропуском и опускаем после него.`,`penup()\nbackward(100)\npendown()\nforward(50)\npenup()\nforward(100)\npendown()\nforward(50)`,`penup()\nbackward(100)\n...`,`penup(), backward(100), pendown(), forward(50), penup(), forward(100), pendown(), forward(50).`),
+TK(`**Линия с пропуском**\n\n1. Нарисуй линию вперёд на 100 шагов.\n2. Подними перо: penup().\n3. Пройди вперёд на 50 шагов — это пропуск.\n4. Опусти перо: pendown().\n5. Нарисуй ещё 50 шагов вперёд.\n6. Сравни с пунктиром.`,`Пока перо поднято, черепаха идёт, но не рисует. Потом перо нужно опустить.`,`forward(100)\npenup()\nforward(50)\npendown()\nforward(50)`,`forward(100)\npenup()\n...`,`Сначала рисуем первую часть, потом поднимаем перо для пропуска, затем снова опускаем и дорисовываем конец.`),
+TK(`**Линия правее**\n\n1. Подними перо: penup().\n2. Пройди вперёд на 50 шагов — следа нет.\n3. Опусти перо: pendown().\n4. Нарисуй вперёд 100 шагов.\n5. Сравни с пунктиром: линия начинается не в центре.`,`Сначала переезжаем с поднятым пером, потом опускаем перо и рисуем.`,`penup()\nforward(50)\npendown()\nforward(100)`,`penup()\nforward(50)\n...`,`Чтобы линия началась правее центра, сначала переместись без следа, и только потом опусти перо.`),
+TK(`**Линия левее**\n\n1. Подними перо: penup().\n2. Пройди назад на 100 шагов — черепаха встанет левее центра, следа нет.\n3. Опусти перо: pendown().\n4. Нарисуй вперёд 50 шагов.\n5. Сравни с пунктиром.`,`Назад — тоже без следа, если перо поднято. Потом опускаем перо и рисуем вперёд.`,`penup()\nbackward(100)\npendown()\nforward(50)`,`penup()\nbackward(100)\n...`,`Сначала отступи назад с поднятым пером, потом опусти перо и проведи короткую линию вперёд.`),
+TK(`**Пропуск в центре**\n\n1. Подними перо: penup().\n2. Пройди назад на 100 шагов — до левого края линии.\n3. Опусти перо: pendown() и нарисуй вперёд 50 шагов — первая половина.\n4. Подними перо, пройди вперёд 100 шагов — это пропуск через центр.\n5. Опусти перо и нарисуй вперёд ещё 50 шагов.\n6. Сравни с пунктиром: линия через центр с большим пропуском.`,`Две короткие линии по краям и пропуск между ними. Перо поднимаем перед каждым пропуском и опускаем после него.`,`penup()\nbackward(100)\npendown()\nforward(50)\npenup()\nforward(100)\npendown()\nforward(50)`,`penup()\nbackward(100)\n...`,`Доберись без следа до левого края, нарисуй левый отрезок, перепрыгни пустую середину и нарисуй правый отрезок.`),
 {end:1}];
 const L3=[
 {say:`**Координаты**\nТочка на холсте — два числа (x, y). **x** — шаги вправо (минус — влево), **y** — шаги вверх (минус — вниз). x пишут первым.\nЦентр — (0, 0), клетка — 50 шагов, цифры по краям холста — подписи осей.\n\n**Команда**\n~goto(100, 50)~ — перейти в точку x = 100, y = 50. С опущенным пером ~goto~ проводит прямую линию, с поднятым — просто переносит черепаху.\n\n**Смотрим пример**\nПрыгаем в правый верхний угол с поднятым пером и обходим прямоугольник.`,code:`penup()\ngoto(100, 50)\npendown()\ngoto(-100, 50)\ngoto(-100, -50)\ngoto(100, -50)\ngoto(100, 50)`,cv:1,notes:[['goto(100, 50)','x плюс, y плюс — вправо и вверх (перо поднято, следа нет)'],['goto(-100, 50)','x минус, y плюс — влево и вверх'],['goto(-100, -50)','x минус, y минус — влево и вниз'],['goto(100, -50)','x плюс, y минус — вправо и вниз'],['goto(100, 50)','возвращаемся в начало — прямоугольник замкнулся']]},
-TK(`**Линия в точку**\n\n1. Черепаха стоит в центре (0, 0), перо опущено.\n2. Проведи линию в точку (100, -50): goto(100, -50).\n3. x = 100 — это 100 шагов вправо, y = -50 — 50 шагов вниз.\n4. Сравни с пунктиром.`,`Перо опущено, поэтому goto проведёт линию из центра прямо в точку.`,`goto(100, -50)`,`goto(...)`,`Одна команда goto с двумя числами: сначала x, потом y.`),
-TK(`**Линия влево и вверх**\n\n1. Черепаха стоит в центре, перо опущено.\n2. Проведи линию в точку (-100, 50): goto(-100, 50).\n3. x = -100 — 100 шагов влево, y = 50 — 50 шагов вверх.\n4. Сравни с пунктиром.`,`Минус у x — влево, плюс у y — вверх.`,`goto(-100, 50)`,`goto(...)`,`Одна команда goto: сначала x, потом y.`),
-TK(`**Зигзаг**\n\n1. Черепаха стоит в центре, перо опущено.\n2. Пройди в точку (-100, -50): goto(-100, -50).\n3. Дальше в точку (0, 50).\n4. Дальше в точку (100, -50).\n5. Три команды goto — три линии подряд. Сравни с пунктиром.`,`Каждая следующая линия начинается там, где закончилась предыдущая.`,`goto(-100, -50)\ngoto(0, 50)\ngoto(100, -50)`,`goto(...)\ngoto(...)\n...`,`Три команды goto: (-100, -50), (0, 50), (100, -50).`),
-TK(`**Горизонтальная линия**\n\n1. Черепаха стоит в центре (0, 0), перо опущено.\n2. Подними перо: penup(). Так ты перейдёшь в начало линии без лишнего следа.\n3. Перейди в точку (-100, 0): goto(-100, 0). Здесь x = -100 — это 100 шагов влево, y = 0 — уровень центра.\n4. Опусти перо: pendown().\n5. Проведи линию в точку (100, 0): goto(100, 0). Получится горизонтальная линия длиной 200 шагов через центр.\n6. Сравни с пунктиром.`,`Линия проходит через центр слева направо. Перед прыжком в начало линии не забудь поднять перо, а перед рисованием — опустить.`,`penup()\ngoto(-100, 0)\npendown()\ngoto(100, 0)`,`penup()\ngoto(...)\n...`,`penup(), goto(-100, 0), pendown(), goto(100, 0).`),
-TK(`**Вертикальная линия**\n\n1. Черепаха стоит в центре (0, 0), перо опущено.\n2. Подними перо: penup().\n3. Перейди в нижнюю точку (0, -100): goto(0, -100). Здесь x = 0 — это ось y, а y = -100 — 100 шагов вниз.\n4. Опусти перо: pendown().\n5. Проведи линию в точку (0, 100): goto(0, 100). y = 100 — это 100 шагов вверх. Линия пройдёт через центр вертикально.\n6. Сравни с пунктиром.`,`Вертикальная линия идёт вдоль оси y: от (0, -100) вверх к (0, 100).`,`penup()\ngoto(0, -100)\npendown()\ngoto(0, 100)`,`penup()\ngoto(...)\n...`,`penup(), goto(0, -100), pendown(), goto(0, 100).`),
-TK(`**Диагональ**\n\n1. Черепаха стоит в центре (0, 0), перо опущено.\n2. Подними перо: penup().\n3. Перейди в точку (-100, -100): goto(-100, -100). Это 100 шагов влево и 100 шагов вниз.\n4. Опусти перо: pendown().\n5. Проведи линию в точку (100, 100): goto(100, 100). Это 100 шагов вправо и 100 шагов вверх.\n6. Получилась диагональ, которая проходит через центр. Сравни её с пунктиром.`,`У начала и конца диагонали координаты разные: (-100, -100) — слева внизу, (100, 100) — справа вверху.`,`penup()\ngoto(-100, -100)\npendown()\ngoto(100, 100)`,`penup()\ngoto(...)\n...`,`penup(), goto(-100, -100), pendown(), goto(100, 100).`),
-TK(`**Треугольник по точкам**\n\n1. Черепаха стоит в центре (0, 0), перо уже опущено — можно сразу рисовать.\n2. Перейди в точку (100, 0): goto(100, 0). Это правая вершина треугольника, линия пойдёт по оси x вправо.\n3. Перейди в точку (0, 100): goto(0, 100). x = 0, y = 100 — верхняя вершина; линия пойдёт вверх-влево.\n4. Вернись в центр: goto(0, 0). Линия пойдёт вниз по оси y.\n5. Всего три точки — три линии. Сравни треугольник с пунктиром.`,`Три точки — три линии. Последняя команда возвращает черепаху в начало.`,`goto(100, 0)\ngoto(0, 100)\ngoto(0, 0)`,`goto(100, 0)\n...`,`Три команды goto: (100, 0), (0, 100), (0, 0). Линии рисуются сразу, перо поднимать не нужно.`),
-TK(`**Ромб по точкам**\n\n1. Черепаха стоит в центре (0, 0). Перо опущено, поэтому сначала подними его: penup().\n2. Перейди в правую вершину ромба (100, 0): goto(100, 0). Линии пока нет.\n3. Опусти перо: pendown().\n4. Проведи линии по вершинам: goto(0, 100) — верхняя вершина, goto(-100, 0) — левая, goto(0, -100) — нижняя.\n5. Вернись в правую вершину: goto(100, 0). Ромб замкнётся.\n6. Сравни его с пунктиром.`,`Ромб — это четыре одинаковые стороны. Здесь вершины: (100, 0), (0, 100), (-100, 0) и (0, -100). Обрати внимание на минусы в координатах.`,`penup()\ngoto(100, 0)\npendown()\ngoto(0, 100)\ngoto(-100, 0)\ngoto(0, -100)\ngoto(100, 0)`,`penup()\ngoto(100, 0)\n...`,`Сначала penup(), goto(100, 0), pendown(). Потом четыре goto: (0, 100), (-100, 0), (0, -100), (100, 0).`),
-TK(`**Прямоугольник по точкам**\n\n1. Подними перо: penup().\n2. Перейди в левый нижний угол (-100, -50): goto(-100, -50). x = -100 — 100 шагов влево, y = -50 — 50 шагов вниз.\n3. Опусти перо: pendown().\n4. Проведи нижнюю сторону вправо: goto(100, -50).\n5. Поднимись по правой стороне вверх: goto(100, 50).\n6. Проведи верхнюю сторону влево: goto(-100, 50).\n7. Вернись вниз в начало: goto(-100, -50). Прямоугольник замкнётся.\n8. Сравни с пунктиром.`,`Четыре угла — четыре точки. Следи за знаками минус! Ширина прямоугольника — 200 шагов, высота — 100 шагов.`,`penup()\ngoto(-100, -50)\npendown()\ngoto(100, -50)\ngoto(100, 50)\ngoto(-100, 50)\ngoto(-100, -50)`,`penup()\ngoto(-100, -50)\n...`,`Сначала прыжок с поднятым пером в (-100, -50), потом четыре goto по углам: (100, -50), (100, 50), (-100, 50), (-100, -50).`),
-TK(`**Домик по точкам**\n\n1. Подними перо: penup().\n2. Перейди в левый нижний угол стен: goto(-100, -100).\n3. Опусти перо: pendown().\n4. Нарисуй стены по порядку: goto(100, -100) — нижняя сторона вправо; goto(100, 0) — правая стена вверх; goto(-100, 0) — верхняя сторона влево; goto(-100, -100) — левая стена вниз, ты снова в начале стен.\n5. Подними перо: penup().\n6. Перейди в левый верхний угол стен: goto(-100, 0).\n7. Опусти перо: pendown().\n8. Нарисуй крышу: goto(0, 100) — к верхушке, потом goto(100, 0) — к правому краю крыши.\n9. Сравни домик с пунктиром.`,`Сначала стены, потом крыша. Между ними не забудь поднять перо, чтобы не провести лишнюю линию по стене.`,`penup()\ngoto(-100, -100)\npendown()\ngoto(100, -100)\ngoto(100, 0)\ngoto(-100, 0)\ngoto(-100, -100)\npenup()\ngoto(-100, 0)\npendown()\ngoto(0, 100)\ngoto(100, 0)`,`penup()\ngoto(-100, -100)\n...`,`Сначала обойди стены: (-100, -100), (100, -100), (100, 0), (-100, 0), (-100, -100). Потом penup(), goto(-100, 0), pendown() и крыша: goto(0, 100), goto(100, 0).`),
+TK(`**Линия в точку**\n\n1. Черепаха стоит в центре (0, 0), перо опущено.\n2. Проведи линию в точку (100, -50): goto(100, -50).\n3. x = 100 — это 100 шагов вправо, y = -50 — 50 шагов вниз.\n4. Сравни с пунктиром.`,`Перо опущено, поэтому goto проведёт линию из центра прямо в точку.`,`goto(100, -50)`,`goto(...)`,`Нужна одна команда перехода по координатам: первое число задаёт сдвиг по горизонтали, второе — по вертикали.`),
+TK(`**Линия влево и вверх**\n\n1. Черепаха стоит в центре, перо опущено.\n2. Проведи линию в точку (-100, 50): goto(-100, 50).\n3. x = -100 — 100 шагов влево, y = 50 — 50 шагов вверх.\n4. Сравни с пунктиром.`,`Минус у x — влево, плюс у y — вверх.`,`goto(-100, 50)`,`goto(...)`,`Сделай один переход из центра в верхнюю левую четверть: отрицательное число по горизонтали и положительное по вертикали.`),
+TK(`**Зигзаг**\n\n1. Черепаха стоит в центре, перо опущено.\n2. Пройди в точку (-100, -50): goto(-100, -50).\n3. Дальше в точку (0, 50).\n4. Дальше в точку (100, -50).\n5. Три команды goto — три линии подряд. Сравни с пунктиром.`,`Каждая следующая линия начинается там, где закончилась предыдущая.`,`goto(-100, -50)\ngoto(0, 50)\ngoto(100, -50)`,`goto(...)\ngoto(...)\n...`,`Перо уже опущено — просто переходи по трём вершинам ломаной слева направо.`),
+TK(`**Горизонтальная линия**\n\n1. Черепаха стоит в центре (0, 0), перо опущено.\n2. Подними перо: penup(). Так ты перейдёшь в начало линии без лишнего следа.\n3. Перейди в точку (-100, 0): goto(-100, 0). Здесь x = -100 — это 100 шагов влево, y = 0 — уровень центра.\n4. Опусти перо: pendown().\n5. Проведи линию в точку (100, 0): goto(100, 0). Получится горизонтальная линия длиной 200 шагов через центр.\n6. Сравни с пунктиром.`,`Линия проходит через центр слева направо. Перед прыжком в начало линии не забудь поднять перо, а перед рисованием — опустить.`,`penup()\ngoto(-100, 0)\npendown()\ngoto(100, 0)`,`penup()\ngoto(...)\n...`,`Перейди без следа в левую крайнюю точку, опусти перо и проведи линию через центр в правую точку.`),
+TK(`**Вертикальная линия**\n\n1. Черепаха стоит в центре (0, 0), перо опущено.\n2. Подними перо: penup().\n3. Перейди в нижнюю точку (0, -100): goto(0, -100). Здесь x = 0 — это ось y, а y = -100 — 100 шагов вниз.\n4. Опусти перо: pendown().\n5. Проведи линию в точку (0, 100): goto(0, 100). y = 100 — это 100 шагов вверх. Линия пройдёт через центр вертикально.\n6. Сравни с пунктиром.`,`Вертикальная линия идёт вдоль оси y: от (0, -100) вверх к (0, 100).`,`penup()\ngoto(0, -100)\npendown()\ngoto(0, 100)`,`penup()\ngoto(...)\n...`,`Перейди без следа в нижнюю точку на вертикальной оси, опусти перо и проведи линию прямо вверх.`),
+TK(`**Диагональ**\n\n1. Черепаха стоит в центре (0, 0), перо опущено.\n2. Подними перо: penup().\n3. Перейди в точку (-100, -100): goto(-100, -100). Это 100 шагов влево и 100 шагов вниз.\n4. Опусти перо: pendown().\n5. Проведи линию в точку (100, 100): goto(100, 100). Это 100 шагов вправо и 100 шагов вверх.\n6. Получилась диагональ, которая проходит через центр. Сравни её с пунктиром.`,`У начала и конца диагонали координаты разные: (-100, -100) — слева внизу, (100, 100) — справа вверху.`,`penup()\ngoto(-100, -100)\npendown()\ngoto(100, 100)`,`penup()\ngoto(...)\n...`,`Прыгни без следа в левый нижний угол, опусти перо и соедини его с правым верхним углом.`),
+TK(`**Треугольник по точкам**\n\n1. Черепаха стоит в центре (0, 0), перо уже опущено — можно сразу рисовать.\n2. Перейди в точку (100, 0): goto(100, 0). Это правая вершина треугольника, линия пойдёт по оси x вправо.\n3. Перейди в точку (0, 100): goto(0, 100). x = 0, y = 100 — верхняя вершина; линия пойдёт вверх-влево.\n4. Вернись в центр: goto(0, 0). Линия пойдёт вниз по оси y.\n5. Всего три точки — три линии. Сравни треугольник с пунктиром.`,`Три точки — три линии. Последняя команда возвращает черепаху в начало.`,`goto(100, 0)\ngoto(0, 100)\ngoto(0, 0)`,`goto(100, 0)\n...`,`Черепаха уже в первой вершине. Обойди оставшиеся две точки и обязательно вернись в начало.`),
+TK(`**Ромб по точкам**\n\n1. Черепаха стоит в центре (0, 0). Перо опущено, поэтому сначала подними его: penup().\n2. Перейди в правую вершину ромба (100, 0): goto(100, 0). Линии пока нет.\n3. Опусти перо: pendown().\n4. Проведи линии по вершинам: goto(0, 100) — верхняя вершина, goto(-100, 0) — левая, goto(0, -100) — нижняя.\n5. Вернись в правую вершину: goto(100, 0). Ромб замкнётся.\n6. Сравни его с пунктиром.`,`Ромб — это четыре одинаковые стороны. Здесь вершины: (100, 0), (0, 100), (-100, 0) и (0, -100). Обрати внимание на минусы в координатах.`,`penup()\ngoto(100, 0)\npendown()\ngoto(0, 100)\ngoto(-100, 0)\ngoto(0, -100)\ngoto(100, 0)`,`penup()\ngoto(100, 0)\n...`,`Встань с поднятым пером в правую вершину, опусти перо и обойди все четыре вершины по кругу с возвратом в первую.`),
+TK(`**Прямоугольник по точкам**\n\n1. Подними перо: penup().\n2. Перейди в левый нижний угол (-100, -50): goto(-100, -50). x = -100 — 100 шагов влево, y = -50 — 50 шагов вниз.\n3. Опусти перо: pendown().\n4. Проведи нижнюю сторону вправо: goto(100, -50).\n5. Поднимись по правой стороне вверх: goto(100, 50).\n6. Проведи верхнюю сторону влево: goto(-100, 50).\n7. Вернись вниз в начало: goto(-100, -50). Прямоугольник замкнётся.\n8. Сравни с пунктиром.`,`Четыре угла — четыре точки. Следи за знаками минус! Ширина прямоугольника — 200 шагов, высота — 100 шагов.`,`penup()\ngoto(-100, -50)\npendown()\ngoto(100, -50)\ngoto(100, 50)\ngoto(-100, 50)\ngoto(-100, -50)`,`penup()\ngoto(-100, -50)\n...`,`Перенеси черепаху без следа в один из углов, опусти перо и обойди все четыре угла по порядку, вернувшись в стартовый.`),
+TK(`**Домик по точкам**\n\n1. Подними перо: penup().\n2. Перейди в левый нижний угол стен: goto(-100, -100).\n3. Опусти перо: pendown().\n4. Нарисуй стены по порядку: goto(100, -100) — нижняя сторона вправо; goto(100, 0) — правая стена вверх; goto(-100, 0) — верхняя сторона влево; goto(-100, -100) — левая стена вниз, ты снова в начале стен.\n5. Подними перо: penup().\n6. Перейди в левый верхний угол стен: goto(-100, 0).\n7. Опусти перо: pendown().\n8. Нарисуй крышу: goto(0, 100) — к верхушке, потом goto(100, 0) — к правому краю крыши.\n9. Сравни домик с пунктиром.`,`Сначала стены, потом крыша. Между ними не забудь поднять перо, чтобы не провести лишнюю линию по стене.`,`penup()\ngoto(-100, -100)\npendown()\ngoto(100, -100)\ngoto(100, 0)\ngoto(-100, 0)\ngoto(-100, -100)\npenup()\ngoto(-100, 0)\npendown()\ngoto(0, 100)\ngoto(100, 0)`,`penup()\ngoto(-100, -100)\n...`,`Нарисуй замкнутый контур стен, затем подними перо, перепрыгни в верхний левый угол стен и двумя отрезками нарисуй крышу.`),
 {end:1}];
 const L4=[
 {say:`**Фигуры по координатам**\nФигуры с прямыми сторонами проще рисовать по координатам: обходишь углы командой ~goto~, и фигура замыкается.\n\n**Смотрим пример**\nКвадрат со стороной 100: четыре угла и возврат в начало.`,code:`goto(100, 0)\ngoto(100, 100)\ngoto(0, 100)\ngoto(0, 0)`,cv:1,notes:[['goto(100, 0)','правый нижний угол'],['goto(100, 100)','правый верхний угол'],['goto(0, 100)','левый верхний угол'],['goto(0, 0)','возвращаемся в начало — квадрат замкнулся']]},
-Object.assign(TK(`**Квадрат вокруг центра**\n\n1. Подними перо: penup().\n2. Перейди в левый нижний угол (-50, -50).\n3. Опусти перо: pendown().\n4. Обойди углы по порядку: (50, -50), (50, 50), (-50, 50).\n5. Вернись в начало (-50, -50). Сравни с пунктиром: квадрат со стороной 100 в центре холста.`,`Все стороны квадрата равны 100. Центр холста — в середине квадрата.`,`penup()\ngoto(-50, -50)\npendown()\ngoto(50, -50)\ngoto(50, 50)\ngoto(-50, 50)\ngoto(-50, -50)`,`penup()\ngoto(...)\n...`,`penup(), goto(-50, -50), pendown(), потом четыре goto по углам.`),{kk:'4g'}),
-Object.assign(TK(`**Трапеция**\n\n1. Подними перо, перейди в левый нижний угол (-100, -50) и опусти перо.\n2. Нижнее основание — длинная сторона: goto(100, -50).\n3. Правая боковая сторона: goto(50, 50).\n4. Верхнее основание — короткая сторона: goto(-50, 50).\n5. Вернись в начало: goto(-100, -50).`,`У трапеции две параллельные стороны разной длины: нижняя 200, верхняя 100.`,`penup()\ngoto(-100, -50)\npendown()\ngoto(100, -50)\ngoto(50, 50)\ngoto(-50, 50)\ngoto(-100, -50)`,`penup()\ngoto(...)\n...`,`penup(), goto(-100, -50), pendown(), потом четыре goto: (100, -50), (50, 50), (-50, 50), (-100, -50).`),{kk:'4g'}),
-Object.assign(TK(`**Параллелограмм**\n\n1. Подними перо, перейди в точку (-100, -50) и опусти перо.\n2. Нижняя сторона: goto(50, -50).\n3. Правая сторона вверх и вправо: goto(100, 50).\n4. Верхняя сторона: goto(-50, 50).\n5. Вернись в начало: goto(-100, -50).`,`Параллелограмм — как сдвинутый прямоугольник: верхняя сторона сдвинута вправо.`,`penup()\ngoto(-100, -50)\npendown()\ngoto(50, -50)\ngoto(100, 50)\ngoto(-50, 50)\ngoto(-100, -50)`,`penup()\ngoto(...)\n...`,`penup(), goto(-100, -50), pendown(), потом четыре goto: (50, -50), (100, 50), (-50, 50), (-100, -50).`),{kk:'4g'}),
-Object.assign(TK(`**Треугольник вершиной вверх**\n\n1. Подними перо, перейди в точку (-100, -50) и опусти перо.\n2. Правая нижняя вершина: goto(100, -50).\n3. Верхняя вершина: goto(0, 100).\n4. Вернись в начало: goto(-100, -50).`,`Основание — нижняя сторона длиной 200, а верхняя вершина стоит над серединой основания.`,`penup()\ngoto(-100, -50)\npendown()\ngoto(100, -50)\ngoto(0, 100)\ngoto(-100, -50)`,`penup()\ngoto(...)\n...`,`penup(), goto(-100, -50), pendown(), потом три goto: (100, -50), (0, 100), (-100, -50).`),{kk:'4g'}),
-Object.assign(TK(`**Стрелка**\n\n1. Подними перо, перейди в точку (-100, -50) и опусти перо.\n2. Иди по точкам по порядку: (0, -50), (0, -100), (100, 0), (0, 100), (0, 50), (-100, 50).\n3. Вернись в начало: (-100, -50).\n4. Сравни с пунктиром: стрелка направлена вправо.`,`У стрелки две части: хвост — прямоугольник, наконечник — треугольник. Следи за порядком точек.`,`penup()\ngoto(-100, -50)\npendown()\ngoto(0, -50)\ngoto(0, -100)\ngoto(100, 0)\ngoto(0, 100)\ngoto(0, 50)\ngoto(-100, 50)\ngoto(-100, -50)`,`penup()\ngoto(...)\n...`,`penup(), goto(-100, -50), pendown(), потом семь точек по порядку: (0, -50), (0, -100), (100, 0), (0, 100), (0, 50), (-100, 50), (-100, -50).`),{kk:'4g'}),
+Object.assign(TK(`**Квадрат вокруг центра**\n\n1. Подними перо: penup().\n2. Перейди в левый нижний угол (-50, -50).\n3. Опусти перо: pendown().\n4. Обойди углы по порядку: (50, -50), (50, 50), (-50, 50).\n5. Вернись в начало (-50, -50). Сравни с пунктиром: квадрат со стороной 100 в центре холста.`,`Все стороны квадрата равны 100. Центр холста — в середине квадрата.`,`penup()\ngoto(-50, -50)\npendown()\ngoto(50, -50)\ngoto(50, 50)\ngoto(-50, 50)\ngoto(-50, -50)`,`penup()\ngoto(...)\n...`,`Перейди без следа в нижний левый угол, опусти перо и обойди по очереди все четыре угла квадрата, замыкая контур.`),{kk:'4g'}),
+Object.assign(TK(`**Трапеция**\n\n1. Подними перо, перейди в левый нижний угол (-100, -50) и опусти перо.\n2. Нижнее основание — длинная сторона: goto(100, -50).\n3. Правая боковая сторона: goto(50, 50).\n4. Верхнее основание — короткая сторона: goto(-50, 50).\n5. Вернись в начало: goto(-100, -50).`,`У трапеции две параллельные стороны разной длины: нижняя 200, верхняя 100.`,`penup()\ngoto(-100, -50)\npendown()\ngoto(100, -50)\ngoto(50, 50)\ngoto(-50, 50)\ngoto(-100, -50)`,`penup()\ngoto(...)\n...`,`Начни с поднятым пером в нижнем левом углу, затем соедини нижнее основание, наклонную сторону, короткий верх и вернись в начало.`),{kk:'4g'}),
+Object.assign(TK(`**Параллелограмм**\n\n1. Подними перо, перейди в точку (-100, -50) и опусти перо.\n2. Нижняя сторона: goto(50, -50).\n3. Правая сторона вверх и вправо: goto(100, 50).\n4. Верхняя сторона: goto(-50, 50).\n5. Вернись в начало: goto(-100, -50).`,`Параллелограмм — как сдвинутый прямоугольник: верхняя сторона сдвинута вправо.`,`penup()\ngoto(-100, -50)\npendown()\ngoto(50, -50)\ngoto(100, 50)\ngoto(-50, 50)\ngoto(-100, -50)`,`penup()\ngoto(...)\n...`,`Перепрыгни без следа в нижний левый угол и обойди четыре вершины так, чтобы верхняя сторона была сдвинута вправо относительно нижней.`),{kk:'4g'}),
+Object.assign(TK(`**Треугольник вершиной вверх**\n\n1. Подними перо, перейди в точку (-100, -50) и опусти перо.\n2. Правая нижняя вершина: goto(100, -50).\n3. Верхняя вершина: goto(0, 100).\n4. Вернись в начало: goto(-100, -50).`,`Основание — нижняя сторона длиной 200, а верхняя вершина стоит над серединой основания.`,`penup()\ngoto(-100, -50)\npendown()\ngoto(100, -50)\ngoto(0, 100)\ngoto(-100, -50)`,`penup()\ngoto(...)\n...`,`Встань без следа в левый угол основания, проведи нижнюю сторону вправо, поднимись к вершине над центром и вернись в начало.`),{kk:'4g'}),
+Object.assign(TK(`**Стрелка**\n\n1. Подними перо, перейди в точку (-100, -50) и опусти перо.\n2. Иди по точкам по порядку: (0, -50), (0, -100), (100, 0), (0, 100), (0, 50), (-100, 50).\n3. Вернись в начало: (-100, -50).\n4. Сравни с пунктиром: стрелка направлена вправо.`,`У стрелки две части: хвост — прямоугольник, наконечник — треугольник. Следи за порядком точек.`,`penup()\ngoto(-100, -50)\npendown()\ngoto(0, -50)\ngoto(0, -100)\ngoto(100, 0)\ngoto(0, 100)\ngoto(0, 50)\ngoto(-100, 50)\ngoto(-100, -50)`,`penup()\ngoto(...)\n...`,`Встань без следа в начало хвоста стрелки и обходи контур подряд по пунктиру, не отрывая пера до возврата в первую точку.`),{kk:'4g'}),
 {say:`**Правильные фигуры**\nУ треугольника, шестиугольника и пятиугольника углы не прямые, по координатам их неудобно считать. Тут помогают ~forward~ и ~left~.\n\n**Правило**\nЗапомни правило: угол поворота в вершине — это 360 разделить на число сторон.\nКвадрат: 360 ÷ 4 = 90°. Треугольник: 360 ÷ 3 = 120°.\n\n**Смотрим пример**\nТреугольник со стороной 100: три стороны и три поворота на 120°.`,code:PL(3,100,120),cv:1,notes:[['forward(100)','сторона'],['left(120)','360 ÷ 3 = 120']]},
-TK(`**Треугольник**\n\n1. Три стороны по 150 шагов.\n2. Поворот в вершине — 360 ÷ 3.\n3. Запиши три стороны и три поворота по порядку.`,`Все стороны равны — треугольник получится правильным.`,PL(3,150,120),`forward(150)\nleft(120)\n...`,`Три раза подряд: forward(150), потом left(120).`),
-TK(`**Шестиугольник**\n\n1. Шесть сторон по 50 шагов.\n2. Поворот в вершине: 360 ÷ 6.\n3. Запиши все шесть сторон и поворотов по порядку.`,`Посчитай угол сам по правилу: 360 разделить на число сторон.`,PL(6,50,60),`forward(50)\nleft(60)\n...`,`Шесть раз подряд: forward(50), потом left(60).`),
-TK(`**Восьмиугольник**\n\n1. Восемь сторон по 50 шагов.\n2. Поворот в вершине: 360 ÷ 8.\n3. Запиши все восемь сторон и поворотов по порядку.`,`Посчитай угол сам по правилу: 360 разделить на число сторон.`,PL(8,50,45),`forward(50)\nleft(45)\n...`,`Восемь раз подряд: forward(50), потом left(45).`),
+TK(`**Треугольник**\n\n1. Три стороны по 150 шагов.\n2. Поворот в вершине — 360 ÷ 3.\n3. Запиши три стороны и три поворота по порядку.`,`Все стороны равны — треугольник получится правильным.`,PL(3,150,120),`forward(150)\nleft(120)\n...`,`Повтори трижды пару: длинная сторона и поворот налево на угол для правильного треугольника.`),
+TK(`**Шестиугольник**\n\n1. Шесть сторон по 50 шагов.\n2. Поворот в вершине: 360 ÷ 6.\n3. Запиши все шесть сторон и поворотов по порядку.`,`Посчитай угол сам по правилу: 360 разделить на число сторон.`,PL(6,50,60),`forward(50)\nleft(60)\n...`,`Раздели полный оборот на шесть — получишь угол поворота. Повтори сторону и поворот шесть раз.`),
+TK(`**Восьмиугольник**\n\n1. Восемь сторон по 50 шагов.\n2. Поворот в вершине: 360 ÷ 8.\n3. Запиши все восемь сторон и поворотов по порядку.`,`Посчитай угол сам по правилу: 360 разделить на число сторон.`,PL(8,50,45),`forward(50)\nleft(45)\n...`,`Раздели полный оборот на восемь, чтобы узнать угол. Повтори сторону и поворот восемь раз.`),
 {say:`**Круг**\nКруг рисовать проще всего: ~circle(50)~ — круг радиусом 50.\nЧерепаха идёт по кругу против часовой стрелки, поэтому центр будет над точкой старта.\n\n**Смотрим пример**`,code:`circle(50)`,cv:1,notes:[['circle(50)','радиус 50 шагов'],['центр','в точке (0, 50), над стартом']]},
-TK(`**Круг**\n\n1. Нарисуй круг радиусом 100.\n2. Одной командой.`,`Образец — пунктиром.`,`circle(100)`,`circle(...)`,`circle(100).`),
-TK(`**Пятиугольник**\n\n1. Пять сторон по 100 шагов.\n2. Поворот в вершине: 360 ÷ 5 = 72°.\n3. После каждой стороны — left(72).`,`Все стороны и повороты одинаковые — запиши их пять раз.`,REP(5,'forward(100)\nleft(72)'),`forward(100)\nleft(72)\n...`,`Пять раз подряд: forward(100), потом left(72).`),
+TK(`**Круг**\n\n1. Нарисуй круг радиусом 100.\n2. Одной командой.`,`Образец — пунктиром.`,`circle(100)`,`circle(...)`,`Для круга есть специальная команда, которой достаточно передать только радиус.`),
+TK(`**Пятиугольник**\n\n1. Пять сторон по 100 шагов.\n2. Поворот в вершине: 360 ÷ 5 = 72°.\n3. После каждой стороны — left(72).`,`Все стороны и повороты одинаковые — запиши их пять раз.`,REP(5,'forward(100)\nleft(72)'),`forward(100)\nleft(72)\n...`,`Раздели полный оборот на пять для угла поворота. Повтори пару «сторона и поворот» пять раз.`),
 {end:1}];
 const L5=[
 {say:`**Цвета и заливка**\n~color("red")~ — выбрать цвет. В кавычках — английское название: red, green, blue, yellow, orange, purple, pink, brown, black, gray, cyan.\n\n**Заливка**\n~begin_fill()~ — «начинаю закрашивать». Дальше рисуем фигуру. ~end_fill()~ — «закончил»: внутри появляется цвет.\n\n**Смотрим пример**\nСиний квадрат: обходим четыре угла по координатам.`,code:FG('blue',[[100,0],[100,100],[0,100],[0,0]]),cv:1,notes:[['color("blue")','цвет — синий'],['begin_fill()','начало заливки'],['goto(100, 0) … goto(0, 0)','обходим четыре угла квадрата'],['end_fill()','залить фигуру']]},
-TK(`**Красный квадрат**\n\n1. Выбери красный цвет.\n2. Начни заливку.\n3. Обойди углы квадрата по координатам: (50, 0), (50, 50), (0, 50), (0, 0).\n4. Закончи заливку.`,`Образец — пунктиром, закрашенный. Черепаха стоит в углу (0, 0), перо опущено.`,FG('red',[[50,0],[50,50],[0,50],[0,0]]),`color(...)\nbegin_fill()\n...\nend_fill()`,`color("red"), begin_fill(), четыре goto по углам, end_fill().`,{pts:[[25,25]]}),
-TK(`**Жёлтый треугольник**\n\n1. Цвет — yellow.\n2. Начни заливку.\n3. Обойди вершины по координатам: (100, 0), (50, 100), (0, 0).\n4. Закончи заливку.`,`Три вершины — три goto. Последний goto возвращает черепаху в начало.`,FG('yellow',[[100,0],[50,100],[0,0]]),`color("yellow")\nbegin_fill()\n...\nend_fill()`,`color("yellow"), begin_fill(), три goto по вершинам, end_fill().`,{pts:[[50,30]]}),
+TK(`**Красный квадрат**\n\n1. Выбери красный цвет.\n2. Начни заливку.\n3. Обойди углы квадрата по координатам: (50, 0), (50, 50), (0, 50), (0, 0).\n4. Закончи заливку.`,`Образец — пунктиром, закрашенный. Черепаха стоит в углу (0, 0), перо опущено.`,FG('red',[[50,0],[50,50],[0,50],[0,0]]),`color(...)\nbegin_fill()\n...\nend_fill()`,`Сначала задай цвет, включи заливку, обойди все четыре угла квадрата с возвратом в начало и заверши заливку.`,{pts:[[25,25]]}),
+TK(`**Жёлтый треугольник**\n\n1. Цвет — yellow.\n2. Начни заливку.\n3. Обойди вершины по координатам: (100, 0), (50, 100), (0, 0).\n4. Закончи заливку.`,`Три вершины — три goto. Последний goto возвращает черепаху в начало.`,FG('yellow',[[100,0],[50,100],[0,0]]),`color("yellow")\nbegin_fill()\n...\nend_fill()`,`Выбери цвет, начни заливку, последовательно обойди три вершины треугольника и закрой заливку.`,{pts:[[50,30]]}),
 {say:`**Два цвета и толщина**\n~color("purple", "pink")~ — первый цвет у линии, второй у заливки.\n~pensize(5)~ — толщина линии.\n\n**Смотрим пример**\nРозовый круг с фиолетовой обводкой.`,code:`pensize(5)\ncolor("purple", "pink")\nbegin_fill()\ncircle(50)\nend_fill()`,cv:1,notes:[['pensize(5)','линия потолще'],['color("purple", "pink")','обводка и заливка разные'],['circle(50)','фигура внутри заливки']]},
-TK(`**Домик**\n\n1. Оранжевые стены — квадрат со стороной 100: (100, 0), (100, 100), (0, 100), (0, 0).\n2. Подними перо и перейди в левый верхний угол стен (0, 100). Потом опусти перо.\n3. Красная крыша — треугольник: (100, 100), (50, 150), (0, 100).`,`Крыша встанет прямо на стены.`,FG('orange',[[100,0],[100,100],[0,100],[0,0]])+`\npenup()\ngoto(0, 100)\npendown()\n`+FG('red',[[100,100],[50,150],[0,100]]),`color(...)\n...`,`Стены: color("orange"), begin_fill(), четыре goto, end_fill(). Потом penup(), goto(0, 100), pendown() и красная крыша тремя goto.`,{pts:[[50,50],[50,120]]}),
-TK(`**Флаг из двух полос**\n\n1. Синяя полоса: color("blue"), begin_fill(), точки (150, 0), (150, 50), (0, 50), (0, 0), end_fill().\n2. Подними перо, перейди в точку (0, 50) и опусти перо.\n3. Красная полоса над ней: color("red"), begin_fill(), точки (150, 50), (150, 100), (0, 100), (0, 50), end_fill().`,`Каждая полоса — прямоугольник 150 на 50. Красная стоит прямо на синей.`,FG('blue',[[150,0],[150,50],[0,50],[0,0]])+`\npenup()\ngoto(0, 50)\npendown()\n`+FG('red',[[150,50],[150,100],[0,100],[0,50]]),`color(...)\n...`,`Синий прямоугольник, потом penup(), goto(0, 50), pendown() и красный прямоугольник.`,{pts:[[75,25],[75,75]]}),
-TK(`**Ёлочка**\n\n1. Подними перо, перейди в точку (-50, -100) и опусти перо.\n2. Коричневый ствол: color("brown"), begin_fill(), точки (50, -100), (50, -50), (-50, -50), (-50, -100), end_fill().\n3. Подними перо, перейди в точку (-100, -50) и опусти перо.\n4. Зелёная крона: color("green"), begin_fill(), точки (100, -50), (0, 100), (-100, -50), end_fill().`,`Крона стоит прямо на стволе. Следи за тем, чтобы перо было поднято при переходах.`,`penup()\ngoto(-50, -100)\npendown()\n`+FG('brown',[[50,-100],[50,-50],[-50,-50],[-50,-100]])+`\npenup()\ngoto(-100, -50)\npendown()\n`+FG('green',[[100,-50],[0,100],[-100,-50]]),`penup()\ngoto(...)\n...`,`Сначала penup(), goto(-50, -100), pendown() и ствол. Потом penup(), goto(-100, -50), pendown() и крона.`,{pts:[[0,-75],[0,0]]}),
-TK(`**Светофор**\n\n1. Три круга радиусом 50 друг над другом: красный, жёлтый, зелёный.\n2. Нижние точки кругов: (0, -100), (0, 0), (0, 100).\n3. Перед прыжком поднимай перо, потом опускай.`,`Финал! Для каждого круга одно и то же: color, penup, goto, pendown, begin_fill, circle(50), end_fill.`,TL('red',-100)+'\n'+TL('yellow',0)+'\n'+TL('green',100),`color("red")\npenup()\n...`,`Для каждого круга — одна связка: color, penup, goto, pendown, begin_fill, circle(50), end_fill.`,{pts:[[0,-50],[0,50],[0,150]]}),
+TK(`**Домик**\n\n1. Оранжевые стены — квадрат со стороной 100: (100, 0), (100, 100), (0, 100), (0, 0).\n2. Подними перо и перейди в левый верхний угол стен (0, 100). Потом опусти перо.\n3. Красная крыша — треугольник: (100, 100), (50, 150), (0, 100).`,`Крыша встанет прямо на стены.`,FG('orange',[[100,0],[100,100],[0,100],[0,0]])+`\npenup()\ngoto(0, 100)\npendown()\n`+FG('red',[[100,100],[50,150],[0,100]]),`color(...)\n...`,`Сделай две отдельные заливки: сначала закрась квадрат стен, потом перенеси перо без следа к верху стен, смени цвет и закрась треугольник крыши.`,{pts:[[50,50],[50,120]]}),
+TK(`**Флаг из двух полос**\n\n1. Синяя полоса: color("blue"), begin_fill(), точки (150, 0), (150, 50), (0, 50), (0, 0), end_fill().\n2. Подними перо, перейди в точку (0, 50) и опусти перо.\n3. Красная полоса над ней: color("red"), begin_fill(), точки (150, 50), (150, 100), (0, 100), (0, 50), end_fill().`,`Каждая полоса — прямоугольник 150 на 50. Красная стоит прямо на синей.`,FG('blue',[[150,0],[150,50],[0,50],[0,0]])+`\npenup()\ngoto(0, 50)\npendown()\n`+FG('red',[[150,50],[150,100],[0,100],[0,50]]),`color(...)\n...`,`Закрась нижнюю полосу одним цветом, перенеси перо без следа на её верхний край, переключи цвет и закрась верхнюю полосу.`,{pts:[[75,25],[75,75]]}),
+TK(`**Ёлочка**\n\n1. Подними перо, перейди в точку (-50, -100) и опусти перо.\n2. Коричневый ствол: color("brown"), begin_fill(), точки (50, -100), (50, -50), (-50, -50), (-50, -100), end_fill().\n3. Подними перо, перейди в точку (-100, -50) и опусти перо.\n4. Зелёная крона: color("green"), begin_fill(), точки (100, -50), (0, 100), (-100, -50), end_fill().`,`Крона стоит прямо на стволе. Следи за тем, чтобы перо было поднято при переходах.`,`penup()\ngoto(-50, -100)\npendown()\n`+FG('brown',[[50,-100],[50,-50],[-50,-50],[-50,-100]])+`\npenup()\ngoto(-100, -50)\npendown()\n`+FG('green',[[100,-50],[0,100],[-100,-50]]),`penup()\ngoto(...)\n...`,`Нарисуй ёлочку из двух закрашенных фигур: сначала перепрыгни без следа к основанию и закрась ствол, затем перепрыгни наверх и закрась треугольную крону.`,{pts:[[0,-75],[0,0]]}),
+TK(`**Светофор**\n\n1. Три круга радиусом 50 друг над другом: красный, жёлтый, зелёный.\n2. Нижние точки кругов: (0, -100), (0, 0), (0, 100).\n3. Перед прыжком поднимай перо, потом опускай.`,`Финал! Для каждого круга одно и то же: color, penup, goto, pendown, begin_fill, circle(50), end_fill.`,TL('red',-100)+'\n'+TL('yellow',0)+'\n'+TL('green',100),`color("red")\npenup()\n...`,`Повтори один и тот же порядок действий для каждого из трёх огней: выбери цвет, перепрыгни без следа в нижнюю точку круга, включи заливку, нарисуй круг и заверши заливку.`,{pts:[[0,-50],[0,50],[0,150]]}),
 {end:1}];
 const L6=[
 {say:`**Свои команды**\nЕсли одну фигуру нужно рисовать много раз, её оформляют как свою команду — вспомогательный алгоритм.\n\n~def square():~ — создаём команду square. Всё, что под ней написано с отступом в 4 пробела, входит в команду.\n~square()~ — вызов: черепаха выполняет команду.\n\n**Важно**\nСама строка ~def~ ничего не рисует: она только объясняет, что такое square. Рисует вызов.\n\n**Смотрим пример**\nКоманда рисует квадрат со стороной 50. Вызываем её, переезжаем с поднятым пером и вызываем ещё раз.`,code:DEF('square','',PL(4,50,90))+`\nsquare()\npenup()\nforward(100)\npendown()\nsquare()`,cv:1,notes:[['def square():','создаём команду square'],['строки с отступом','то, что делает команда: рисует квадрат'],['square()','вызов: рисуем квадрат'],['penup(), forward(100), pendown()','переезжаем без следа'],['square()','второй квадрат — тот же код писать не нужно']]},
-TK(`**Два треугольника**\n\n1. Создай команду triangle: def triangle():\n2. С отступом в 4 пробела (кнопка «⇥ отступ») допиши три раза forward(100) и left(120).\n3. Без отступа вызови triangle().\n4. Подними перо, пройди вперёд 100 шагов и опусти перо.\n5. Вызови triangle() ещё раз.\n6. Сравни с пунктиром: два треугольника рядом.`,`Команду пишем один раз, а вызываем два раза.`,DEF('triangle','',PL(3,100,120))+`\ntriangle()\npenup()\nforward(100)\npendown()\ntriangle()`,`def triangle():\n    forward(...)\n...`,`def triangle() с тремя парами forward(100), left(120). Потом triangle(), penup(), forward(100), pendown(), triangle().`),
-TK(`**Три квадрата**\n\n1. Создай команду square: четыре раза forward(50) и left(90) — с отступом.\n2. Вызови square().\n3. Подними перо, пройди вперёд 50 шагов, опусти перо и вызови square() второй раз.\n4. Ещё раз: перейди вперёд на 50 шагов и вызови square() в третий раз.\n5. Получится полоска из трёх квадратов. Сравни с пунктиром.`,`Команду пишем один раз, а вызываем три раза. Переезд между квадратами — penup, forward, pendown.`,DEF('square','',PL(4,50,90))+`\nsquare()\npenup()\nforward(50)\npendown()\nsquare()\npenup()\nforward(50)\npendown()\nsquare()`,`def square():\n    forward(...)\n...`,`def square() с четырьмя парами forward(50), left(90). Потом square(), penup(), forward(50), pendown() — и так три квадрата.`),
+TK(`**Два треугольника**\n\n1. Создай команду triangle: def triangle():\n2. С отступом в 4 пробела (кнопка «⇥ отступ») допиши три раза forward(100) и left(120).\n3. Без отступа вызови triangle().\n4. Подними перо, пройди вперёд 100 шагов и опусти перо.\n5. Вызови triangle() ещё раз.\n6. Сравни с пунктиром: два треугольника рядом.`,`Команду пишем один раз, а вызываем два раза.`,DEF('triangle','',PL(3,100,120))+`\ntriangle()\npenup()\nforward(100)\npendown()\ntriangle()`,`def triangle():\n    forward(...)\n...`,`Опиши внутри своей команды рисование одного треугольника (с отступом). Затем без отступа вызови её, перепрыгни вправо без следа и вызови снова.`,{reqDef:1}),
+TK(`**Три квадрата**\n\n1. Создай команду square: четыре раза forward(50) и left(90) — с отступом.\n2. Вызови square().\n3. Подними перо, пройди вперёд 50 шагов, опусти перо и вызови square() второй раз.\n4. Ещё раз: перейди вперёд на 50 шагов и вызови square() в третий раз.\n5. Получится полоска из трёх квадратов. Сравни с пунктиром.`,`Команду пишем один раз, а вызываем три раза. Переезд между квадратами — penup, forward, pendown.`,DEF('square','',PL(4,50,90))+`\nsquare()\npenup()\nforward(50)\npendown()\nsquare()\npenup()\nforward(50)\npendown()\nsquare()`,`def square():\n    forward(...)\n...`,`Оформи рисование квадрата в свою команду с отступом. Потом вызови её три раза, каждый раз передвигаясь без следа на ширину квадрата.`,{reqDef:1}),
 {say:`**Команда с числом**\nЧтобы одна команда рисовала квадраты разного размера, в скобках после имени пишут имя числа: ~def square(size):~.\n\nВнутри команды ~size~ — это число. При вызове ~square(100)~ оно равно 100, а при ~square(50)~ — 50.\n\n**Смотрим пример**\nТри квадрата из одного угла: 50, 100 и 150.`,code:DEF('square','size',PL(4,'size',90))+`\nsquare(50)\nsquare(100)\nsquare(150)`,cv:1,notes:[['def square(size):','size — размер, его задают при вызове'],['forward(size)','сторона — столько шагов, сколько передали'],['square(50)','size равен 50'],['square(100)','size равен 100'],['square(150)','size равен 150']]},
-TK(`**Два квадрата**\n\n1. Создай команду square(size): четыре раза forward(size) и left(90) — с отступом.\n2. Вызови square(150).\n3. Вызови square(50).\n4. Сравни с пунктиром: два квадрата с общим углом.`,`Команда одна, а размеры разные — их задаём при вызове.`,DEF('square','size',PL(4,'size',90))+`\nsquare(150)\nsquare(50)`,`def square(size):\n    forward(...)\n...`,`def square(size): и четыре пары forward(size), left(90). Потом square(150) и square(50).`),
-TK(`**Квадраты разной величины**\n\n1. Создай команду square(size), как в прошлом задании.\n2. Подними перо, пройди назад на 150 шагов, опусти перо — это левый край.\n3. Вызови square(50).\n4. Подними перо, пройди вперёд на 100 шагов, опусти перо и вызови square(100).\n5. Снова пройди вперёд на 100 шагов с поднятым пером и вызови square(150).\n6. Сравни с пунктиром: три квадрата растут слева направо.`,`Один и тот же код квадрата работает для любого размера. Переезд — это penup, шаг и pendown.`,DEF('square','size',PL(4,'size',90))+`\npenup()\nbackward(150)\npendown()\nsquare(50)\npenup()\nforward(100)\npendown()\nsquare(100)\npenup()\nforward(100)\npendown()\nsquare(150)`,`def square(size):\n    forward(...)\n...`,`Сначала def square(size). Потом penup(), backward(150), pendown() и square(50). Дальше penup(), forward(100), pendown(), square(100) и ещё раз с square(150).`),
+TK(`**Два квадрата**\n\n1. Создай команду square(size): четыре раза forward(size) и left(90) — с отступом.\n2. Вызови square(150).\n3. Вызови square(50).\n4. Сравни с пунктиром: два квадрата с общим углом.`,`Команда одна, а размеры разные — их задаём при вызове.`,DEF('square','size',PL(4,'size',90))+`\nsquare(150)\nsquare(50)`,`def square(size):\n    forward(...)\n...`,`В своей команде укажи имя размера в скобках и используй его вместо числа для длины стороны. Затем вызови команду дважды с большим и маленьким размерами.`,{reqDef:2}),
+TK(`**Квадраты разной величины**\n\n1. Создай команду square(size), как в прошлом задании.\n2. Подними перо, пройди назад на 150 шагов, опусти перо — это левый край.\n3. Вызови square(50).\n4. Подними перо, пройди вперёд на 100 шагов, опусти перо и вызови square(100).\n5. Снова пройди вперёд на 100 шагов с поднятым пером и вызови square(150).\n6. Сравни с пунктиром: три квадрата растут слева направо.`,`Один и тот же код квадрата работает для любого размера. Переезд — это penup, шаг и pendown.`,DEF('square','size',PL(4,'size',90))+`\npenup()\nbackward(150)\npendown()\nsquare(50)\npenup()\nforward(100)\npendown()\nsquare(100)\npenup()\nforward(100)\npendown()\nsquare(150)`,`def square(size):\n    forward(...)\n...`,`Создай команду квадрата с параметром размера. Потом трижды делай переход без следа слева направо и вызывай свою команду со всё большим размером.`,{reqDef:2}),
 {end:1}];
 let STEPS=L1,LV=1;
 const OK=['Ура! Всё верно!','Отлично! Ты настоящий программист!','Бип-бип! Сработало!','Супер! Мои шестерёнки радуются!','Ого, как красиво! Так держать!','Ты меня удивил! Всё правильно!','Вот это код! Мои лампочки мигают от радости!','Точно в цель! Бип-бип-ура!'];
@@ -935,18 +1108,19 @@ const LAB=['Бип спокоен','Бип хмурится','Бип серди�
 const bags=new Map(),prev=new Map();
 function pick(a){let b=bags.get(a)||[];if(!b.length){b=[...a].sort(()=>Math.random()-.5);if(b.length>1&&b[b.length-1]===prev.get(a))b.unshift(b.pop())}const x=b.pop();prev.set(a,x);bags.set(a,b);return x}
 function meter(f){$('#mfill').style.width=Math.min(f,5)*20+'%';$('#mlab').textContent=LAB[Math.min(f,4)]}
-let step=0,fails=0,total=0,log=[],typer=null,passed=[],lastTry='';
+const TEST_MODE=false;
+let step=0,fails=0,runs=0,total=0,runsTotal=0,log=[],typer=null,passed=[],lastRunCode='',lastTry='';
 const SAVED={};
 const SENT={};
 const DR={};
-function saveState(){SAVED[LV]={step,total,log:[...log],passed:[...passed]}}
+function saveState(){SAVED[LV]={step,total,runsTotal,log:[...log],passed:[...passed]}}
 /* черновик живёт 5 минут после последнего изменения кода */
 const STORE_KEY='bip-turtle-draft',KEEP_MS=5*60*1000;
 let lastKeep=0;
-function readDraft(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'null')}catch(e){return null}}
-function persist(){try{const p=readDraft();lastKeep=(p&&(p.keep||p.ts))||lastKeep||Date.now();localStorage.setItem(STORE_KEY,JSON.stringify({keep:lastKeep,lesson:location.hash==='#lesson',LV,step,total,log,passed,SAVED,DR}))}catch(e){}}
-function touch(){lastKeep=Date.now();persist()}
-function restoreDraft(){const s=readDraft();if(!s)return;if(Date.now()-(s.keep||s.ts||0)>KEEP_MS){try{localStorage.removeItem(STORE_KEY)}catch(e){}return}lastKeep=s.keep||s.ts;Object.assign(SAVED,s.SAVED||{});Object.assign(DR,s.DR||{});if(s.lesson&&s.LV)start(s.LV)}
+function readDraft(){if(TEST_MODE)return null;try{return JSON.parse(localStorage.getItem(STORE_KEY)||'null')}catch(e){return null}}
+function persist(){if(TEST_MODE)return;try{const p=readDraft();lastKeep=(p&&(p.keep||p.ts))||lastKeep||Date.now();localStorage.setItem(STORE_KEY,JSON.stringify({keep:lastKeep,lesson:location.hash==='#lesson',LV,step,total,runsTotal,log,passed,SAVED,DR}))}catch(e){}}
+function touch(){if(TEST_MODE)return;lastKeep=Date.now();persist()}
+function restoreDraft(){if(TEST_MODE){try{Object.keys(localStorage).filter(k=>/^bip-turtle-draft/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}return}const s=readDraft();if(!s)return;if(Date.now()-(s.keep||s.ts||0)>KEEP_MS){try{localStorage.removeItem(STORE_KEY)}catch(e){}return}lastKeep=s.keep||s.ts;Object.assign(SAVED,s.SAVED||{});Object.assign(DR,s.DR||{});if(s.lesson&&s.LV)start(s.LV)}
 const D={},P={};try{Object.keys(localStorage).filter(k=>/^tr\d/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
 
 const CATS=[['Вперёд и повороты','Линии и углы','🐢',1],['Перо: рисуем и не рисуем','Поднять и опустить перо','✏️',2],['Перемещение по координатам','Точки на холсте','📍',3],['Геометрические фигуры','Квадрат, треугольник, круг','🔷',4],['Разукраски','Цвет и заливка','🎨',5],['Вспомогательные алгоритмы','Свои команды (def)','🧩',6]];
@@ -959,17 +1133,16 @@ function record(){const n=STEPS.length-1,pct=Math.min(100,Math.round(step/n*100)
  const done=STEPS.slice(0,Math.min(step,n)).map((t,i)=>t.task?(log[i]||0):null).filter(x=>x!==null),clean=done.filter(x=>!x).length,err=done.reduce((a,b)=>a+b,0);
  let q='ещё без заданий';if(done.length){const a=err/done.length;q=err===0?'🏆 Идеально':a<=.5?'🌟 Отлично':a<=1.5?'👍 Хорошо':a<=3?'🙂 Неплохо':'💪 Нужна тренировка';q+=`<br>С первого раза: ${clean} из ${done.length}`}
  const old=P[LV];if(!old||pct>=old.pct)P[LV]={pct,t:`${pct}% · ${q}`}}
-function toMenu(){clearInterval(typer);record();saveState();$('#lesson').classList.add('hide');$('#menu').classList.remove('hide');drawCats()}
+function toMenu(){animTok++;animActive=false;clearInterval(typer);sayFullFrag=null;record();saveState();$('#lesson').classList.add('hide');$('#menu').classList.remove('hide');drawCats()}
 $('#back').onclick=()=>{
  if(location.hash==="#lesson"){try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){try{location.hash=''}catch(e2){}}}
  toMenu();};
 addEventListener("hashchange",()=>{
  if(location.hash==="#lesson"){$('#menu').classList.add('hide');$('#lesson').classList.remove('hide')}
  else if(!$('#lesson').classList.contains('hide'))toMenu()});
-function nav(){const p=$('#prev'),f=$('#fwd');p.disabled=step<=0;f.disabled=!(passed[step]&&step<STEPS.length-2)}
+function nav(){const p=$('#prev'),f=$('#fwd');p.disabled=step<=0;f.disabled=TEST_MODE?step>=STEPS.length-2:!(passed[step]&&step<STEPS.length-2)}
 $('#prev').onclick=()=>{if(step>0){step--;show()}};
-$('#fwd').onclick=()=>{if(passed[step]&&step<STEPS.length-2){step++;show()}};
-restoreDraft();
+$('#fwd').onclick=()=>{if(step<STEPS.length-2&&(TEST_MODE||passed[step])){step++;show()}};
 
 const GR=[[0,5,'0','Идеальный программист','Ни разу не разозлил меня! Мои шестерёнки поют!'],[2,4,'1–2','Отличный программист','Я почти не сердился. Очень чисто!'],[5,3,'3–5','Хороший программист','Иногда я хмурился, но ты быстро всё исправлял.'],[10,2,'6–10','Упорный ученик','Было жарковато, но ты не сдался — это главное!'],[17,1,'11–17','Начинающий программист','Я пару раз закипал. Зато теперь ты знаешь, где ошибаешься. Пройди ещё раз!'],[1e9,1,'18+','Терпеливый ученик','Я был в ярости, но ты дошёл до конца. Пройди ещё раз — станет легче!']];
 /* ---------- отправка результата учителю ---------- */
@@ -1039,24 +1212,28 @@ function finish(){const gi=GR.findIndex(x=>total<=x[0]),g=GR[gi];
  <div class="row"><button class="btn sec" id="again">Пройти ещё раз</button><button class="btn" id="home">В меню</button></div></div>`;
  if(!SENT[LV])initSend(g);$('#again').onclick=()=>{delete SAVED[LV];delete SENT[LV];Object.keys(DR).forEach(k=>{if(k.startsWith(LV+':'))delete DR[k]});start(LV)};$('#home').onclick=()=>$('#back').click()}
 function mood(m,l){const r=$('#r1');r.className='robot';void r.offsetWidth;r.className='robot '+m+(l?' a'+l:'')}
+let sayFullFrag=null;
 function say(t,kind){clearInterval(typer);const b=$('#bubble');b.className='bubble '+(kind||'');b.innerHTML='';const r=$('#r1');
  if(!r.classList.contains('happy')&&!r.classList.contains('angry'))r.classList.add('talk');
  const segs=[];let li=0,m;const re=/~([^~]+)~|\*\*(.+?)\*\*/g;
  while((m=re.exec(t))){if(m.index>li)segs.push([0,t.slice(li,m.index)]);segs.push([m[1]!==undefined?1:2,m[1]!==undefined?m[1]:m[2]]);li=m.index+m[0].length}
  if(li<t.length)segs.push([0,t.slice(li)]);
+ sayFullFrag=document.createDocumentFragment();
+ segs.forEach(sg=>{const n=sg[0]===1?document.createElement('code'):sg[0]===2?document.createElement('b'):document.createTextNode('');n.textContent=sg[1];sayFullFrag.appendChild(n)});
+ scheduleFit();
  let si=0,ci=0,node=null;
  typer=setInterval(()=>{
-  if(si>=segs.length){clearInterval(typer);r.classList.remove('talk');return}
+  if(si>=segs.length){clearInterval(typer);r.classList.remove('talk');sayFullFrag=null;scheduleFit();return}
   const sg=segs[si];
   if(ci===0){node=sg[0]===1?document.createElement('code'):sg[0]===2?document.createElement('b'):document.createTextNode('');b.appendChild(node)}
   ci=Math.min(sg[1].length,ci+3);node.textContent=sg[1].slice(0,ci);
   if(ci>=sg[1].length){si++;ci=0}
  },16)}
-function start(lv){LV=Math.min(Math.max(1,lv||LV),6);STEPS=[0,L1,L2,L3,L4,L5,L6][LV];const sv=SAVED[LV];step=sv?sv.step:0;total=sv?sv.total:0;log=sv?[...sv.log]:[];passed=sv?[...sv.passed]:STEPS.map(()=>false);if(location.hash!=="#lesson")location.hash="lesson";$('#menu').classList.add('hide');$('#lesson').classList.remove('hide');show()}
+function start(lv){LV=Math.min(Math.max(1,lv||LV),6);STEPS=[0,L1,L2,L3,L4,L5,L6][LV];const sv=SAVED[LV];step=sv?sv.step:0;total=sv?sv.total:0;runsTotal=sv&&sv.runsTotal?sv.runsTotal:0;log=sv?[...sv.log]:[];passed=sv?[...sv.passed]:STEPS.map(()=>false);if(location.hash!=="#lesson")location.hash="lesson";$('#menu').classList.add('hide');$('#lesson').classList.remove('hide');show()}
 const KS={1:['forward(','backward(','left(','right('],2:['forward(','backward(','left(','right(','penup()','pendown()'],3:['goto(','penup()','pendown()'],'4g':['goto(','penup()','pendown()'],4:['forward(','left(','right(','circle('],5:['color("','begin_fill()','end_fill()','pensize(','goto(','penup()','pendown()','circle('],6:['def ','TAB','forward(','left(','right(','penup()','pendown()']};
 const keyLab=k=>k==='TAB'?'⇥ отступ':k==='def '?'def ():':k==='color("'?'color("")':k.endsWith('(')?k+')':k;
 const keyList=s=>(KS[s&&s.kk||LV]||[]).filter(k=>!(s&&s.nt&&/^(left|right)\(/.test(k)));
-/* у команд робота нет текстового вывода — тогда в окне подсказка, а результат виден на поле */
+/* у команд черепахи нет текстового вывода — тогда в окне подсказка, а результат виден на холсте */
 const outText=(o,s)=>o&&o.trim()?esc(o):(s&&s.cv?'Черепаха нарисовала — смотри на холст.':'&nbsp;');
 function syncLessonChrome(){
  const info=CATS[LV-1];if(!info)return;
@@ -1066,7 +1243,27 @@ function syncLessonChrome(){
  $('#lessonDesc').textContent=info[1];
  $('#stepCount').textContent=`${Math.min(step+1,STEPS.length-1)} / ${STEPS.length-1}`;
 }
-function show(){const s=STEPS[step];animTok++;scrollTo(0,0);MAP=s.cv||null;lastWorld=null;saveState();persist();fails=0;lastTry='';typoHint='';mood('idle');meter(0);
+function makeSkeleton(sol){
+ if(!sol)return'';
+ const userFns=new Set();
+ sol.split('\n').forEach(line=>{const m=line.trim().match(/^def\s+([A-Za-zА-Яа-яЁё_]\w*)\s*\(/);if(m)userFns.add(m[1])});
+ return sol.split('\n').map(line=>{
+  const ind=line.match(/^ */)[0],t=line.trim();
+  const dm=t.match(/^def\s+([A-Za-zА-Яа-яЁё_]\w*)\s*\(([^)]*)\):$/);
+  if(dm)return ind+'def имя('+(dm[2].trim()?'___':'')+'):';
+  const cm=t.match(/^([A-Za-zА-Яа-яЁё_]\w*)\s*\(([^)]*)\)$/);
+  if(cm){
+   const fn=cm[1],arg=cm[2].trim();
+   if(userFns.has(fn))return ind+'имя('+(arg?'___':'')+')';
+   if(fn==='goto')return ind+'goto(___, ___)';
+   if(fn==='color')return ind+'color('+(arg.includes(',')?'"___", "___"':'"___"')+')';
+   if(fn==='pencolor'||fn==='fillcolor')return ind+fn+'("___")';
+   if(/^(forward|backward|left|right|circle|pensize|setx|sety|setheading|dot)$/.test(fn))return ind+fn+'(___)';
+  }
+  return ind+t;
+ }).join('\n');
+}
+function show(){sayFullFrag=null;animTok++;animActive=false;scheduleFit();const s=STEPS[step];MAP=s.cv||null;lastWorld=null;saveState();persist();fails=0;runs=0;lastRunCode='';lastTry='';typoHint='';mood('idle');meter(0);
  $('#dots').innerHTML=STEPS.slice(0,-1).map((_,i)=>`<i class="${i<step?'on':i===step?'now':''}"></i>`).join('');
  syncLessonChrome();
  nav();
@@ -1075,53 +1272,117 @@ function show(){const s=STEPS[step];animTok++;scrollTo(0,0);MAP=s.cv||null;lastW
  if(!s.task){passed[step]=true;nav();say(s.say);let hl='',hr='';
   if(s.code){let o='';try{o=run(s.code,s.inp||[])}catch(e){}
    hl+=`<div class="lab">Пример кода</div><div class="code"><pre>${esc(s.code)}</pre></div>`;
-   /* если пример ничего не печатает, окно вывода не нужно — результат виден на поле */
    if(o.trim())hl+=`<div class="lab">Что получится</div><div class="out"><pre>${esc(o)}</pre></div>`}
   if(s.cv)hr+='<div class="lab">Холст</div><div id="demoCv">'+tHTML(lastWorld)+'</div>'+(s.code?'<button class="btn sec" id="replay" type="button">↻ Показать ещё раз</button>':'');
   if(s.notes)hr+='<div class="lab">Разбираем по частям</div><ul class="notes">'+s.notes.map(n=>`<li><code>${esc(n[0])}</code> — ${esc(n[1])}</li>`).join('')+'</ul>';
-  p.innerHTML=`<div class="panel-body"><div class="work demo${hl&&hr?'':' one'}">${hl?`<div class="work-col">${hl}</div>`:''}${hr?`<div class="work-col">${hr}</div>`:''}</div></div>`+'<div class="row"><button class="btn" id="next">Понятно, дальше</button></div>';if(s.cv&&s.code){const dw=lastWorld,dc=$('#demoCv'),pl=()=>playAnim(dw,null,dc);pl();$('#replay').onclick=pl}$('#next').onclick=()=>{step++;show()};return}
+  p.innerHTML=`<div class="panel-body"><div class="work demo${hl&&hr?'':' one'}">${hl?`<div class="work-col">${hl}</div>`:''}${hr?`<div class="work-col">${hr}</div>`:''}</div></div>`+'<div class="row"><button class="btn" id="next">Понятно, дальше</button></div>';
+  if(s.cv&&s.code){const dw=lastWorld,dc=$('#demoCv'),pl=()=>playAnim(dw,null,dc);pl();$('#replay').onclick=pl}
+  $('#next').onclick=()=>{step++;show()};scheduleFit();return}
  say(s.say);
  /* последнее задание категории решаем руками — без кнопок-подсказок */
  const lastTask=STEPS.reduce((a,x,i)=>x.task?i:a,-1);
+ const isFinal=step===lastTask;
  p.innerHTML=`<div class="panel-body"><div class="task">${rich(s.task)}</div>
  <div class="work task-work${s.cv?'':' one'}">
  ${s.cv?`<div class="work-col"><div class="lab">Холст</div><div id="field"></div></div>`:''}
  <div class="work-col">
- ${step===lastTask?'':'<div class="keys">'+keyList(s).map(k=>`<button type="button" data-k="${esc(k)}">${esc(keyLab(k))}</button>`).join('')+'</div>'}
- <textarea id="ed" rows="3" placeholder="${esc(step===lastTask?'':s.ph)}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+ ${isFinal?'':'<div class="keys">'+keyList(s).map(k=>`<button type="button" data-k="${esc(k)}">${esc(keyLab(k))}</button>`).join('')+'</div>'}
+ <div class="ed-wrap" id="edWrap"><pre class="ed-hl" id="edHl" aria-hidden="true"></pre><textarea id="ed" class="ed-ta" rows="3" placeholder="${esc(isFinal?'':s.ph)}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></div>
  <div class="lab">Что получилось</div><div class="out" id="con"><pre> </pre></div>
+ ${isFinal?'':'<div class="hint-bar hide" id="hintBar"><button type="button" class="hint-btn" id="hintBtn">💡 Подсказка</button><button type="button" class="hint-btn hide" id="hintMoreBtn">Показать следующую</button></div><div class="hint-box hide" id="hintBox"></div>'}
  </div></div></div>
- <div class="row"><button class="btn" id="go">Запустить ▶</button></div>`;
- const ed=$('#ed');
+ <div class="row"><button class="btn sec hide" id="rerun" type="button">↻ Запустить ещё раз</button><button class="btn" id="go">Запустить ▶</button></div>`;
+ const ed=$('#ed'),edHl=$('#edHl');
  const dk=LV+':'+step;
+ let curMarks=[];
+ const renderHl=()=>{
+  if(!edHl||!ed)return;
+  const code=ed.value.replace(/\r/g,'');
+  if(!code){edHl.textContent='';return}
+  if(!curMarks.length){edHl.textContent=code+'\n';edHl.scrollTop=ed.scrollTop;edHl.scrollLeft=ed.scrollLeft;return}
+  const byLine=new Map();
+  for(const m of curMarks){if(!m||!m.line||m.end<=m.start)continue;if(!byLine.has(m.line))byLine.set(m.line,[]);byLine.get(m.line).push(m)}
+  const rank={tab:1,warn:2,err:3};
+  const out=code.split('\n').map((raw,idx)=>{
+   const list=byLine.get(idx+1);if(!list||!list.length)return esc(raw);
+   const n=raw.length;if(!n)return'';
+   const cls=new Array(n).fill(null);
+   for(const m of list){const a=Math.max(0,m.start),b=Math.min(n,m.end);for(let k=a;k<b;k++)if(!cls[k]||(rank[m.kind]||0)>=(rank[cls[k]]||0))cls[k]=m.kind||'err'}
+   let h='',i=0;while(i<n){const c=cls[i];let j=i+1;while(j<n&&cls[j]===c)j++;const seg=esc(raw.slice(i,j));h+=c?`<mark class="tok-${c}">${seg}</mark>`:seg;i=j}return h;
+  }).join('\n');
+  edHl.innerHTML=out+'\n';edHl.scrollTop=ed.scrollTop;edHl.scrollLeft=ed.scrollLeft;
+ };
+ const setMarks=list=>{curMarks=Array.isArray(list)?list:[];renderHl()};
+ const syncScroll=()=>{if(edHl){edHl.scrollTop=ed.scrollTop;edHl.scrollLeft=ed.scrollLeft}};
+ ed.addEventListener('scroll',syncScroll);
  if(DR[dk])ed.value=DR[dk];
- ed.oninput=()=>{DR[dk]=ed.value;touch();grow();fitPh()};
- const grow=()=>{ed.style.height='auto';const b=ed.offsetHeight-ed.clientHeight;ed.style.height=Math.max(110,ed.scrollHeight+b)+'px'};
+ const grow=()=>{ed.style.height='auto';const b=ed.offsetHeight-ed.clientHeight;ed.style.height=Math.max(108,ed.scrollHeight+b)+'px';syncScroll();scheduleFit()};
  const fitPh=()=>{if(!ed.isConnected||ed.value||!ed.placeholder)return;
   const cs=getComputedStyle(ed),m=document.createElement('div');
   m.textContent=ed.placeholder;
   m.style.cssText=`position:absolute;left:-9999px;top:0;visibility:hidden;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;width:${ed.clientWidth}px;font-family:${cs.fontFamily};font-size:${cs.fontSize};line-height:${cs.lineHeight};padding:${cs.padding};border:${cs.borderWidth} solid transparent`;
   document.body.appendChild(m);const h=m.offsetHeight;m.remove();
-  ed.style.height=Math.max(110,h)+'px'};
- grow();fitPh();
+  ed.style.height=Math.max(108,h)+'px';scheduleFit()};
+ ed.oninput=()=>{DR[dk]=ed.value;touch();if(curMarks.length)curMarks=[];renderHl();grow();fitPh()};
+ renderHl();grow();fitPh();
  if(show._rs)removeEventListener('resize',show._rs);show._rs=fitPh;addEventListener('resize',fitPh);
  if(s.cv)$('#field').innerHTML=tHTML(newTurtle(),TG(s));
- if(passed[step]&&DR[dk]){ed.readOnly=true;const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');try{const o=run(ed.value,s.inp||[]);$('#con').innerHTML=`<pre>${outText(o,s)}</pre>`}catch(e){}if(s.cv&&lastWorld)$('#field').innerHTML=tHTML(lastWorld,TG(s))}
+
+ const applyFix=fix=>{
+  if(!fix||!fix.line||!ed)return;
+  const lines=ed.value.replace(/\r/g,'').split('\n');
+  const idx=fix.line-1;if(idx<0||idx>=lines.length)return;
+  lines[idx]=fix.text;ed.value=lines.join('\n');
+  DR[dk]=ed.value;touch();curMarks=[];renderHl();grow();fitPh();ed.focus();
+  renderOut($('#con'),{kind:'info',title:`Строка ${fix.line} исправлена`,why:'Проверь код и нажми «Запустить ▶».'});
+ };
+ const outHints=(hints,errMsg='')=>{
+  const filt=hints.filter(h=>!errMsg||!errMsg.includes(h.replace(/^Строка \d+:\s*/,'')));
+  return filt.length?`<div class="hint">${filt.map(h=>'⚠ '+esc(h)).join('\n')}</div>`:'';
+ };
+ const renderOut=(con,opts)=>{
+  const cls=opts.kind==='err'?'out err':opts.kind==='warn'?'out warn':opts.kind==='info'?'out info':'out';
+  con.className=cls;
+  const vCls=opts.kind==='yes'?'yes':opts.kind==='warn'?'warn':opts.kind==='info'?'info':'no';
+  const ico=opts.kind==='yes'?'✅':opts.kind==='warn'?'⚠':opts.kind==='info'?'🔎':'❌';
+  let h=`<div class="verdict ${vCls}" role="status">${ico} ${esc(opts.title)}</div>`;
+  if(opts.hintsHtml)h+=opts.hintsHtml;
+  if(opts.why)h+=`<div class="err-why">${esc(opts.why)}</div>`;
+  if(opts.tip)h+=`<div class="err-tip">${esc(opts.tip)}</div>`;
+  if(opts.fix&&opts.fix.line)h+=`<div class="out-actions"><button type="button" class="fix-btn" data-fix="1">Исправить строку ${opts.fix.line}</button></div>`;
+  if(opts.pre!==undefined&&opts.pre!=='')h+=`<pre>${opts.pre}</pre>`;
+  con.innerHTML=h;
+  const fb=con.querySelector('[data-fix]');
+  if(fb&&opts.fix)fb.onclick=()=>applyFix(opts.fix);
+  scheduleFit();
+ };
+
+ if(passed[step]&&DR[dk]){
+  let stillOk=false,o='';
+  try{o=run(ed.value,s.inp||[]);stillOk=!s.check(ed.value,inp=>run(ed.value,inp))}catch(e){stillOk=false}
+  if(stillOk){
+   $('#rerun').classList.remove('hide');const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');
+   renderOut($('#con'),{kind:'yes',title:'Работает! Задание выполнено',pre:s.cv?'':outText(o,s)});
+   if(s.cv&&lastWorld)$('#field').innerHTML=tHTML(lastWorld,TG(s));
+  }else{
+   passed[step]=false;nav();lastWorld=null;
+   if(s.cv)$('#field').innerHTML=tHTML(newTurtle(),TG(s));
+  }
+ }
+
  const keysBox=p.querySelector('.keys');
  function indent(a,b,outdent){
   if(a===b)ed.setRangeText('    ',a,b,'end');
-  else{const s=ed.value.lastIndexOf('\n',a-1)+1,t=ed.value.slice(s,b);
-   ed.setRangeText(t.split('\n').map(l=>outdent?l.replace(/^ {1,4}/,''):'    '+l).join('\n'),s,b,'preserve')}
-  grow();DR[dk]=ed.value;touch()}
+  else{const st=ed.value.lastIndexOf('\n',a-1)+1,t=ed.value.slice(st,b);
+   ed.setRangeText(t.split('\n').map(l=>outdent?l.replace(/^ {1,4}/,''):'    '+l).join('\n'),st,b,'preserve')}
+  curMarks=[];renderHl();grow();DR[dk]=ed.value;touch()}
  if(keysBox){
-  /* кнопки не должны забирать фокус у редактора — иначе сбрасывается позиция курсора */
   keysBox.addEventListener('mousedown',e=>{if(e.target.dataset&&e.target.dataset.k)e.preventDefault()});
   keysBox.onclick=e=>{
    const k=e.target.dataset.k;if(!k)return;
    ed.focus();
    if(k==='TAB'){indent(ed.selectionStart,ed.selectionEnd,false);return}
    const a=ed.selectionStart,b=ed.selectionEnd;
-   /* команды движения и fill_cell() вставляются с переводом строки: курсор — на новой строке */
    const line=/^(penup|pendown|begin_fill|end_fill)\(\)$/.test(k);
    let txt=k,caret=null;
    if(line)txt=k+'\n';
@@ -1129,49 +1390,228 @@ function show(){const s=STEPS[step];animTok++;scrollTo(0,0);MAP=s.cv||null;lastW
    else if(k==='color("'){txt='color("")';caret=k.length}
    else if(k.endsWith('(')){txt=k+')';caret=k.length}
    ed.setRangeText(txt,a,b,'end');if(caret!==null)ed.setSelectionRange(a+caret,a+caret);
-   DR[dk]=ed.value;grow()};
+   curMarks=[];renderHl();DR[dk]=ed.value;grow()};
  }
- /* обычный Tab в редакторе: 4 пробела, Shift+Tab — убрать отступ */
  ed.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();indent(ed.selectionStart,ed.selectionEnd,e.shiftKey)}});
+
+ /* поэтапные подсказки: закрыты до реальных попыток */
+ const solAll=s.sol?s.sol.split('\n'):[];
+ let hintLevel=0,revealedLines=0,hintOpen=false;
+ const hintBar=$('#hintBar'),hintBtn=$('#hintBtn'),hintMoreBtn=$('#hintMoreBtn'),hintBox=$('#hintBox');
+ const hintCap=()=>{
+  const eff=fails+Math.floor(runs/2);
+  if(fails>=6)return{lvl:3,lines:Math.min(solAll.length,Math.max(1,fails-5))};
+  if(eff>=4)return{lvl:2,lines:0};
+  if(eff>=2)return{lvl:1,lines:0};
+  return{lvl:0,lines:0};
+ };
+ const renderHint=()=>{
+  if(!hintBox||!hintBtn)return;
+  const cap=hintCap();
+  if(hintBar)hintBar.classList.toggle('hide',cap.lvl<=0);
+  if(cap.lvl<=0){hintBox.classList.add('hide');if(hintMoreBtn)hintMoreBtn.classList.add('hide');return}
+  if(!hintOpen||hintLevel<=0){
+   hintBox.classList.add('hide');if(hintMoreBtn)hintMoreBtn.classList.add('hide');
+   hintBtn.textContent=hintLevel>0?`💡 Показать подсказку (${hintLevel}/3)`:'💡 Подсказка';
+   scheduleFit();return;
+  }
+  hintBox.classList.remove('hide');
+  const parts=[];
+  if(s.hint)parts.push(`<div><b>Шаг 1 · Идея:</b> ${esc(s.hint)}</div>`);
+  if(hintLevel>=2&&s.sol)parts.push(`<div style="margin-top:6px"><b>Шаг 2 · Скелет кода:</b> заполни пропуски <code>___</code> сам<pre>${esc(makeSkeleton(s.sol))}</pre></div>`);
+  if(hintLevel>=3&&solAll.length){
+   const n=Math.min(Math.max(1,revealedLines),solAll.length);
+   parts.push(`<div style="margin-top:6px"><b>Шаг 3 · Строки ${n} из ${solAll.length}:</b><pre>${esc(solAll.slice(0,n).join('\n'))}</pre></div>`);
+  }
+  hintBox.innerHTML=parts.join('');
+  hintBtn.textContent=`💡 Скрыть подсказку (${hintLevel}/3)`;
+  if(hintMoreBtn){
+   const canMore=(hintLevel<2&&cap.lvl>=2)||(hintLevel===2&&cap.lvl>=3&&solAll.length>0)||(hintLevel>=3&&revealedLines<cap.lines);
+   hintMoreBtn.classList.toggle('hide',!canMore);
+   hintMoreBtn.textContent=hintLevel===1?'Показать скелет кода':hintLevel===2?'Открыть 1-ю строку':'Открыть ещё строку';
+  }
+  scheduleFit();
+ };
+ const bumpHint=()=>{
+  if(!hintBtn)return;const cap=hintCap();if(cap.lvl<=0)return;
+  hintOpen=true;
+  if(hintLevel<1&&cap.lvl>=1)hintLevel=1;
+  else if(hintLevel===1&&cap.lvl>=2)hintLevel=2;
+  else if(hintLevel===2&&cap.lvl>=3){hintLevel=3;revealedLines=1}
+  else if(hintLevel>=3&&revealedLines<cap.lines)revealedLines++;
+  renderHint();
+ };
+ if(hintBtn)hintBtn.onclick=()=>{const cap=hintCap();if(cap.lvl<=0)return;if(hintLevel<=0){hintLevel=1;hintOpen=true}else hintOpen=!hintOpen;renderHint()};
+ if(hintMoreBtn)hintMoreBtn.onclick=bumpHint;
+ const syncAutoHint=()=>{if(!hintBtn)return;const cap=hintCap();if(cap.lvl>=1&&hintLevel<1)hintLevel=1;renderHint()};
+ const isOnlyComments=code=>code.split('\n').every(l=>!l.trim()||l.trim().startsWith('#'));
+
+ $('#rerun').onclick=()=>{
+  animTok++;animActive=false;
+  const code=ed.value,con=$('#con'),btn=$('#rerun');
+  const sc=scanCode(code);
+  let o='',err=null;try{o=run(code,s.inp||[])}catch(e){err=e}
+  const w=lastWorld;
+  const done=()=>{
+   btn.disabled=false;
+   if(s.cv&&w)$('#field').innerHTML=tHTML(w,TG(s));
+   let ok=false,bad='';
+   if(!err){try{bad=s.check(code,inp=>run(code,inp));ok=!bad}catch(e){err=e}}
+   if(err){
+    setMarks([...sc.marks,...(err.marks||[])]);
+    renderOut(con,{kind:err.soft?'warn':'err',title:err.line?`Ошибка в строке ${err.line}`:'Ошибка в коде',hintsHtml:outHints(sc.hints,err.message),why:err.message,tip:err.tip||'',fix:err.fix||null});
+   }else if(ok){
+    setMarks([]);
+    renderOut(con,{kind:'yes',title:'Работает! Задание выполнено',pre:s.cv?'':outText(o,s)});
+   }else{
+    setMarks(sc.marks);
+    renderOut(con,{kind:'err',title:'Этот код задание не решает',hintsHtml:outHints(sc.hints),why:bad});
+   }
+  };
+  if(s.cv&&w&&w.hist.length>1){btn.disabled=true;renderOut(con,{kind:'info',title:'Черепаха рисует…'});playAnim(w,TG(s),$('#field'),done)}else done();
+ };
+
  $('#go').onclick=()=>{if($('#go').dataset.ok){step++;show();return}
   const code=ed.value,con=$('#con');
-  if(!code.trim()){say('Тут пусто! Напиши команду — иначе мне нечего проверять.','bad');mirror('Тут пусто! Напиши команду.');return}
-  if(code===lastTry){say('Такой код ты уже запускал, и я уже сказал, в чём ошибка. Поменяй что-нибудь и попробуй снова!','bad');mirror('Такой код ты уже запускал. Поменяй что-нибудь и попробуй снова!');return}
-  lastTry=code;
-  const hints=scanCode(code),hh=hints.length?`<div class="hint">${hints.map(h=>'⚠ '+esc(h)).join('\n')}</div>`:'';
-  let o,err=null;try{o=run(code,s.inp||[])}catch(e){err=e}
+  const normCode=code.replace(/\r/g,'').trim();
+  const isRepeat=!!lastRunCode&&normCode===lastRunCode;
+  if(!normCode){setMarks([]);renderOut(con,{kind:'warn',title:'Пока пусто',why:'Напиши команду черепахи — иначе нечего проверять.'});say('Тут пусто! Напиши команду — иначе мне нечего проверять.','info');return}
+  if(isOnlyComments(code)){setMarks([]);renderOut(con,{kind:'warn',title:'В коде только комментарии',why:'Строки со знаком # пропускаются и не выполняются.',tip:'Напиши команду без # в начале строки.'});say('Тут только комментарии (строки со знаком ~#~) — я их пропускаю. Напиши команду без ~#~.','info');return}
+  const sc=scanCode(code);
+  let o='',err=null;try{o=run(code,s.inp||[])}catch(e){err=e}
   const w=lastWorld,gb=$('#go');
-  const verdict=()=>{gb.disabled=false;
-  try{if(err)throw err;con.className='out';con.innerHTML=hh+`<pre>${outText(o,s)}</pre>`;typoHint='';if(s.cv)$('#field').innerHTML=tHTML(w,TG(s));
-   const bad=s.check(code,i=>run(code,i));
-   if(bad){let exp='';try{if(s.sol)exp=run(s.sol,s.inp||[])}catch(e){}
-    const soft=exp!==''&&!eq(o,exp);
-    if(soft){const cut=x=>{const t=String(x).trim();return t?'«'+t.slice(0,160)+(t.length>160?'…':'')+'»':'(пусто)'};
-     fail(`Код сработал, но текст вывода не тот.\nты ввёл:\n${cut(o)}\n${bad}`,s,true);return}
-    fail(bad,s);return}
-   passed[step]=true;nav();mood('happy');meter(0);say(fails>=3?pick(CALM):pick(OK),'ok');mirror('Верно! Нажми «Дальше».','ok');
-   const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');ed.readOnly=true;
-  }catch(e){con.className='out err';con.innerHTML=hh+`<pre>${esc(e.message)}</pre>`;if(s.cv&&lastWorld)$('#field').innerHTML=tHTML(lastWorld,TG(s));fail(e.message,s)}};
-  if(s.cv&&w&&w.hist.length>1){gb.disabled=true;con.className='out';con.innerHTML=hh+'<pre> </pre>';playAnim(w,TG(s),$('#field'),verdict)}else verdict()};
+  const showErr=e=>{
+   setMarks([...sc.marks,...(e.marks||[])]);
+   const kind=e.soft?'warn':'err';
+   const title=e.soft?(e.line?`Проверь строку ${e.line}`:'Проверь написание'):(e.line?`Ошибка в строке ${e.line}`:'Ошибка в коде');
+   renderOut(con,{kind,title,hintsHtml:outHints(sc.hints,e.message),why:e.message,tip:e.tip||'',fix:e.fix||null});
+   const fullMsg=e.tip?`${e.message}\n\n${e.tip}`:e.message;
+   lastRunCode=normCode;
+   fail(fullMsg,s,!!e.soft,isRepeat);syncAutoHint();
+  };
+  const verdict=()=>{gb.disabled=false;ed.readOnly=false;
+   if(err){if(s.cv&&w)$('#field').innerHTML=tHTML(w,TG(s));showErr(err);return}
+   try{
+    typoHint='';
+    if(s.cv&&w)$('#field').innerHTML=tHTML(w,TG(s));
+    const bad=s.check(code,inp=>run(code,inp));
+    if(bad){
+     let exp='';try{if(s.sol&&!s.cv)exp=run(s.sol,s.inp||[])}catch(e){}
+     const softOut=exp!==''&&!eq(o,exp);
+     if(softOut){const cut=x=>{const t=String(x).trim();return t?'«'+t.slice(0,160)+(t.length>160?'…':'')+'»':'(пусто)'};
+      setMarks(sc.marks);renderOut(con,{kind:'warn',title:'Вывод не совпал с ожидаемым',hintsHtml:outHints(sc.hints),why:bad,tip:`Твой вывод: ${cut(o)}`,pre:outText(o,s)});
+      lastRunCode=normCode;fail(`Код сработал, но текст вывода не тот.\nТвой вывод: ${cut(o)}\n${bad}`,s,true,isRepeat);syncAutoHint();return}
+     setMarks(sc.marks);
+     const softDef=!!(s.reqDef&&/через def|параметр в скобки|вызвать несколько раз/.test(bad));
+     renderOut(con,{kind:softDef?'warn':'err',title:softDef?'Проверь свою команду':'Код запустился, но рисунок не совпал',hintsHtml:outHints(sc.hints),why:bad});
+     lastRunCode=normCode;
+     fail(bad,s,softDef,isRepeat);syncAutoHint();return;
+    }
+    setMarks([]);lastRunCode=normCode;
+    renderOut(con,{kind:'yes',title:'Работает! Задание выполнено',pre:s.cv?'':outText(o,s)});
+    passed[step]=true;nav();mood('happy');meter(0);say(fails>=3?pick(CALM):pick(OK),'ok');
+    const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');$('#rerun').classList.remove('hide');
+   }catch(e){showErr(e)}};
+  if(s.cv&&w&&w.hist.length>1){gb.disabled=true;ed.readOnly=true;setMarks([]);renderOut(con,{kind:'info',title:'Черепаха рисует…'});mood('idle');say('Смотрим, что нарисует черепаха!');playAnim(w,TG(s),$('#field'),verdict)}else verdict()};
+ scheduleFit();
 }
-/* подсказка: числа скрыты, готовый ответ — только после многих попыток */
-const mk=h=>String(h).replace(/\(([^()]*)\)/g,(m,a)=>'('+a.replace(/-?\d+(\.\d+)?/g,'…')+')');
 function mirror(txt,kind){
  if(!matchMedia('(max-width:899px)').matches)return;
  const c=$('#con');if(!c||c.classList.contains('err'))return;
  c.querySelectorAll('.mob').forEach(x=>x.remove());
  const d=document.createElement('div');d.className='hint mob'+(kind==='ok'?' ok':'');
  d.textContent=(kind==='ok'?'✅ ':'⚠ ')+txt;c.appendChild(d)}
-function fail(msg,s,soft){fails++;total++;log[step]=fails;const L=Math.min(fails,4);const th=STEPS.reduce((a,x,i)=>x.task?i:a,-1)===step?2:3;
- if(soft){mood('idle');meter(0);let t='Почти получилось! '+msg;if(fails>=th)t+='\nПодсказка: '+mk(s.hint);if(fails>=7)t+='\nВот ответ, перепиши его сам:\n'+s.sol;mirror(t.replace(/^Почти получилось! /,''));say(t,'bad');return}
- mood('angry',L);meter(fails);
- let t=pick(BAD[L-1])+'\n\n'+msg;
- if(typoHint){mood('idle');meter(0);t='Почти получилось! '+typoHint+'\n\n'+msg}
- if(fails>=th)t+='\nПодсказка: '+mk(s.hint);
- if(fails>=7)t+='\nВот ответ, перепиши его сам:\n'+s.sol;
- mirror((typoHint?typoHint+'\n\n':'')+msg+(fails>=th?'\nПодсказка: '+mk(s.hint):'')+(fails>=7?'\nОтвет:\n'+s.sol:''));
+function fail(msg,s,soft,repeat){
+ if(soft){
+  if(!repeat){runs++;runsTotal++;saveState();persist()}
+  mood('idle');meter(fails);
+  let t='**Почти получилось!**\n\n'+msg;
+  if((runs>=3||fails>=2)&&s.hint)t+='\n\n**Подсказка**\n'+s.hint;
+  say(t,'info');mirror(msg);return;
+ }
+ if(!repeat){fails++;total++;log[step]=fails;saveState();persist()}
+ const L=Math.min(Math.max(1,fails),4);
+ const solLines=s.sol?s.sol.split('\n').filter(x=>x.trim()).length:0;
+ const midNudge=(fails===4&&solLines>0)?`\n\n**Наводка:** в решении примерно ${solLines} ${solLines===1?'строка':solLines<5?'строки':'строк'} кода. Ниже стала доступна подсказка со скелетом кода.`:'';
+ if(typoHint){mood('idle');meter(fails)}else{mood('angry',L);meter(fails)}
+ let t=typoHint?'**Почти получилось!**\n\n'+typoHint+'\n\n'+msg:pick(BAD[L-1])+'\n\n'+msg;
+ if(fails>=2&&s.hint)t+='\n\n**Подсказка**\n'+s.hint;
+ t+=midNudge;
+ if(fails>=6&&s.sol){
+  const lines=s.sol.split('\n');
+  const k=Math.min(lines.length,Math.max(1,fails-5));
+  t+=`\n\n**Подсказка по строкам (${k} из ${lines.length})** — допиши остальное сам:\n`+lines.slice(0,k).join('\n');
+ }
+ mirror((typoHint?typoHint+'\n\n':'')+msg+(fails>=2&&s.hint?'\nПодсказка: '+s.hint:''));
  say(t,'bad');
  if(L<3)setTimeout(()=>{if($('#r1').classList.contains('angry'))mood('idle')},1600)}
+
+/* ---------- подгонка урока под экран: Бип и весь текст видны без прокрутки ---------- */
+let fitQueued=false;
+function scheduleFit(){if(fitQueued)return;fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;fitLesson()})}
+function isOneScreen(){return matchMedia('(min-width:900px)').matches&&!$('#lesson').classList.contains('hide')}
+function clearFitVars(side,panel){
+ if(side){side.style.removeProperty('--side-k');side.style.removeProperty('--side-lh');delete side.dataset.dense}
+ if(panel){panel.style.removeProperty('--panel-k');panel.style.removeProperty('--svg-max');panel.style.removeProperty('--ta-max');delete panel.dataset.dense}
+}
+function fitLesson(){
+ const side=document.querySelector('#lesson .side'),panel=$('#panel');
+ if(!side||!panel)return;
+ if(!isOneScreen()){clearFitVars(side,panel);return}
+ fitSide();fitPanel();
+}
+function fitSide(){
+ const side=document.querySelector('#lesson .side'),bubble=$('#bubble');
+ if(!side||!bubble)return;
+ if(!isOneScreen()){clearFitVars(side,null);return}
+ side.style.setProperty('--side-k','1');
+ side.style.setProperty('--side-lh','1.48');
+ delete side.dataset.dense;
+ let saved=null;
+ if(sayFullFrag){saved=document.createDocumentFragment();while(bubble.firstChild)saved.appendChild(bubble.firstChild);bubble.appendChild(sayFullFrag.cloneNode(true))}
+ const fits=()=>side.scrollHeight<=side.clientHeight+1;
+ if(!fits()){
+  const apply=k=>{side.style.setProperty('--side-k',k.toFixed(3));const lh=1.22+Math.max(0,(k-0.72)/0.28)*0.26;side.style.setProperty('--side-lh',lh.toFixed(3))};
+  const MIN_K=0.72;apply(MIN_K);
+  if(fits()){let lo=MIN_K,hi=1;for(let i=0;i<12;i++){const mid=(lo+hi)/2;apply(mid);if(fits())lo=mid;else hi=mid}apply(lo)}
+  else side.dataset.dense='1';
+ }
+ if(saved){bubble.textContent='';bubble.appendChild(saved)}
+}
+function fitPanel(){
+ const panel=$('#panel');if(!panel)return;
+ if(!isOneScreen()){clearFitVars(null,panel);return}
+ delete panel.dataset.dense;
+ const scroller=panel.querySelector('.res')||panel.querySelector('.panel-body');
+ if(!scroller){panel.style.removeProperty('--panel-k');return}
+ const apply=(k,dense)=>{
+  panel.style.setProperty('--panel-k',k.toFixed(3));
+  const svgMin=dense?180:220,svgMax=Math.min(390,Math.max(240,innerHeight-250));
+  panel.style.setProperty('--svg-max',Math.round(svgMin+(svgMax-svgMin)*k)+'px');
+  const taMin=dense?80:100;
+  panel.style.setProperty('--ta-max',Math.round(Math.min(innerHeight*(dense?0.22:0.27),taMin+(190-taMin)*k))+'px');
+ };
+ const fits=()=>scroller.scrollHeight<=scroller.clientHeight+1&&scroller.scrollWidth<=scroller.clientWidth+1;
+ apply(1,false);if(fits())return;
+ apply(0,false);
+ if(fits()){let lo=0,hi=1;for(let i=0;i<12;i++){const mid=(lo+hi)/2;apply(mid,false);if(fits())lo=mid;else hi=mid}apply(lo,false);return}
+ panel.dataset.dense='1';apply(0,true);
+}
+function initFit(){
+ addEventListener('resize',scheduleFit);
+ addEventListener('orientationchange',scheduleFit);
+ addEventListener('load',scheduleFit);
+ try{matchMedia('(min-width:900px)').addEventListener('change',scheduleFit)}catch(e){}
+ if(document.fonts){try{document.fonts.ready.then(scheduleFit);document.fonts.addEventListener('loadingdone',scheduleFit)}catch(e){}}
+ const panel=$('#panel');
+ if(panel&&window.MutationObserver)new MutationObserver(muts=>{
+  if(animActive)return;
+  if(muts.every(m=>m.target&&m.target.closest&&m.target.closest('#field,#demoCv,.tsv')))return;
+  scheduleFit();
+ }).observe(panel,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+}
+initFit();
+restoreDraft();
 
 /* ---------- «На главную» с анимацией Бипа ---------- */
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
