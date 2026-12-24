@@ -2,289 +2,855 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f3f6ff">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e7ebf2">
 <script>
 (function(){var t;try{t=localStorage.getItem('bip-theme')}catch(e){}
 if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
 document.documentElement.setAttribute('data-theme',t);})();
 </script>
-<title>Исполнители алгоритмов</title>
+<title>Лаборатория исполнителей — Школа робота Бипа</title>
+<meta name="description" content="Полигон исполнителей алгоритмов для 6–11 классов: Черепаха, Робот, Python и HTML-редактор.">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light;
-  --bg:#f3f6ff; --grid:#d9e2fa; --paper:#ffffff;
-  --ink:#1d2233; --muted:#4b5275; --edge:#1d2233;
-  --good:#1f9d55; --orange:#ff7a1a; --ov:rgba(243,246,255,.96);
-  --display:"Unbounded","Arial Rounded MT Bold",system-ui,sans-serif;
+  --bg:#e7ebf2;
+  --surface:#f2f4f8;
+  --surface-soft:#dfe4ed;
+  --text:#1b2435;
+  --muted:#4f5b72;
+  --line:#cad2e0;
+  --line-strong:#b0bccf;
+  --accent:#0f8a52;
+  --accent-hover:#0b6e41;
+  --accent-soft:#dcfce7;
+  --accent-t:#ffffff;
+  --paper:#ffffff;
+  --paper-grid:#d2d9e5;
+  --paper-ax:#475569;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 6px 20px rgba(15,23,42,.05);
+  --font:"Manrope",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#141728; --grid:#1f2441; --paper:#1d2140;
-  --ink:#eef0fa; --muted:#a9aed0; --edge:#d5daf5;
-  --good:#3ddc84; --ov:rgba(20,23,40,.96);
+  --bg:#0f141e;
+  --surface:#161d2b;
+  --surface-soft:#1d2638;
+  --text:#edf1f8;
+  --muted:#9aa6bd;
+  --line:#273247;
+  --line-strong:#37455f;
+  --accent:#42d392;
+  --accent-hover:#6be0ab;
+  --accent-soft:rgba(66,211,146,.14);
+  --accent-t:#072014;
+  --paper:#1f2340;
+  --paper-grid:#2b325a;
+  --paper-ax:#94a3b8;
+  --shadow:0 1px 2px rgba(0,0,0,.22),0 8px 24px rgba(0,0,0,.18);
 }
-*{box-sizing:border-box;margin:0}
+.theme-anim,.theme-anim *{transition:background-color .22s ease,border-color .22s ease,color .22s ease!important}
 html{scroll-behavior:smooth}
+*{box-sizing:border-box}
 body{
-  min-height:100vh;overflow-x:hidden;
-  background-color:var(--bg);
-  background-image:
-    linear-gradient(var(--grid) 1px,transparent 1px),
-    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:28px 28px;
-  color:var(--ink);font:400 17px/1.55 "Nunito","Trebuchet MS",system-ui,sans-serif;
+  margin:0;
+  min-height:100vh;
+  overflow-x:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 
-/* шапка */
-header{display:flex;align-items:center;gap:12px;padding:20px 0}
-header img{width:44px;height:44px;flex:none}
-header b{font:700 1rem/1.2 var(--display)}
-.status{
-  display:flex;align-items:center;gap:8px;
-  font-size:.88rem;font-weight:800;color:var(--muted);
+/* фоновые слои плавного свечения под выбранный модуль */
+.bg-layer{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  opacity:0;
+  transition:opacity .65s cubic-bezier(.22,1,.36,1);
 }
-.status i{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 20%,transparent)}
+.bg-layer.is-active{opacity:1}
+.bg-layer[data-k="6"]{background:radial-gradient(circle at 76% 42%,rgba(202,90,12,.14) 0%,rgba(202,90,12,.04) 36%,transparent 65%),radial-gradient(circle at 18% 58%,rgba(202,90,12,.06) 0%,transparent 48%)}
+.bg-layer[data-k="7"]{background:radial-gradient(circle at 76% 42%,rgba(15,138,82,.14) 0%,rgba(15,138,82,.04) 36%,transparent 65%),radial-gradient(circle at 18% 58%,rgba(15,138,82,.06) 0%,transparent 48%)}
+.bg-layer[data-k="8"]{background:radial-gradient(circle at 76% 42%,rgba(37,99,235,.15) 0%,rgba(37,99,235,.04) 36%,transparent 65%),radial-gradient(circle at 18% 58%,rgba(37,99,235,.06) 0%,transparent 48%)}
+.bg-layer[data-k="9"]{background:radial-gradient(circle at 76% 42%,rgba(109,40,217,.14) 0%,rgba(109,40,217,.04) 36%,transparent 65%),radial-gradient(circle at 18% 58%,rgba(109,40,217,.06) 0%,transparent 48%)}
+.bg-layer[data-k="10"]{background:radial-gradient(circle at 76% 42%,rgba(8,145,178,.14) 0%,rgba(8,145,178,.04) 36%,transparent 65%),radial-gradient(circle at 18% 58%,rgba(8,145,178,.06) 0%,transparent 48%)}
+.bg-layer[data-k="11"]{background:radial-gradient(circle at 76% 42%,rgba(190,24,93,.13) 0%,rgba(190,24,93,.04) 36%,transparent 65%),radial-gradient(circle at 18% 58%,rgba(190,24,93,.06) 0%,transparent 48%)}
+:root[data-theme="dark"] .bg-layer[data-k="6"]{background:radial-gradient(circle at 76% 42%,rgba(245,158,11,.24) 0%,rgba(245,158,11,.07) 36%,transparent 66%),radial-gradient(circle at 18% 58%,rgba(245,158,11,.1) 0%,transparent 48%)}
+:root[data-theme="dark"] .bg-layer[data-k="7"]{background:radial-gradient(circle at 76% 42%,rgba(66,211,146,.24) 0%,rgba(66,211,146,.07) 36%,transparent 66%),radial-gradient(circle at 18% 58%,rgba(66,211,146,.1) 0%,transparent 48%)}
+:root[data-theme="dark"] .bg-layer[data-k="8"]{background:radial-gradient(circle at 76% 42%,rgba(91,147,255,.26) 0%,rgba(91,147,255,.07) 36%,transparent 66%),radial-gradient(circle at 18% 58%,rgba(91,147,255,.11) 0%,transparent 48%)}
+:root[data-theme="dark"] .bg-layer[data-k="9"]{background:radial-gradient(circle at 76% 42%,rgba(167,139,250,.24) 0%,rgba(167,139,250,.07) 36%,transparent 66%),radial-gradient(circle at 18% 58%,rgba(167,139,250,.1) 0%,transparent 48%)}
+:root[data-theme="dark"] .bg-layer[data-k="10"]{background:radial-gradient(circle at 76% 42%,rgba(34,211,238,.22) 0%,rgba(34,211,238,.06) 36%,transparent 66%),radial-gradient(circle at 18% 58%,rgba(34,211,238,.09) 0%,transparent 48%)}
+:root[data-theme="dark"] .bg-layer[data-k="11"]{background:radial-gradient(circle at 76% 42%,rgba(244,114,182,.22) 0%,rgba(244,114,182,.06) 36%,transparent 66%),radial-gradient(circle at 18% 58%,rgba(244,114,182,.09) 0%,transparent 48%)}
+
+main{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:18px 28px 48px}
+h1,h2,h3{font-family:var(--font);margin:0;line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:inherit}
+
+/* ---------- шапка ---------- */
+.top{
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding:0 0 14px;border-bottom:1px solid var(--line);
+}
+.brand{
+  display:inline-flex;align-items:center;gap:10px;
+  color:var(--text);font-weight:800;font-size:17px;letter-spacing:-.02em;
+  text-decoration:none;white-space:nowrap;flex:none;
+}
+.brand-dot{
+  width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  background:var(--surface);border:1px solid var(--line-strong);color:var(--accent);
+}
+.brand-dot svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.brand-dot svg .eye-dot{fill:currentColor;stroke:none}
+.top-nav{display:flex;align-items:center;gap:24px;min-width:0}
+.top-nav a{
+  font-size:14px;font-weight:700;color:var(--muted);text-decoration:none;
+  white-space:nowrap;flex:none;padding:4px 0;
+  border-bottom:2px solid transparent;transition:color .15s ease,border-color .15s ease;
+}
+.top-nav a:hover{color:var(--text);border-bottom-color:var(--line-strong)}
+.top-actions{display:flex;align-items:center;gap:10px;flex:none}
+.home-btn{
+  display:inline-flex;align-items:center;gap:8px;height:40px;
+  padding:0 14px;border-radius:10px;white-space:nowrap;flex:none;
+  background:var(--accent-soft);
+  border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));
+  color:var(--accent);font-weight:700;font-size:14px;text-decoration:none;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease;
+}
+.home-btn svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.home-btn .arr{margin-right:-2px;transition:transform .16s ease}
+.home-btn:hover,.home-btn:focus-visible{background:var(--accent);border-color:var(--accent);color:var(--accent-t);outline:none}
+.home-btn:hover .arr{transform:translateX(-3px)}
 .theme-btn{
-  flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;cursor:pointer;
-  background:var(--paper);color:var(--ink);
-  border:2.5px solid var(--edge);border-radius:14px;box-shadow:3px 3px 0 var(--edge);
-  transition:transform .12s,box-shadow .12s;
+  flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;padding:0;
+  background:transparent;border:1px solid var(--line);color:var(--muted);
 }
-.theme-btn:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
-.theme-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.theme-btn:hover{background:var(--surface-soft);color:var(--text);border-color:var(--line-strong)}
+.theme-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .theme-btn .sun,:root[data-theme="dark"] .theme-btn .moon{display:none}
 :root[data-theme="dark"] .theme-btn .sun{display:block}
 
-.home-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;background:var(--paper);color:var(--ink);border:2.5px solid var(--edge);border-radius:14px;box-shadow:3px 3px 0 var(--edge);font:800 .95rem/1 "Nunito",system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:transform .12s,box-shadow .12s}
-.home-btn:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
-.home-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- кнопки ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--accent);color:var(--accent-t);font-weight:700;font-size:14.5px;
+  padding:10px 18px;border-radius:9px;border:1px solid transparent;
+  text-decoration:none;white-space:nowrap;flex:none;
+  transition:background-color .16s ease,color .16s ease,opacity .16s ease;
+}
+.btn:hover{background:var(--accent-hover)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:6px;
+  background:transparent;color:var(--muted);border:1px solid var(--line);
+  padding:8px 13px;border-radius:9px;font-weight:700;font-size:13.5px;white-space:nowrap;flex:none;
+}
+.btn-ghost:hover{background:var(--surface-soft);color:var(--text);border-color:var(--line-strong)}
+.btn-ghost.is-hidden{opacity:0;pointer-events:none}
+.btn.is-disabled,.btn.is-idle{
+  background:var(--surface-soft);color:var(--muted);
+  border-color:var(--line-strong);pointer-events:none;
+}
 
-/* герой */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:48px;align-items:center;padding:36px 0 52px}
-.hero h1{font:700 clamp(1.9rem,4.6vw,3.1rem)/1.12 var(--display);letter-spacing:-.02em;margin-bottom:18px}
-.hero p{max-width:34em;color:var(--muted);font-size:1.08rem}
-.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.badges span{
-  background:var(--paper);border:2px solid var(--edge);border-radius:10px;
-  padding:5px 12px;font-size:.9rem;font-weight:800;
+/* ---------- герой ---------- */
+.hero-top{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:24px 40px;margin-top:28px;
 }
-.robot-zone{display:flex;flex-direction:column;align-items:center;gap:18px}
-.bubble{
-  position:relative;width:100%;height:96px;display:flex;align-items:center;justify-content:center;
-  text-align:center;padding:12px 14px;font-weight:800;font-size:1rem;
-  background:var(--paper);border:2.5px solid var(--edge);border-radius:18px;box-shadow:4px 4px 0 var(--edge);
+.hero-copy{min-width:0;max-width:620px}
+.hero-copy h1{
+  font-size:clamp(30px,4vw,42px);
+  font-weight:800;line-height:1.08;letter-spacing:-.035em;
+  color:var(--text);
 }
-.bubble::before,.bubble::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:10px solid transparent;border-bottom:0}
-.bubble::before{top:100%;border-top-color:var(--edge)}
-.bubble::after{top:calc(100% - 3.5px);border-top-color:var(--paper);z-index:1}
-.caret{display:inline-block;width:2px;height:1em;background:var(--orange);margin-left:2px;vertical-align:-2px;animation:caret .8s steps(1) infinite}
+.intro-lead{
+  margin:10px 0 0;color:var(--muted);
+  font-size:15.5px;line-height:1.52;max-width:56ch;
+}
+.intro-bip{
+  display:flex;align-items:center;gap:14px;flex:none;
+  padding:10px 16px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--line);
+  min-width:270px;
+}
+.intro-bip .robot{width:52px;height:60px;flex:none}
+.intro-say{
+  font-size:13.5px;line-height:1.4;color:var(--muted);min-height:2.8em;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.intro-say strong{color:var(--text);font-weight:800;font-size:14.5px}
+.caret{
+  display:inline-block;width:2px;height:1em;background:var(--accent);
+  vertical-align:-2px;margin-left:2px;animation:caret .85s steps(1) infinite;
+}
 @keyframes caret{50%{opacity:0}}
-.robot{width:180px;display:block;animation:bob 2.6s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-.robot .eye{fill:#5ee0ff;animation:blink 4.6s infinite}
-@keyframes blink{0%,91%,100%{opacity:1}94%,97%{opacity:.12}}
-.robot .ball{fill:#ffb020;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.28)}}
-.robot .armR{transform-box:fill-box;transform-origin:50% 10%;animation:wave 2.3s ease-in-out infinite}
-@keyframes wave{50%{transform:rotate(-26deg)}}
 
-/* карточки */
-h2{font:700 clamp(1.3rem,3vw,1.8rem)/1.2 var(--display);margin-bottom:8px}
-.sub{color:var(--muted);margin-bottom:26px}
-.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
-.card{
-  --c:var(--orange);--sh:var(--edge);
-  display:flex;flex-direction:column;text-decoration:none;
-  background:var(--paper);border:2.5px solid var(--edge);border-radius:22px;overflow:hidden;
-  box-shadow:6px 6px 0 var(--sh);
-  transition:transform .15s,box-shadow .15s;
-}
-.card.c6{--c:#ffd166}.card.c7{--c:#ff9fc0}.card.c8{--c:#c4b5fd}.card.c9{--c:#8fe3c0}.card.c10{--c:#a5b8ff}.card.c11{--c:#5eead4}
-:root[data-theme="dark"] .card{--sh:var(--c)}
-.card:hover,.card:focus-visible{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--sh)}
-.card:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--sh)}
-.top{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
-  background:var(--c);color:#1d2233;padding:18px 20px;border-bottom:2.5px solid var(--edge);
-}
-.top h3{font:700 1.02rem/1.3 var(--display);overflow-wrap:anywhere}
-.grade{
-  flex:none;order:2;background:#fff;color:#1d2233;border:2.5px solid #1d2233;border-radius:12px;
-  padding:3px 10px;font:700 .95rem/1.4 var(--display);white-space:nowrap;
-}
-.body{display:flex;flex-direction:column;gap:14px;padding:20px;flex:1}
-.who{font-weight:800;font-size:.92rem}
-.desc{color:var(--muted);font-size:.97rem;line-height:1.45}
-.desc b{color:var(--ink)}
-.topics{display:flex;flex-wrap:wrap;gap:7px}
-.topics span{border:2px solid var(--grid);border-radius:8px;padding:2px 10px;font-size:.84rem;font-weight:700;color:var(--muted)}
-.go{
-  margin-top:auto;display:flex;align-items:center;justify-content:space-between;
-  background:var(--edge);color:var(--bg);border-radius:12px;padding:12px 16px;font-weight:800;
-}
-.go svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-.card:hover .go svg{transform:translateX(4px)}
+.robot{transform-origin:50% 100%;animation:bob 3s ease-in-out infinite}
+.robot svg{width:100%;height:100%;overflow:visible}
+.robot .face-s,.robot .face-a,.robot .brow,.robot .steam{display:none}
+.robot .eye{fill:#5ee0ff;animation:blink 4.8s infinite}
+.robot .ball{fill:#f59e0b}
+.robot .armR{transform-box:fill-box;transform-origin:50% 10%;animation:wave 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes blink{0%,92%,100%{opacity:1}95%,97%{opacity:.15}}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-20deg)}}
 
-footer{margin-top:56px;padding:22px 0 36px;border-top:2.5px solid var(--edge);color:var(--muted);font-size:.92rem}
-footer b{color:var(--ink)}
+/* ---------- каталог модулей: плитки 6–11 + живой предпросмотр ---------- */
+.catalog{margin-top:28px}
+.catalog-lab{
+  display:flex;align-items:baseline;justify-content:space-between;
+  margin:0 0 12px;color:var(--muted);font-size:13px;font-weight:700;
+}
+.courses-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.06fr) minmax(360px,.94fr);
+  gap:18px 28px;
+  align-items:stretch;
+}
+.course-list{
+  list-style:none;margin:0;padding:0;
+  display:flex;flex-direction:column;gap:10px;
+  height:100%;
+}
+.course-list li{display:flex;flex:1;min-height:0}
 
-/* оверлей запуска */
+.crow{
+  --c:#0f8a52;
+  --badge-fg:#ffffff;
+  position:relative;overflow:hidden;
+  display:grid;
+  grid-template-columns:68px minmax(0,1fr) auto;
+  align-items:stretch;
+  width:100%;height:100%;
+  text-decoration:none;color:var(--text);
+  border-radius:10px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(15,23,42,.04);
+  transition:background-color .28s cubic-bezier(.22,1,.36,1),border-color .28s cubic-bezier(.22,1,.36,1),box-shadow .32s cubic-bezier(.22,1,.36,1),transform .3s cubic-bezier(.22,1,.36,1),opacity .26s ease;
+}
+:root[data-theme="dark"] .crow{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 3px rgba(0,0,0,.22);
+}
+.crow::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--c);
+  transition:width .26s cubic-bezier(.22,1,.36,1);
+}
+.crow[data-k="6"],.preview-card[data-k="6"]{--c:#c2590a;--badge-fg:#ffffff}
+.crow[data-k="7"],.preview-card[data-k="7"]{--c:#0f8a52;--badge-fg:#ffffff}
+.crow[data-k="8"],.preview-card[data-k="8"]{--c:#2563eb;--badge-fg:#ffffff}
+.crow[data-k="9"],.preview-card[data-k="9"]{--c:#6d28d9;--badge-fg:#ffffff}
+.crow[data-k="10"],.preview-card[data-k="10"]{--c:#0891b2;--badge-fg:#ffffff}
+.crow[data-k="11"],.preview-card[data-k="11"]{--c:#be185d;--badge-fg:#ffffff}
+:root[data-theme="dark"] .crow[data-k="6"],:root[data-theme="dark"] .preview-card[data-k="6"]{--c:#f59e0b;--badge-fg:#1d1202}
+:root[data-theme="dark"] .crow[data-k="7"],:root[data-theme="dark"] .preview-card[data-k="7"]{--c:#42d392;--badge-fg:#072014}
+:root[data-theme="dark"] .crow[data-k="8"],:root[data-theme="dark"] .preview-card[data-k="8"]{--c:#5b93ff;--badge-fg:#0c1424}
+:root[data-theme="dark"] .crow[data-k="9"],:root[data-theme="dark"] .preview-card[data-k="9"]{--c:#a78bfa;--badge-fg:#1a1033}
+:root[data-theme="dark"] .crow[data-k="10"],:root[data-theme="dark"] .preview-card[data-k="10"]{--c:#22d3ee;--badge-fg:#062129}
+:root[data-theme="dark"] .crow[data-k="11"],:root[data-theme="dark"] .preview-card[data-k="11"]{--c:#f472b6;--badge-fg:#2c081a}
+
+.course-list.has-active .crow:not(.is-active){opacity:.68}
+.crow.is-active{
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,var(--surface)) 0%,var(--surface) 64%);
+  border-color:color-mix(in srgb,var(--c) 56%,var(--line));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 10px 26px color-mix(in srgb,var(--c) 14%,transparent),0 2px 6px rgba(15,23,42,.05);
+  transform:translateX(6px);
+  z-index:2;
+}
+:root[data-theme="dark"] .crow.is-active{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.35),0 0 0 1px color-mix(in srgb,var(--c) 24%,transparent);
+}
+.crow.is-active::before{width:4px}
+
+.crow-num{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:10px 4px 10px 7px;
+  background:color-mix(in srgb,var(--c) 6%,var(--surface));
+  border-right:1px solid var(--line);
+  color:var(--c);font-family:var(--mono);
+  transition:background-color .28s cubic-bezier(.22,1,.36,1),color .24s ease,border-color .28s ease;
+}
+.crow-num strong{font-size:21px;font-weight:700;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.crow-num small{
+  font-family:var(--font);font-size:9.5px;font-weight:700;
+  letter-spacing:.04em;color:var(--muted);
+  transition:color .24s ease,opacity .24s ease;
+}
+.crow.is-active .crow-num{
+  background:var(--c);color:var(--badge-fg);border-right-color:transparent;
+}
+.crow.is-active .crow-num small{color:var(--badge-fg);opacity:.84}
+
+.crow-body{
+  min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;
+  padding:11px 16px;
+}
+.crow-title-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.crow-title-line b{font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.crow-title-line span{font-size:13px;font-weight:600;color:var(--muted)}
+.crow-topics{
+  font-family:var(--mono);font-size:11.5px;font-weight:500;
+  color:var(--muted);opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+.crow-go{
+  display:flex;align-items:center;justify-content:center;
+  padding:0 16px 0 4px;
+}
+.crow-arrow{
+  width:34px;height:34px;border-radius:8px;
+  display:grid;place-items:center;
+  background:var(--surface-soft);border:1px solid var(--line);color:var(--muted);
+  transition:background-color .24s cubic-bezier(.22,1,.36,1),border-color .24s ease,color .22s ease;
+}
+.crow-arrow svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;transition:transform .24s cubic-bezier(.22,1,.36,1)}
+.crow.is-active .crow-arrow{background:var(--c);border-color:var(--c);color:var(--badge-fg)}
+.crow.is-active .crow-arrow svg{transform:translateX(2px)}
+
+.crow.is-wip{cursor:default}
+.crow.is-wip .crow-title-line span{color:var(--c);font-weight:700}
+.crow.is-wip .crow-arrow{background:transparent;border-style:dashed}
+.crow.is-wip.is-active .crow-arrow{
+  background:color-mix(in srgb,var(--c) 14%,var(--surface));
+  border-color:color-mix(in srgb,var(--c) 45%,var(--line));
+  color:var(--c);
+}
+.crow.is-wip.is-active .crow-arrow svg{transform:none}
+
+/* правая колонка: превью ровно по высоте списка модулей */
+.stage-col{min-width:0;display:flex;flex-direction:column;height:100%}
+.preview-card{
+  --c:var(--line-strong);--badge-fg:#ffffff;
+  height:100%;
+  display:flex;flex-direction:column;gap:12px;
+  padding:18px 20px;
+  border:1px solid var(--line-strong);
+  border-radius:12px;
+  background:var(--surface);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),var(--shadow);
+  transition:border-color .24s ease,background-color .24s ease,box-shadow .28s ease;
+}
+:root[data-theme="dark"] .preview-card{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),var(--shadow);
+}
+.preview-card[data-k]{
+  border-color:color-mix(in srgb,var(--c) 48%,var(--line));
+  background:color-mix(in srgb,var(--c) 3%,var(--surface));
+  box-shadow:0 2px 6px rgba(15,23,42,.05),0 14px 32px color-mix(in srgb,var(--c) 12%,transparent);
+}
+.preview-card[data-k] .btn:not(.is-disabled):not(.is-idle){
+  background:var(--c);color:var(--badge-fg);
+}
+.preview-card[data-k] .btn:not(.is-disabled):not(.is-idle):hover{
+  background:color-mix(in srgb,var(--c) 88%,#000);
+}
+:root[data-theme="dark"] .preview-card[data-k] .btn:not(.is-disabled):not(.is-idle):hover{
+  background:color-mix(in srgb,var(--c) 88%,#fff);
+}
+
+.pv-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.pv-title-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+.pv-morph-badge{
+  width:28px;height:28px;border-radius:6px;flex:none;
+  display:grid;place-items:center;
+  background:var(--surface-soft);color:var(--muted);border:1px solid var(--line-strong);
+  font-family:var(--mono);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;
+  transition:background-color .28s cubic-bezier(.22,1,.36,1),color .22s ease,border-color .28s ease;
+}
+.preview-card[data-k] .pv-morph-badge{
+  background:var(--c);color:var(--badge-fg);border-color:transparent;
+}
+.pv-title{font-size:16px;font-weight:800;color:var(--text);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-sub{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+
+.pv-viewport{
+  position:relative;flex:1;min-height:220px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:16px;border-radius:10px;
+  background-color:var(--surface-soft);
+  background-image:radial-gradient(color-mix(in srgb,var(--line-strong) 68%,transparent) 1px,transparent 1px);
+  background-size:14px 14px;
+  overflow:hidden;
+}
+.pv-morph-orb{
+  position:absolute;z-index:0;pointer-events:none;
+  width:156px;height:156px;border-radius:50%;left:50%;top:50%;
+  background:var(--accent);opacity:.09;
+  transform:translate(-50%,-50%) scale(1) rotate(0deg);
+  transition:transform .6s cubic-bezier(.22,1,.36,1),border-radius .6s cubic-bezier(.22,1,.36,1),width .6s cubic-bezier(.22,1,.36,1),height .6s cubic-bezier(.22,1,.36,1),background-color .48s ease,opacity .4s ease;
+}
+.preview-card[data-k="6"] .pv-morph-orb{width:214px;height:152px;border-radius:36px;background:var(--c);opacity:.15;transform:translate(-34%,-60%) rotate(-8deg)}
+.preview-card[data-k="7"] .pv-morph-orb{width:196px;height:196px;border-radius:26px 58px 26px 58px;background:var(--c);opacity:.15;transform:translate(-66%,-36%) rotate(14deg)}
+.preview-card[data-k="8"] .pv-morph-orb{width:220px;height:150px;border-radius:18px;background:var(--c);opacity:.15;transform:translate(-40%,-64%) rotate(-6deg)}
+.preview-card[data-k="9"] .pv-morph-orb{width:190px;height:190px;border-radius:42% 58% 48% 52%;background:var(--c);opacity:.15;transform:translate(-62%,-44%) rotate(20deg)}
+.preview-card[data-k="10"] .pv-morph-orb{width:214px;height:164px;border-radius:34px;background:var(--c);opacity:.15;transform:translate(-36%,-34%) rotate(9deg)}
+.preview-card[data-k="11"] .pv-morph-orb{width:210px;height:160px;border-radius:24px 52px;background:var(--c);opacity:.15;transform:translate(-48%,-52%) rotate(-10deg)}
+
+.pv-scene{
+  position:relative;z-index:2;width:100%;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.pv-scene.is-entering{animation:sceneMorphIn .36s cubic-bezier(.22,1,.36,1)}
+@keyframes sceneMorphIn{
+  from{opacity:0;transform:translateY(12px) scale(.94)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* спокойная заглушка */
+.pv-idle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.pv-idle-stage{position:relative;width:142px;height:142px;display:grid;place-items:center}
+.pv-idle-ring{
+  position:absolute;inset:8px;border-radius:50%;
+  border:1.5px dashed color-mix(in srgb,var(--accent) 34%,var(--line-strong));
+  animation:orbitSpin 34s linear infinite;
+}
+.pv-idle-ring::before{
+  content:"";position:absolute;top:-3.5px;left:50%;width:6px;height:6px;margin-left:-3px;
+  border-radius:50%;background:var(--accent);opacity:.6;
+}
+.pv-idle-ring-inner{
+  position:absolute;inset:26px;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--line-strong) 58%,transparent);
+  animation:orbitSpin 26s linear infinite reverse;
+}
+.pv-idle-bot{position:relative;z-index:2;width:68px;height:80px}
+.pv-idle-hint{font-size:13px;font-weight:700;color:var(--muted)}
+@keyframes orbitSpin{to{transform:rotate(360deg)}}
+
+/* мини-сцены для модулей 6–11 */
+.pv-turtle-box{
+  --algo-bg:#ffffff;--algo-minor:#eceff4;--algo-major:#c9d0dc;--algo-ink:#111111;--algo-tag-bg:rgba(255,255,255,.94);--algo-label:#4f5b72;
+  background:var(--algo-bg);border:1px solid var(--line-strong);border-radius:10px;
+  padding:8px;box-shadow:0 4px 14px rgba(15,23,42,.08);
+}
+:root[data-theme="dark"] .pv-turtle-box{
+  --algo-bg:#1f2340;--algo-minor:#262b4a;--algo-major:#363c63;--algo-ink:#e8eaf6;--algo-tag-bg:rgba(31,35,64,.94);--algo-label:#a5b0c7;
+}
+.pv-turtle-box svg{width:196px;height:182px;display:block}
+.pv-turtle-box .t-minor{stroke:var(--algo-minor);stroke-width:1}
+.pv-turtle-box .t-major{stroke:var(--algo-major);stroke-width:1}
+.pv-turtle-box .t-axis{stroke:var(--algo-ink)}
+.pv-turtle-box .t-axis-fill{fill:var(--algo-ink)}
+.pv-turtle-box .t-axis-lbl{fill:var(--algo-ink);font-family:Arial,sans-serif;font-size:10px;font-style:italic;font-weight:700}
+.pv-turtle-box .t-zero{fill:var(--algo-label);font-family:Arial,sans-serif;font-size:8.5px}
+.pv-turtle-box .t-path{fill:none;stroke:var(--algo-ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pv-turtle-box .t-tag-bg{fill:var(--algo-tag-bg);stroke:#e0662a;stroke-width:1}
+.pv-turtle-box .t-tag-txt{fill:#e0662a;font-family:var(--mono);font-size:7.6px;font-weight:700}
+
+.pv-robot-box{
+  --algo-bg:#ffffff;--algo-grid:#999999;--algo-ink:#111111;
+  background:var(--algo-bg);border:1px solid var(--line-strong);border-radius:10px;
+  padding:8px 10px;box-shadow:0 4px 14px rgba(15,23,42,.08);
+}
+:root[data-theme="dark"] .pv-robot-box{
+  --algo-bg:#1f2340;--algo-grid:#4a5178;--algo-ink:#e8eaf6;
+}
+.pv-robot-box svg{width:196px;height:182px;display:block}
+.pv-robot-box .r-cell-bg{fill:var(--algo-bg)}
+.pv-robot-box .r-grid{stroke:var(--algo-grid);stroke-width:1;fill:none}
+.pv-robot-box .r-num{fill:var(--algo-ink);font-family:Arial,sans-serif;font-size:9px;font-weight:700;text-anchor:middle}
+.pv-robot-box .r-wall{stroke:var(--algo-ink)}
+.pv-robot-box .r-end{fill:var(--algo-ink)}
+.pv-robot-box .r-cell-fill{fill:#2e9e2e;stroke:var(--algo-ink);stroke-width:1;opacity:0;transition:opacity .18s ease}
+.pv-robot-box .r-cell-fill.is-on{opacity:1}
+.pv-robot-box .r-cell-dot{fill:#008000;transition:opacity .18s ease}
+.pv-robot-box .r-cell-dot.is-off{opacity:0}
+
+.pv-console{
+  width:100%;max-width:340px;border-radius:11px;overflow:hidden;
+  background:#141b29;color:#e8eefc;
+  font-family:var(--mono);font-size:13px;line-height:1.58;
+  box-shadow:0 4px 14px rgba(15,23,42,.18);
+}
+.pv-con-top{
+  padding:7px 12px;background:#0f172a;color:#94a3b8;
+  font-size:11.5px;display:flex;justify-content:space-between;
+}
+.pv-con-body{padding:12px 14px;min-height:132px;white-space:pre-wrap}
+.pv-con-body .ok{color:#86efac}
+.pv-con-body .dim{color:#94a3b8}
+.pv-con-body .num{color:#fcd34d}
+
+.pv-str-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.pv-str-row{display:flex;gap:6px;flex-wrap:nowrap}
+.pv-ch{display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .16s ease}
+.pv-ch-box{
+  width:38px;height:42px;border-radius:8px;display:grid;place-items:center;
+  background:var(--paper);border:1.5px solid var(--line-strong);
+  font-family:var(--mono);font-size:17px;font-weight:700;color:#1b2435;
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+:root[data-theme="dark"] .pv-ch-box{color:#edf1f8}
+.pv-ch small{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted)}
+.pv-ch.hit .pv-ch-box{background:#ede9fe;border-color:#6d28d9;color:#4c1d95;transform:translateY(-3px)}
+:root[data-theme="dark"] .pv-ch.hit .pv-ch-box{background:rgba(167,139,250,.22);border-color:#a78bfa;color:#ede9fe}
+.pv-str-out{
+  font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text);
+  padding:6px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);
+}
+
+.pv-arr-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.pv-bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding:8px 12px 0}
+.pv-bar-item{display:flex;flex-direction:column;align-items:center;gap:5px}
+.pv-bar{
+  width:32px;border-radius:6px 6px 2px 2px;
+  background:color-mix(in srgb,#0891b2 26%,var(--paper));
+  border:1px solid color-mix(in srgb,#0891b2 48%,var(--line));
+  transition:height .25s cubic-bezier(.16,1,.3,1),background-color .16s ease,border-color .16s ease;
+}
+.pv-bar-item.scan .pv-bar{background:#f59e0b;border-color:#d97706}
+.pv-bar-item.best .pv-bar{background:#0891b2;border-color:#0e7490}
+.pv-bar-idx{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted)}
+.pv-arr-note{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text)}
+
+/* превью HTML-редактора (11 класс) */
+.pv-html-split{display:grid;grid-template-columns:1.05fr .95fr;gap:10px;width:100%;max-width:370px}
+.pv-html-code{
+  background:#141b29;color:#e2e8f0;border-radius:9px;padding:10px 11px;
+  font-family:var(--mono);font-size:11.5px;line-height:1.55;
+  box-shadow:0 4px 12px rgba(15,23,42,.14);overflow:hidden;
+}
+.pv-html-code .tag{color:#f472b6}
+.pv-html-code .attr{color:#7dd3fc}
+.pv-html-code .str{color:#86efac}
+.pv-html-view{
+  background:#ffffff;color:#1b2435;border:1px solid var(--line-strong);border-radius:9px;
+  padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:6px;
+  box-shadow:0 4px 12px rgba(15,23,42,.08);
+}
+.pv-html-view h4{margin:0;font-size:13.5px;font-weight:800;color:#1b2435;transition:color .25s ease}
+.pv-html-view p{margin:0;font-size:11.5px;color:#4f5b72;line-height:1.35}
+.pv-html-btn{
+  display:inline-flex;align-self:flex-start;padding:4px 9px;border-radius:6px;
+  font-size:11px;font-weight:700;color:#fff;background:#be185d;
+  transition:background-color .25s ease,transform .2s ease;
+}
+.pv-html-btn.pulse{transform:scale(1.04)}
+
+.pv-info{
+  min-height:90px;flex:none;
+  padding:12px 15px;border-radius:9px;
+  background:var(--surface-soft);border:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:center;gap:4px;
+}
+.pv-info-title{font-size:13.5px;font-weight:800;color:var(--text);line-height:1.3;flex:none}
+.pv-info-desc{margin:0;font-size:13px;line-height:1.45;color:var(--muted);flex:none}
+.pv-info.is-entering .pv-info-title,.pv-info.is-entering .pv-info-desc{
+  animation:textMorphIn .3s cubic-bezier(.22,1,.36,1);
+}
+@keyframes textMorphIn{
+  from{opacity:.25;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.pv-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;flex:none}
+
+/* ---------- 3 шага ниже ---------- */
+.how-row{
+  margin-top:44px;padding-top:24px;border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px;
+}
+.how-step{display:flex;flex-direction:column;gap:6px}
+.how-step .idx{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.how-step h3{font-size:16px;font-weight:800;color:var(--text);letter-spacing:-.015em}
+.how-step p{margin:0;font-size:14px;color:var(--muted);line-height:1.55;max-width:34ch}
+
+/* ---------- подвал ---------- */
+footer{
+  margin-top:44px;padding-top:18px;border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;
+  color:var(--muted);font-size:13.5px;font-weight:600;
+}
+footer strong{color:var(--text);font-weight:800}
+
+/* ---------- оверлей перехода ---------- */
 .ov{
-  position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--ov);backdrop-filter:blur(6px);
-  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;
+  position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(6px);
+  opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease;
 }
 .ov.show{opacity:1;visibility:visible}
-.ov-box{text-align:center;padding:0 20px}
-.ov img{width:110px;animation:jump .45s ease-in-out infinite alternate}
-@keyframes jump{to{transform:translateY(-14px) rotate(3deg)}}
-.ov-name{font:700 clamp(1.1rem,3.5vw,1.5rem)/1.3 var(--display);margin:18px 0}
-.ov-bar{width:min(340px,72vw);height:14px;margin:0 auto 12px;border:2.5px solid var(--edge);border-radius:999px;background:var(--paper);overflow:hidden}
-.ov-bar span{display:block;height:100%;width:0;background:var(--orange);transition:width .05s linear}
-.ov-status{color:var(--muted);font-weight:700;font-size:.95rem}
+.ov-box{text-align:center;transform:scale(.96);transition:transform .25s ease;padding:0 20px}
+.ov.show .ov-box{transform:scale(1)}
+.ov .robot{width:96px;height:112px;margin:0 auto;animation:ovJump .45s ease-in-out infinite alternate}
+@keyframes ovJump{to{transform:translateY(-10px)}}
+.ov-name{font-size:20px;font-weight:800;margin:14px 0 16px;color:var(--text)}
+.ov-bar{width:min(280px,72vw);height:6px;margin:0 auto 12px;border-radius:999px;background:var(--line);overflow:hidden}
+.ov-bar span{display:block;height:100%;width:0;border-radius:inherit;background:var(--accent);transition:width .08s linear}
+.ov-status{color:var(--muted);font-weight:600;font-size:14px}
 
-@media (max-width:760px){
-  .hero{grid-template-columns:1fr;gap:30px;padding-top:20px}
-  .robot-zone{order:-1;flex-direction:row-reverse;align-items:flex-end;justify-content:flex-start}
-  .robot{width:110px;flex:none}
-  .bubble{height:84px;font-size:.92rem;margin-bottom:34px}
-  .bubble::before,.bubble::after{display:none}
-  .status,.home-btn span{display:none}
-  .home-btn{padding:0 10px}
+/* ---------- адаптив ---------- */
+@media (max-width:960px){
+  .hero-top{flex-direction:column;align-items:flex-start;gap:16px}
+  .intro-bip{width:100%;max-width:380px}
+  .courses-grid{grid-template-columns:minmax(0,1fr);gap:22px}
+  .course-list,.course-list li,.crow,.stage-col,.preview-card{height:auto;flex:none}
+  .course-list.has-active .crow:not(.is-active){opacity:1}
+  .crow.is-active{transform:translateY(-1px)}
+  .top-nav{display:none}
+}
+@media (max-width:720px){
+  .how-row{grid-template-columns:minmax(0,1fr);gap:18px}
+}
+@media (max-width:520px){
+  main{padding:14px 16px 36px}
+  .top{gap:12px}
+  .crow{grid-template-columns:56px minmax(0,1fr) auto}
+  .crow-num{padding:10px 4px 10px 7px}
+  .crow-num strong{font-size:18px}
+  .crow-body{padding:10px 12px}
+  .crow-go{padding:0 12px 0 2px}
+  .crow-topics{white-space:normal}
+  .pv-ch-box{width:34px;height:38px;font-size:15px}
+  .pv-html-split{grid-template-columns:minmax(0,1fr)}
+  .preview-card{padding:16px}
+}
+@media (max-width:380px){
+  .home-btn{padding:0 10px}.home-btn span{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition-duration:.001ms!important}
+  .robot,.robot *,.pv-idle-ring,.pv-idle-ring-inner,.caret,.ov,.ov *{animation:none!important;transition-duration:.001ms!important}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header>
-    <img src="../favicon.svg" alt="">
-    <b>Полигон исполнителей</b>
-    <a class="home-btn" href="../index.html" data-home title="Вернуться ко всем курсам">
-      <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h4.5v-5.5h4V20h4.5V10"/></svg>
-      <span>Все курсы</span>
+<div class="bg-layer" data-k="6" aria-hidden="true"></div>
+<div class="bg-layer" data-k="7" aria-hidden="true"></div>
+<div class="bg-layer" data-k="8" aria-hidden="true"></div>
+<div class="bg-layer" data-k="9" aria-hidden="true"></div>
+<div class="bg-layer" data-k="10" aria-hidden="true"></div>
+<div class="bg-layer" data-k="11" aria-hidden="true"></div>
+<main>
+  <header class="top">
+    <a class="brand" href="index.html">
+      <span class="brand-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="5" y="8" width="14" height="10" rx="3"/>
+          <circle class="eye-dot" cx="9.5" cy="12.5" r="1.3"/>
+          <circle class="eye-dot" cx="14.5" cy="12.5" r="1.3"/>
+          <path d="M12 8V4M12 4a1.4 1.4 0 1 0 .01 0"/>
+        </svg>
+      </span>
+      <span>Лаборатория Бипа</span>
     </a>
-    <span class="status"><i></i>Бип на связи</span>
-    <button class="theme-btn" id="themeBtn" type="button" aria-label="Переключить тему" title="Светлая / тёмная тема">
-      <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
-      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-    </button>
+
+    <nav class="top-nav" aria-label="Разделы">
+      <a href="#modules">Модули</a>
+      <a href="#how">Как работать</a>
+    </nav>
+
+    <div class="top-actions">
+      <a class="home-btn" href="../index.html" data-home title="Вернуться на главную">
+        <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h4.5v-5.5h4V20h4.5V10"/></svg>
+        <span>На главную</span>
+      </a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Переключить тему" title="Светлая / тёмная тема">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
   </header>
 
-  <div class="hero">
-    <div>
+  <section class="hero-top">
+    <div class="hero-copy">
       <h1>Исполнители алгоритмов</h1>
-      <p>Черепаха, Робот, три Python-редактора и HTML-редактор — выбери исполнителя, открой модуль и решай задачи. Каждый модуль живёт на своей странице: нажми на карточку — и мы перейдём.</p>
-      <div class="badges"><span>6 модулей</span><span>6–11 классы</span><span>Черепаха · Робот · Python · HTML</span></div>
+      <p class="intro-lead">
+        Свободная практика для 6–11 классов: Черепаха, Робот на поле, Python-редактор и живой редактор HTML с мгновенным результатом.
+      </p>
     </div>
-    <div class="robot-zone">
-      <div class="bubble" aria-live="off"><span id="say"></span><span class="caret"></span></div>
-      <svg class="robot" viewBox="0 0 120 140" aria-hidden="true">
-        <line x1="60" y1="8" x2="60" y2="26" stroke="#8a93b8" stroke-width="4"/><circle class="ball" cx="60" cy="8" r="7"/>
-        <rect x="6" y="84" width="14" height="38" rx="7" fill="#8a93b8"/>
-        <g class="armR"><rect x="100" y="84" width="14" height="38" rx="7" fill="#8a93b8"/></g>
-        <rect x="26" y="80" width="68" height="50" rx="12" fill="#c9d0ee" stroke="#1d2233" stroke-width="3"/>
-        <rect x="44" y="94" width="32" height="20" rx="6" fill="#ff7a1a"/>
-        <rect x="18" y="24" width="84" height="60" rx="18" fill="#dfe4f7" stroke="#1d2233" stroke-width="3"/>
-        <rect x="28" y="36" width="64" height="36" rx="12" fill="#1d2233"/>
-        <circle class="eye" cx="46" cy="52" r="8"/><circle class="eye" cx="74" cy="52" r="8"/>
-        <rect x="50" y="62" width="20" height="3" rx="1.5" fill="#5ee0ff"/>
-      </svg>
-    </div>
-  </div>
-
-  <section>
-    <h2>Выбери модуль</h2>
-    <p class="sub">Карточки отсортированы по классам — от черепахи шестиклассника до HTML-редактора одиннадцатиклассника.</p>
-
-    <div class="courses">
-      <a class="card c6" href="6.html" data-name="Черепаха — 6 класс">
-        <div class="top"><h3>Черепаха</h3><span class="grade">6</span></div>
-        <div class="body">
-          <span class="who">🐢 Рисуешь командами</span>
-          <p class="desc"><b>Первые шаги.</b> Двигай Черепаху вперёд, назад, поворачивай — и рисуй фигуры.</p>
-          <div class="topics"><span>вперёд</span><span>назад</span><span>налево</span><span>направо</span></div>
-          <span class="go">Открыть модуль<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-      </a>
-
-      <a class="card c7" href="7.html" data-name="Робот — 7 класс">
-        <div class="top"><h3>Робот</h3><span class="grade">7</span></div>
-        <div class="body">
-          <span class="who">🤖 Ведёшь по полю</span>
-          <p class="desc"><b>Клетчатое поле.</b> Проведи Робота мимо стен и закрась нужные клетки.</p>
-          <div class="topics"><span>клетчатое поле</span><span>стены</span><span>закрась</span></div>
-          <span class="go">Открыть модуль<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-      </a>
-
-      <a class="card c8" href="8.html" data-name="Python — 8 класс">
-        <div class="top"><h3>Python-редактор</h3><span class="grade">8</span></div>
-        <div class="body">
-          <span class="who">🐍 Пишешь код</span>
-          <p class="desc"><b>Свой редактор.</b> Пиши программы на Python и запускай их прямо на странице.</p>
-          <div class="topics"><span>редактор кода</span><span>запуск программ</span></div>
-          <span class="go">Открыть модуль<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-      </a>
-
-      <a class="card c9" href="9.html" data-name="Python — 9 класс">
-        <div class="top"><h3>Строки</h3><span class="grade">9</span></div>
-        <div class="body">
-          <span class="who">🔤 Работаешь с текстом</span>
-          <p class="desc"><b>Строки в Python.</b> Методы строк, срезы и обработка текста.</p>
-          <div class="topics"><span>строки</span><span>методы</span><span>срезы</span></div>
-          <span class="go">Открыть модуль<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-      </a>
-
-      <a class="card c10" href="10.html" data-name="Python — 10 класс">
-        <div class="top"><h3>Массивы</h3><span class="grade">10</span></div>
-        <div class="body">
-          <span class="who">📚 Хранишь данные</span>
-          <p class="desc"><b>Списки и циклы.</b> Перебор, поиск и обработка наборов значений.</p>
-          <div class="topics"><span>списки</span><span>циклы</span><span>поиск</span></div>
-          <span class="go">Открыть модуль<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-      </a>
-
-      <a class="card c11" href="11.html" data-name="HTML — 11 класс">
-        <div class="top"><h3>HTML-редактор</h3><span class="grade">11</span></div>
-        <div class="body">
-          <span class="who">🌐 Верстаешь страницы</span>
-          <p class="desc"><b>Теги и вёрстка.</b> Пиши HTML и сразу смотри результат в предпросмотре.</p>
-          <div class="topics"><span>теги</span><span>вёрстка</span><span>предпросмотр</span></div>
-          <span class="go">Открыть модуль<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-      </a>
-
+    <div class="intro-bip">
+      <div class="robot" id="heroRobot" aria-hidden="true"></div>
+      <div class="intro-say">
+        <strong>Привет, я Бип</strong>
+        <span><span id="say"></span><span class="caret" aria-hidden="true"></span></span>
+      </div>
     </div>
   </section>
 
-  <footer><b>Бип-бип!</b> Полигон исполнителей: черепаха, робот, Python и HTML для 6–11 классов.</footer>
-</div>
+  <section class="catalog" id="modules">
+    <div class="catalog-lab">
+      <span>Выбери модуль</span>
+      <span>6–11 классы · Черепаха, Робот, Python, HTML</span>
+    </div>
+
+    <div class="courses-grid">
+      <ul class="course-list" id="moduleList">
+        <li>
+          <a class="crow" href="6.html" data-k="6" data-name="Черепаха — 6 класс">
+            <span class="crow-num"><strong>6</strong><small>класс</small></span>
+            <span class="crow-body">
+              <span class="crow-title-line"><b>Черепаха</b><span>Координаты и рисование</span></span>
+              <span class="crow-topics">вперёд · назад · налево · направо · перо</span>
+            </span>
+            <span class="crow-go"><span class="crow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+        </li>
+
+        <li>
+          <a class="crow" href="7.html" data-k="7" data-name="Робот — 7 класс">
+            <span class="crow-num"><strong>7</strong><small>класс</small></span>
+            <span class="crow-body">
+              <span class="crow-title-line"><b>Робот</b><span>Клетчатое поле и стены</span></span>
+              <span class="crow-topics">шаги · стены · закраска · циклы и условия</span>
+            </span>
+            <span class="crow-go"><span class="crow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+        </li>
+
+        <li>
+          <a class="crow" href="8.html" data-k="8" data-name="Python-редактор — 8 класс">
+            <span class="crow-num"><strong>8</strong><small>класс</small></span>
+            <span class="crow-body">
+              <span class="crow-title-line"><b>Python-редактор</b><span>Программы и консоль</span></span>
+              <span class="crow-topics">input · print · условия · циклы · задачи</span>
+            </span>
+            <span class="crow-go"><span class="crow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+        </li>
+
+        <li>
+          <div class="crow is-wip" data-k="9" role="button" tabindex="0" aria-disabled="true" title="Модуль «Строки» находится в разработке">
+            <span class="crow-num"><strong>9</strong><small>класс</small></span>
+            <span class="crow-body">
+              <span class="crow-title-line"><b>Строки</b><span>В разработке</span></span>
+              <span class="crow-topics">индексы · срезы · методы · обработка текста</span>
+            </span>
+            <span class="crow-go"><span class="crow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></span>
+          </div>
+        </li>
+
+        <li>
+          <div class="crow is-wip" data-k="10" role="button" tabindex="0" aria-disabled="true" title="Модуль «Массивы» находится в разработке">
+            <span class="crow-num"><strong>10</strong><small>класс</small></span>
+            <span class="crow-body">
+              <span class="crow-title-line"><b>Массивы</b><span>В разработке</span></span>
+              <span class="crow-topics">списки · перебор · поиск · сортировка</span>
+            </span>
+            <span class="crow-go"><span class="crow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></span>
+          </div>
+        </li>
+
+        <li>
+          <a class="crow" href="11.html" data-k="11" data-name="HTML-редактор — 11 класс">
+            <span class="crow-num"><strong>11</strong><small>класс</small></span>
+            <span class="crow-body">
+              <span class="crow-title-line"><b>HTML-редактор</b><span>Вёрстка и предпросмотр</span></span>
+              <span class="crow-topics">HTML · CSS · JavaScript · живой результат</span>
+            </span>
+            <span class="crow-go"><span class="crow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+        </li>
+      </ul>
+
+      <aside class="stage-col" aria-label="Предпросмотр модуля">
+        <div class="preview-card" id="previewCard">
+          <div class="pv-head">
+            <div class="pv-title-wrap">
+              <span class="pv-morph-badge" id="pvBadge" aria-hidden="true">••</span>
+              <div class="pv-title" id="pvTitle">Предпросмотр модуля</div>
+            </div>
+            <span class="pv-sub" id="pvSub">ожидание</span>
+          </div>
+          <div class="pv-viewport">
+            <span class="pv-morph-orb" aria-hidden="true"></span>
+            <div class="pv-scene" id="pvViewport"></div>
+          </div>
+          <div class="pv-info" id="pvInfo">
+            <div class="pv-info-title" id="pvInfoTitle">Выбери модуль слева</div>
+            <p class="pv-info-desc" id="pvInfoDesc">Наведи курсор на любой модуль — покажем живую сцену исполнителя и что внутри.</p>
+          </div>
+          <div class="pv-foot">
+            <button class="btn-ghost is-hidden" id="pvReplay" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4.5V9h-4.5"/></svg>
+              <span>Повторить</span>
+            </button>
+            <a class="btn is-idle" id="pvOpen" href="#modules" tabindex="-1">
+              <span id="pvOpenLab">Выбери модуль</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="how-row" id="how">
+    <div class="how-step">
+      <span class="idx">01</span>
+      <h3>Открой нужный модуль</h3>
+      <p>Каждый исполнитель запускается на отдельной странице без установки программ — прямо в браузере.</p>
+    </div>
+    <div class="how-step">
+      <span class="idx">02</span>
+      <h3>Экспериментируй с кодом</h3>
+      <p>Пиши команды для Черепахи и Робота, меняй поля, проверяй алгоритмы или верстай страницы на HTML.</p>
+    </div>
+    <div class="how-step">
+      <span class="idx">03</span>
+      <h3>Проверяй результат сразу</h3>
+      <p>Смотри шаги выполнения, координаты, закраску клеток и вывод программы в реальном времени.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span><strong>Лаборатория Бипа</strong> · исполнители алгоритмов для 6–11 классов</span>
+    <span>Выбери модуль и экспериментируй</span>
+  </footer>
+</main>
 
 <div class="ov" id="ov" aria-hidden="true">
   <div class="ov-box">
-    <img src="../favicon.svg" alt="">
-    <div class="ov-name" id="ovName"></div>
+    <div class="robot" id="ovRobot" aria-hidden="true"></div>
+    <div class="ov-name" id="ovName">—</div>
     <div class="ov-bar"><span id="ovFill"></span></div>
     <div class="ov-status" id="ovStatus">Бип подключается…</div>
   </div>
 </div>
 
 <script>
+const ROBOT = `<svg viewBox="0 0 120 140" aria-hidden="true">
+  <line x1="60" y1="8" x2="60" y2="26" stroke="#8a93b8" stroke-width="4"/><circle class="ball" cx="60" cy="8" r="7"/>
+  <g class="armL"><rect x="6" y="84" width="14" height="38" rx="7" fill="#8a93b8"/></g>
+  <g class="armR"><rect x="100" y="84" width="14" height="38" rx="7" fill="#8a93b8"/></g>
+  <rect x="26" y="80" width="68" height="50" rx="12" fill="#c9d0ee"/><rect x="44" y="94" width="32" height="20" rx="6" fill="#0f8a52"/>
+  <rect x="18" y="24" width="84" height="60" rx="18" fill="#dfe4f7" stroke="#8a93b8" stroke-width="3"/>
+  <rect x="28" y="36" width="64" height="36" rx="12" fill="#172033"/>
+  <circle class="eye" cx="46" cy="52" r="8"/><circle class="eye" cx="74" cy="52" r="8"/>
+  <path class="brow" d="M36 38 L54 46 M84 38 L66 46" stroke="#ff5c5c" stroke-width="4" stroke-linecap="round"/>
+  <rect class="face-n" x="50" y="62" width="20" height="3" rx="1.5" fill="#5ee0ff"/>
+  <path class="face-s" d="M48 62 Q60 74 72 62" stroke="#42d392" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path class="face-a" d="M48 68 Q60 58 72 68" stroke="#ff5c5c" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g class="steam"><circle cx="16" cy="30" r="7"/><circle cx="104" cy="30" r="7"/><circle cx="24" cy="14" r="5"/><circle cx="96" cy="14" r="5"/></g>
+</svg>`;
+document.getElementById("heroRobot").innerHTML = ROBOT;
+document.getElementById("ovRobot").innerHTML = ROBOT;
+
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* речь Бипа */
-const PHRASES = ["Привет! Я Бип!","Какой модуль откроем?","Черепаха, Робот, Python или HTML?","Выбирай карточку ниже!"];
+/* ---------- речь Бипа ---------- */
+const PHRASES = [
+  "Черепаха, Робот, Python или HTML?",
+  "Наведи на модуль — покажу, как работает.",
+  "Модули 9 и 10 скоро откроются.",
+  "Свободная практика без лишних рамок!"
+];
 const sayEl = document.getElementById("say");
 if (reduceMotion) sayEl.textContent = PHRASES[0];
 else {
@@ -292,60 +858,561 @@ else {
   (function type() {
     const p = PHRASES[pi];
     sayEl.textContent = p.slice(0, ci);
-    let d = del ? 32 : 62;
-    if (!del && ci === p.length) { d = 1900; del = true; }
-    else if (del && ci === 0) { del = false; pi = (pi + 1) % PHRASES.length; d = 420; }
+    let d = del ? 26 : 52;
+    if (!del && ci === p.length) { d = 2200; del = true; }
+    else if (del && ci === 0) { del = false; pi = (pi + 1) % PHRASES.length; d = 360; }
     else ci += del ? -1 : 1;
     setTimeout(type, d);
   })();
 }
 
-/* переход на страницу */
+/* ---------- предпросмотр модулей 6–11 ---------- */
+const PLAY_DELAY = 500;
+let pvTimer = null, playTimer = null, leaveTimer = null, pvRaf = null, currentKey = null;
+const bgLayers = [...document.querySelectorAll(".bg-layer")];
+const pvCard = document.getElementById("previewCard");
+const pvBadge = document.getElementById("pvBadge");
+const pvTitle = document.getElementById("pvTitle");
+const pvSub = document.getElementById("pvSub");
+const pvViewport = document.getElementById("pvViewport");
+const pvInfo = document.getElementById("pvInfo");
+const pvInfoTitle = document.getElementById("pvInfoTitle");
+const pvInfoDesc = document.getElementById("pvInfoDesc");
+const pvReplay = document.getElementById("pvReplay");
+const pvOpen = document.getElementById("pvOpen");
+const pvOpenLab = document.getElementById("pvOpenLab");
+const moduleList = document.getElementById("moduleList");
+const rows = [...document.querySelectorAll(".crow")];
+
+const DEMOS = {
+  "6": {
+    title: "6 класс · Черепаха",
+    sub: "algo/6 · turtle",
+    href: "6.html",
+    name: "Черепаха — 6 класс",
+    btn: "Открыть Черепаху",
+    infoTitle: "Рисование на координатной сетке",
+    infoDesc: "Двигай Черепаху по осям x и y, поворачивай на углы, управляй пером и заливай фигуры.",
+    play(delay = 0) {
+      const O = { x: 52, y: 86, s: 46 };
+      pvViewport.innerHTML = `<div class="pv-turtle-box">
+        <svg viewBox="0 0 138 128" aria-label="Холст черепахи">
+          <g class="t-minor">
+            <path d="M17.5 0V128M29 0V128M40.5 0V128M63.5 0V128M75 0V128M86.5 0V128M109.5 0V128M121 0V128M132.5 0V128"/>
+            <path d="M0 17H138M0 28.5H138M0 51.5H138M0 63H138M0 74.5H138M0 97.5H138M0 109H138M0 120.5H138"/>
+          </g>
+          <g class="t-major"><path d="M6 0V128M98 0V128M0 40H138"/></g>
+          <g class="t-axis" stroke-width="1.5">
+            <line x1="0" y1="86" x2="136" y2="86"/>
+            <line x1="52" y1="128" x2="52" y2="2"/>
+          </g>
+          <polygon class="t-axis-fill" points="137,86 130,82.5 130,89.5"/>
+          <polygon class="t-axis-fill" points="52,1 48.5,8 55.5,8"/>
+          <text class="t-axis-lbl" x="128" y="79">x</text>
+          <text class="t-axis-lbl" x="59" y="10">y</text>
+          <text class="t-zero" x="43" y="96">0</text>
+          <line id="turPx" x1="52" y1="86" x2="52" y2="86" stroke="#e0662a" stroke-width="1.1" stroke-dasharray="3.5 3.5"/>
+          <line id="turPy" x1="52" y1="86" x2="52" y2="86" stroke="#e0662a" stroke-width="1.1" stroke-dasharray="3.5 3.5"/>
+          <circle id="turDx" cx="52" cy="86" r="2.4" fill="#e0662a"/>
+          <circle id="turDy" cx="52" cy="86" r="2.4" fill="#e0662a"/>
+          <polyline id="turTrail" class="t-path" points="52,86"/>
+          <g id="turSprite" transform="translate(52 86) rotate(0)">
+            <g transform="scale(0.84)" fill="#7bd67b" stroke="#1b2435" stroke-width="1.5" stroke-linejoin="round">
+              <ellipse cx="6" cy="7" rx="3.5" ry="2.5"/><ellipse cx="6" cy="-7" rx="3.5" ry="2.5"/>
+              <ellipse cx="-6" cy="7" rx="3.5" ry="2.5"/><ellipse cx="-6" cy="-7" rx="3.5" ry="2.5"/>
+              <ellipse cx="11" cy="0" rx="3.6" ry="3.2"/>
+              <polygon points="-8,-1.8 -14,0 -8,1.8"/>
+              <ellipse cx="0" cy="0" rx="9" ry="7"/>
+              <polygon points="-3,0 0,-3 3,0 0,3" fill="none"/>
+            </g>
+          </g>
+          <g id="turTag" transform="translate(64 62)">
+            <rect class="t-tag-bg" x="0" y="0" width="38" height="14" rx="1"/>
+            <text id="turTagTxt" class="t-tag-txt" x="19" y="10" text-anchor="middle">(0, 0)</text>
+          </g>
+        </svg>
+      </div>`;
+      const tur = pvViewport.querySelector("#turSprite");
+      const trail = pvViewport.querySelector("#turTrail");
+      const turPx = pvViewport.querySelector("#turPx");
+      const turPy = pvViewport.querySelector("#turPy");
+      const turDx = pvViewport.querySelector("#turDx");
+      const turDy = pvViewport.querySelector("#turDy");
+      const turTag = pvViewport.querySelector("#turTag");
+      const turTagTxt = pvViewport.querySelector("#turTagTxt");
+
+      const tPts = [
+        [O.x, O.y, 0, "(0, 0)", 38],
+        [O.x + O.s, O.y, 0, "(100, 0)", 48],
+        [O.x + O.s, O.y - O.s, -90, "(100, 100)", 54],
+        [O.x, O.y - O.s, -180, "(0, 100)", 48],
+        [O.x, O.y, -270, "(0, 0)", 38]
+      ];
+      const apply = (k, t, prevK) => {
+        const a = tPts[prevK], b = tPts[k];
+        const tx = a[0] + (b[0] - a[0]) * t;
+        const ty = a[1] + (b[1] - a[1]) * t;
+        const ang = k === 0 ? 0 : b[2];
+        tur.setAttribute("transform", `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${ang})`);
+        const segs = [];
+        for (let i = 0; i <= prevK; i++) segs.push(`${tPts[i][0]},${tPts[i][1]}`);
+        if (k > 0) segs.push(`${tx.toFixed(1)},${ty.toFixed(1)}`);
+        trail.setAttribute("points", k === 0 ? `${O.x},${O.y}` : segs.join(" "));
+        turPx.setAttribute("x1", tx.toFixed(1)); turPx.setAttribute("y1", ty.toFixed(1));
+        turPx.setAttribute("x2", tx.toFixed(1)); turPx.setAttribute("y2", O.y);
+        turPy.setAttribute("x1", tx.toFixed(1)); turPy.setAttribute("y1", ty.toFixed(1));
+        turPy.setAttribute("x2", O.x); turPy.setAttribute("y2", ty.toFixed(1));
+        turDx.setAttribute("cx", tx.toFixed(1)); turDy.setAttribute("cy", ty.toFixed(1));
+        const tagW = b[4];
+        const tagX = Math.max(4, Math.min(134 - tagW, tx + 10));
+        const tagY = Math.max(4, Math.min(110, ty - 22));
+        turTag.setAttribute("transform", `translate(${tagX.toFixed(1)} ${tagY.toFixed(1)})`);
+        turTag.querySelector("rect").setAttribute("width", tagW);
+        turTagTxt.setAttribute("x", tagW / 2);
+        turTagTxt.textContent = b[3];
+      };
+      let idx = 0;
+      const runMove = () => {
+        if (currentKey !== "6") return;
+        const prev = idx, next = (idx + 1) % tPts.length;
+        idx = next;
+        if (next === 0 || reduceMotion) {
+          apply(next, 1, next);
+          pvTimer = setTimeout(runMove, reduceMotion ? 900 : 1200);
+          return;
+        }
+        const t0 = performance.now(), dur = 340;
+        const frame = now => {
+          if (currentKey !== "6") return;
+          const p = Math.min(1, (now - t0) / dur);
+          const e = 1 - Math.pow(1 - p, 3);
+          apply(next, e, prev);
+          if (p < 1) pvRaf = requestAnimationFrame(frame);
+          else { pvRaf = null; pvTimer = setTimeout(runMove, next === tPts.length - 1 ? 1400 : 520); }
+        };
+        pvRaf = requestAnimationFrame(frame);
+      };
+      apply(0, 1, 0);
+      if (delay > 0) playTimer = setTimeout(runMove, delay);
+      else runMove();
+    }
+  },
+  "7": {
+    title: "7 класс · Робот",
+    sub: "algo/7 · robot",
+    href: "7.html",
+    name: "Робот — 7 класс",
+    btn: "Открыть Робота",
+    infoTitle: "Исполнитель на клетчатом поле",
+    infoDesc: "Веди Робота вдоль стен, закрашивай отмеченные клетки, задавай свои лабиринты и проверяй решение.",
+    play(delay = 0) {
+      pvViewport.innerHTML = `<div class="pv-robot-box">
+        <svg viewBox="0 0 138 128" aria-label="Поле робота">
+          <rect class="r-cell-bg" x="24" y="20" width="102" height="102"/>
+          <text class="r-num" x="41" y="14">1</text>
+          <text class="r-num" x="75" y="14">2</text>
+          <text class="r-num" x="109" y="14">3</text>
+          <text class="r-num" x="13" y="40">1</text>
+          <text class="r-num" x="13" y="74">2</text>
+          <text class="r-num" x="13" y="108">3</text>
+          <path class="r-grid" d="M24 20H126M24 54H126M24 88H126M24 122H126M24 20V122M58 20V122M92 20V122M126 20V122"/>
+          <rect class="r-cell-dot" id="rd1" x="70.75" y="32.75" width="8.5" height="8.5"/>
+          <rect class="r-cell-dot" id="rd2" x="70.75" y="66.75" width="8.5" height="8.5"/>
+          <rect class="r-cell-dot" id="rd3" x="104.75" y="66.75" width="8.5" height="8.5"/>
+          <rect class="r-cell-fill" id="rf1" x="58" y="20" width="34" height="34"/>
+          <rect class="r-cell-fill" id="rf2" x="58" y="54" width="34" height="34"/>
+          <rect class="r-cell-fill" id="rf3" x="92" y="54" width="34" height="34"/>
+          <path class="r-wall" stroke-width="3" stroke-linecap="square" d="M24 54H58M92 20V54M58 88H92"/>
+          <rect class="r-end" x="96.5" y="92.5" width="4.5" height="4.5"/>
+          <g id="robSprite" transform="translate(41 37)">
+            <g id="robRot" transform="rotate(90)">
+              <g transform="scale(0.22)">
+                <path d="M-18 -56 A 26 26 0 0 1 18 -56" fill="none" stroke="#2f3437" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M-11 -45 A 16 16 0 0 1 11 -45" fill="none" stroke="#2f3437" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="0" cy="4" r="50" fill="#78a2ab" stroke="#2f3437" stroke-width="7"/>
+                <circle cx="0" cy="4" r="39" fill="#dae6ec" stroke="#2f3437" stroke-width="5.5"/>
+                <path d="M-38 -2 L-16 -2 Q-11 -2 -8 4 Q-5 10 0 10 Q5 10 8 4 Q11 -2 16 -2 L38 -2" fill="none" stroke="#2f3437" stroke-width="5.5" stroke-linejoin="round"/>
+                <circle cx="0" cy="-12" r="9.5" fill="#6f97a0" stroke="#2f3437" stroke-width="5"/>
+                <path d="M-13 41 V26 A 13 13 0 0 1 13 26 V41" fill="#6f97a0" stroke="#2f3437" stroke-width="5.5"/>
+                <circle cx="0" cy="28" r="5" fill="#eef4f7" stroke="#2f3437" stroke-width="4"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>`;
+      const rob = pvViewport.querySelector("#robSprite");
+      const robRot = pvViewport.querySelector("#robRot");
+      const fills = [pvViewport.querySelector("#rf1"), pvViewport.querySelector("#rf2"), pvViewport.querySelector("#rf3")];
+      const dots = [pvViewport.querySelector("#rd1"), pvViewport.querySelector("#rd2"), pvViewport.querySelector("#rd3")];
+      const rPts = [[41,37,90,0],[75,37,90,1],[75,71,180,2],[109,71,90,3],[109,105,180,3]];
+      const apply = (k, t, prevK) => {
+        const ra = rPts[prevK], rb = rPts[k];
+        const rx = ra[0] + (rb[0] - ra[0]) * t;
+        const ry = ra[1] + (rb[1] - ra[1]) * t;
+        rob.setAttribute("transform", `translate(${rx.toFixed(1)} ${ry.toFixed(1)})`);
+        robRot.setAttribute("transform", `rotate(${rb[2]})`);
+        const fc = t > 0.72 ? rb[3] : ra[3];
+        fills.forEach((f, i) => f.classList.toggle("is-on", i < fc));
+        dots.forEach((d, i) => d.classList.toggle("is-off", i < fc));
+      };
+      let idx = 0;
+      const runMove = () => {
+        if (currentKey !== "7") return;
+        const prev = idx, next = (idx + 1) % rPts.length;
+        idx = next;
+        if (next === 0 || reduceMotion) {
+          apply(next, 1, next);
+          pvTimer = setTimeout(runMove, reduceMotion ? 900 : 1200);
+          return;
+        }
+        const t0 = performance.now(), dur = 320;
+        const frame = now => {
+          if (currentKey !== "7") return;
+          const p = Math.min(1, (now - t0) / dur);
+          const e = 1 - Math.pow(1 - p, 3);
+          apply(next, e, prev);
+          if (p < 1) pvRaf = requestAnimationFrame(frame);
+          else { pvRaf = null; pvTimer = setTimeout(runMove, next === rPts.length - 1 ? 1400 : 520); }
+        };
+        pvRaf = requestAnimationFrame(frame);
+      };
+      apply(0, 1, 0);
+      if (delay > 0) playTimer = setTimeout(runMove, delay);
+      else runMove();
+    }
+  },
+  "8": {
+    title: "8 класс · Python-редактор",
+    sub: "algo/8 · python",
+    href: "8.html",
+    name: "Python — 8 класс",
+    btn: "Открыть редактор Python",
+    infoTitle: "Свободный код на Python",
+    infoDesc: "Редактор с подсветкой синтаксиса, вводом данных и мгновенным выводом результата в консоль.",
+    play(delay = 0) {
+      pvViewport.innerHTML = `<div class="pv-console"><div class="pv-con-top"><span>вывод</span><span>python</span></div><div class="pv-con-body" id="p8Out"><span class="dim">Считаем сумму от 1 до 4…</span>\n</div></div>`;
+      const out = pvViewport.querySelector("#p8Out");
+      let i = 1, s = 0, phase = 1;
+      const tick = () => {
+        if (currentKey !== "8") return;
+        if (phase === 0) {
+          out.innerHTML = '<span class="dim">Считаем сумму от 1 до 4…</span>\n';
+          phase = 1;
+          pvTimer = setTimeout(tick, reduceMotion ? 40 : 520);
+        } else if (i <= 4) {
+          s += i;
+          out.innerHTML += `<span class="num">${i}</span> → <span class="num">${s}</span>\n`;
+          i++;
+          pvTimer = setTimeout(tick, reduceMotion ? 40 : 620);
+        } else {
+          out.innerHTML += `<span class="ok">Сумма: ${s}</span>`;
+          pvTimer = setTimeout(() => { if (currentKey === "8") { i = 1; s = 0; phase = 0; tick(); } }, 2200);
+        }
+      };
+      if (delay > 0) playTimer = setTimeout(tick, delay);
+      else { phase = 0; tick(); }
+    }
+  },
+  "9": {
+    title: "9 класс · Строки",
+    sub: "в разработке",
+    wip: true,
+    btn: "В разработке",
+    infoTitle: "В разработке · модуль работы со строками",
+    infoDesc: "Здесь появятся задачи и песочница по индексам, срезам, замене и разбору текста на Python.",
+    play(delay = 0) {
+      const word = "ПРИВЕТ";
+      pvViewport.innerHTML = `<div class="pv-str-wrap">
+        <div class="pv-str-row">${word.split("").map((ch, i) => `<div class="pv-ch" data-i="${i}"><span class="pv-ch-box">${ch}</span><small>${i}</small></div>`).join("")}</div>
+        <div class="pv-str-out" id="p9Out">s = "ПРИВЕТ"</div>
+      </div>`;
+      const boxes = [...pvViewport.querySelectorAll(".pv-ch")];
+      const out = pvViewport.querySelector("#p9Out");
+      const seq = [
+        { hits: [0], text: 's[0] → "П"' },
+        { hits: [1, 2, 3], text: 's[1:4] → "РИВ"' },
+        { hits: [5], text: 's[-1] → "Т"' },
+        { hits: [0, 1, 2, 3, 4, 5], text: 'len(s) → 6' }
+      ];
+      let k = 0;
+      const tick = () => {
+        if (currentKey !== "9") return;
+        const st = seq[k];
+        boxes.forEach((b, i) => b.classList.toggle("hit", st.hits.includes(i)));
+        out.textContent = st.text;
+        k = (k + 1) % seq.length;
+        pvTimer = setTimeout(tick, reduceMotion ? 40 : 1200);
+      };
+      if (delay > 0) playTimer = setTimeout(tick, delay);
+      else tick();
+    }
+  },
+  "10": {
+    title: "10 класс · Массивы",
+    sub: "в разработке",
+    wip: true,
+    btn: "В разработке",
+    infoTitle: "В разработке · модуль работы с массивами",
+    infoDesc: "Здесь будут списки чисел, поиск максимума и минимума, фильтрация и наглядная визуализация.",
+    play(delay = 0) {
+      const vals = [18, 42, 27, 64, 35, 51];
+      pvViewport.innerHTML = `<div class="pv-arr-wrap">
+        <div class="pv-bars">${vals.map((v, i) => `<div class="pv-bar-item" data-i="${i}"><div class="pv-bar" style="height:${Math.round(v * 1.45)}px"></div><span class="pv-bar-idx">${v}</span></div>`).join("")}</div>
+        <div class="pv-arr-note" id="p10Note">Ищем максимум в списке…</div>
+      </div>`;
+      const items = [...pvViewport.querySelectorAll(".pv-bar-item")];
+      const note = pvViewport.querySelector("#p10Note");
+      let i = 0, best = 0;
+      const tick = () => {
+        if (currentKey !== "10") return;
+        if (i < vals.length) {
+          if (vals[i] >= vals[best]) best = i;
+          items.forEach((el, idx) => {
+            el.classList.toggle("scan", idx === i);
+            el.classList.toggle("best", idx === best && idx <= i);
+          });
+          note.textContent = `a[${i}] = ${vals[i]} · max = ${vals[best]}`;
+          i++;
+          pvTimer = setTimeout(tick, reduceMotion ? 40 : 620);
+        } else {
+          items.forEach((el, idx) => {
+            el.classList.remove("scan");
+            el.classList.toggle("best", idx === best);
+          });
+          note.textContent = `Максимум найден: ${vals[best]}`;
+          pvTimer = setTimeout(() => { if (currentKey === "10") { i = 0; best = 0; tick(); } }, 2000);
+        }
+      };
+      if (delay > 0) playTimer = setTimeout(tick, delay);
+      else tick();
+    }
+  },
+  "11": {
+    title: "11 класс · HTML-редактор",
+    sub: "algo/11 · html / css / js",
+    href: "11.html",
+    name: "HTML-редактор — 11 класс",
+    btn: "Открыть HTML-редактор",
+    infoTitle: "Живая вёрстка веб-страниц",
+    infoDesc: "Пиши HTML, CSS и JavaScript слева и сразу наблюдай готовую страницу в правом окне.",
+    play(delay = 0) {
+      pvViewport.innerHTML = `<div class="pv-html-split">
+        <div class="pv-html-code"><span class="tag">&lt;h1&gt;</span>Привет!<span class="tag">&lt;/h1&gt;</span>
+<span class="tag">&lt;p&gt;</span>Мой сайт<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;button</span> <span class="attr">class</span>=<span class="str">"btn"</span><span class="tag">&gt;</span>
+  Открыть
+<span class="tag">&lt;/button&gt;</span></div>
+        <div class="pv-html-view">
+          <h4 id="h11Title">Привет!</h4>
+          <p>Мой сайт готов к запуску</p>
+          <span class="pv-html-btn" id="h11Btn">Открыть</span>
+        </div>
+      </div>`;
+      const btn = pvViewport.querySelector("#h11Btn");
+      const h = pvViewport.querySelector("#h11Title");
+      const palette = [
+        { bg: "#be185d", title: "Привет!" },
+        { bg: "#2563eb", title: "Готово!" },
+        { bg: "#0f8a52", title: "Работает!" }
+      ];
+      let k = 0;
+      const tick = () => {
+        if (currentKey !== "11") return;
+        k = (k + 1) % palette.length;
+        btn.style.backgroundColor = palette[k].bg;
+        btn.classList.add("pulse");
+        h.textContent = palette[k].title;
+        setTimeout(() => btn.classList.remove("pulse"), 220);
+        pvTimer = setTimeout(tick, reduceMotion ? 40 : 1250);
+      };
+      if (delay > 0) playTimer = setTimeout(tick, delay);
+      else tick();
+    }
+  }
+};
+
+function animateEnter(el) {
+  if (reduceMotion) return;
+  el.classList.remove("is-entering");
+  void el.offsetWidth;
+  el.classList.add("is-entering");
+}
+
+function setBgLayer(k) {
+  bgLayers.forEach(l => l.classList.toggle("is-active", l.dataset.k === k));
+}
+
+function showIdle() {
+  clearTimeout(pvTimer);
+  clearTimeout(playTimer);
+  clearTimeout(leaveTimer);
+  if (pvRaf !== null) { cancelAnimationFrame(pvRaf); pvRaf = null; }
+  currentKey = null;
+  moduleList.classList.remove("has-active");
+  rows.forEach(r => r.classList.remove("is-active"));
+  setBgLayer(null);
+  pvCard.removeAttribute("data-k");
+  pvBadge.textContent = "••";
+  pvTitle.textContent = "Предпросмотр модуля";
+  pvSub.textContent = "ожидание";
+  pvViewport.innerHTML = `<div class="pv-idle">
+    <div class="pv-idle-stage" aria-hidden="true">
+      <span class="pv-idle-ring"></span>
+      <span class="pv-idle-ring-inner"></span>
+      <div class="robot pv-idle-bot">${ROBOT}</div>
+    </div>
+    <div class="pv-idle-hint">Наведи на модуль слева</div>
+  </div>`;
+  animateEnter(pvViewport);
+  pvInfoTitle.textContent = "Выбери модуль слева";
+  pvInfoDesc.textContent = "Наведи курсор на любой модуль — покажем живую сцену исполнителя и что внутри.";
+  animateEnter(pvInfo);
+  pvReplay.classList.add("is-hidden");
+  pvOpen.classList.add("is-idle");
+  pvOpen.classList.remove("is-disabled");
+  pvOpen.setAttribute("href", "#modules");
+  pvOpen.setAttribute("tabindex", "-1");
+  pvOpen.removeAttribute("aria-disabled");
+  pvOpenLab.textContent = "Выбери модуль";
+}
+
+function activateModule(k) {
+  const d = DEMOS[k];
+  if (!d) return;
+  clearTimeout(leaveTimer);
+  if (currentKey === k) return;
+  clearTimeout(pvTimer);
+  clearTimeout(playTimer);
+  if (pvRaf !== null) { cancelAnimationFrame(pvRaf); pvRaf = null; }
+  currentKey = k;
+
+  moduleList.classList.add("has-active");
+  rows.forEach(r => r.classList.toggle("is-active", r.dataset.k === k));
+  setBgLayer(k);
+
+  pvCard.dataset.k = k;
+  pvBadge.textContent = k;
+  pvTitle.textContent = d.title;
+  pvSub.textContent = d.sub;
+  pvInfoTitle.textContent = d.infoTitle;
+  pvInfoDesc.textContent = d.infoDesc;
+  animateEnter(pvInfo);
+
+  pvReplay.classList.remove("is-hidden");
+  pvOpen.classList.remove("is-idle");
+  if (d.wip) {
+    pvOpen.classList.add("is-disabled");
+    pvOpen.setAttribute("href", "#modules");
+    pvOpen.setAttribute("tabindex", "-1");
+    pvOpen.setAttribute("aria-disabled", "true");
+    pvOpen.removeAttribute("data-name");
+  } else {
+    pvOpen.classList.remove("is-disabled");
+    pvOpen.setAttribute("href", d.href);
+    pvOpen.dataset.name = d.name;
+    pvOpen.removeAttribute("tabindex");
+    pvOpen.removeAttribute("aria-disabled");
+  }
+  pvOpenLab.textContent = d.btn;
+
+  d.play(reduceMotion ? 0 : PLAY_DELAY);
+  animateEnter(pvViewport);
+}
+
+function scheduleIdle() {
+  clearTimeout(leaveTimer);
+  if (currentKey !== null) leaveTimer = setTimeout(showIdle, 160);
+}
+
+rows.forEach(r => {
+  r.addEventListener("mouseenter", () => activateModule(r.dataset.k));
+  r.addEventListener("focus", () => activateModule(r.dataset.k));
+});
+
+moduleList.addEventListener("mouseleave", scheduleIdle);
+pvCard.addEventListener("mouseenter", () => clearTimeout(leaveTimer));
+pvCard.addEventListener("mouseleave", scheduleIdle);
+
+document.getElementById("modules").addEventListener("focusout", e => {
+  const next = e.relatedTarget;
+  if (!next || (!moduleList.contains(next) && !pvCard.contains(next))) scheduleIdle();
+});
+
+pvReplay.addEventListener("click", () => {
+  if (!currentKey || !DEMOS[currentKey]) return;
+  clearTimeout(pvTimer);
+  clearTimeout(playTimer);
+  if (pvRaf !== null) { cancelAnimationFrame(pvRaf); pvRaf = null; }
+  DEMOS[currentKey].play(0);
+});
+
+showIdle();
+
+/* ---------- плавный переход ---------- */
 const ov = document.getElementById("ov"), ovName = document.getElementById("ovName"),
       ovFill = document.getElementById("ovFill"), ovStatus = document.getElementById("ovStatus");
 let launching = false;
-function launch(el, name, stages) {
-  return e => {
+function launchTo(href, title, stages) {
+  if (launching || !href) return;
+  launching = true;
+  ov.classList.add("show"); ov.setAttribute("aria-hidden", "false");
+  ovName.textContent = title;
+  let i = 0;
+  (function next() {
+    if (i < stages.length) {
+      ovStatus.textContent = stages[i];
+      ovFill.style.width = ((i + 1) / stages.length) * 100 + "%";
+      i++; setTimeout(next, reduceMotion ? 40 : 65);
+    } else setTimeout(() => { location.href = href; }, reduceMotion ? 20 : 50);
+  })();
+}
+
+document.querySelectorAll(".crow, #pvOpen").forEach(el => {
+  el.addEventListener("click", e => {
+    const href = el.getAttribute("href");
+    if (el.classList.contains("is-wip") || !href || href === "#modules" || (el.id === "pvOpen" && (!currentKey || el.classList.contains("is-idle") || (DEMOS[currentKey] && DEMOS[currentKey].wip)))) {
+      e.preventDefault();
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
-    if (launching) return;
-    launching = true;
-    ov.classList.add("show"); ov.setAttribute("aria-hidden", "false");
-    ovName.textContent = name(el);
-    let i = 0;
-    (function next() {
-      if (i < stages.length) {
-        ovStatus.textContent = stages[i];
-        ovFill.style.width = ((i + 1) / stages.length) * 100 + "%";
-        i++; setTimeout(next, reduceMotion ? 60 : 50);
-      } else setTimeout(() => { location.href = el.getAttribute("href"); }, reduceMotion ? 30 : 50);
-    })();
-  };
-}
-document.querySelectorAll(".card").forEach(c => c.addEventListener("click",
-  launch(c, el => el.dataset.name, ["Бип подключается…","Загружает команды…","Проверяет поле…","Поехали!"])));
-document.querySelectorAll("[data-home]").forEach(a => a.addEventListener("click",
-  launch(a, () => "Возвращаемся ко всем курсам", ["Бип собирает модули…","Заводит моторчик…","Едем домой!"])));
-
-/* светлая / тёмная тема (тот же ключ bip-theme, что и на остальных страницах) */
-(function(){
-  const root = document.documentElement, btn = document.getElementById("themeBtn");
-  function apply(t){ root.setAttribute("data-theme", t); const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#141728" : "#f3f6ff"; }
-  apply(root.getAttribute("data-theme") || "light");
-  btn.addEventListener("click", () => {
-    const t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    apply(t);
-    try { localStorage.setItem("bip-theme", t); } catch (e) {}
+    launchTo(href, el.dataset.name || "Открываем модуль", ["Бип подключается…", "Загружаем поле…", "Открываем!"]);
   });
-  addEventListener("storage", e => { if (e.key === "bip-theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue); });
-})();
+});
 
-/* возврат кнопкой «Назад» */
+document.querySelectorAll("[data-home]").forEach(a => {
+  a.addEventListener("click", e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    launchTo(a.getAttribute("href"), "Возвращаемся на главную", ["Бип собирает модули…", "Заводит моторчик…", "Открываем!"]);
+  });
+});
+
 addEventListener("pageshow", () => {
   launching = false;
   ov.classList.remove("show"); ov.setAttribute("aria-hidden", "true");
   ovFill.style.width = "0"; ovStatus.textContent = "Бип подключается…";
 });
+
+/* ---------- светлая / тёмная тема ---------- */
+(function(){
+  const root = document.documentElement, btn = document.getElementById("themeBtn");
+  function apply(t){
+    root.setAttribute("data-theme", t);
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = t === "dark" ? "#0f141e" : "#e7ebf2";
+  }
+  apply(root.getAttribute("data-theme") || "light");
+  btn.addEventListener("click", () => {
+    const t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.classList.add("theme-anim"); apply(t);
+    try { localStorage.setItem("bip-theme", t); } catch (e) {}
+    setTimeout(() => root.classList.remove("theme-anim"), 400);
+  });
+  addEventListener("storage", e => {
+    if (e.key === "bip-theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+  });
+})();
 </script>
 </body>
 </html>

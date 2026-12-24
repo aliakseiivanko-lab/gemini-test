@@ -100,10 +100,10 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;transition:backgr
 .navbtn:hover:not(:disabled){background:var(--surface-soft);border-color:var(--line-strong)}
 .navbtn:disabled{opacity:.3;cursor:not-allowed}
 
-.home-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:10px;white-space:nowrap;background:transparent;border:1px solid transparent;color:var(--muted);font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;transition:background-color .16s ease,color .16s ease}
-.home-btn svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.home-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;white-space:nowrap;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));color:var(--accent);font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+.home-btn svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .home-btn .arr{margin-right:-2px;transition:transform .16s ease}
-.home-btn:hover,.home-btn:focus-visible{background:var(--surface-soft);color:var(--text);outline:none}
+.home-btn:hover,.home-btn:focus-visible{background:var(--accent);border-color:var(--accent);color:var(--accent-t);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 28%,transparent);outline:none}
 .home-btn:hover .arr{transform:translateX(-3px)}
 
 .theme-btn{flex:none;width:40px;height:40px;border-radius:10px;cursor:pointer;display:grid;place-items:center;padding:0;background:transparent;border:1px solid var(--line);color:var(--muted)}
@@ -447,6 +447,8 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
 
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .row .btn{flex:1 1 160px;width:auto;min-width:0}
+#go:not([data-ok])::after,#play::after{content:"F9";margin-left:8px;padding:1px 6px;border-radius:5px;border:1px solid currentColor;font-family:var(--mono);font-size:11px;font-weight:600;line-height:1.35;opacity:.68;vertical-align:middle}
+@media (max-width:520px){#go::after,#play::after{display:none}}
 
 /* демонстрация без кода: поле по центру */
 #lesson .work.field-stage{grid-template-columns:minmax(0,1fr);justify-items:center}
@@ -545,13 +547,14 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
 @media (max-width:520px){
   body:has(#menu:not(.hide)) main{padding:14px 16px 32px}
   .result-grid,.sf,#panel .ctl.demo-ctl{grid-template-columns:1fr}
-  .home-btn{padding:0 8px}.home-btn span{display:none}
+  .home-btn{padding:0 12px}
   .menu-brand small{display:none}
   .cat{grid-template-columns:22px minmax(0,1fr) auto;padding:14px 6px;gap:10px}
   .preview-card{padding:16px}
   .preview-stage{min-height:160px;padding:14px 10px}
 }
 @media (max-width:440px){.step-count{display:none}}
+@media (max-width:360px){.home-btn{padding:0 9px}.home-btn span{display:none}}
 @media (max-width:899px){
   .menu-layout{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:24px}
   .menu-right{position:static}
@@ -1546,7 +1549,7 @@ function demoScreen(s,p){
    <div class="demo-tabs" id="demoTabs">${runs.map((r,k)=>`<button type="button" data-c="${k}" class="${k===0?'on':''}">Поле ${k+1}: ${esc(r.cs.label)}</button>`).join('')}</div>
    <div class="code"><pre>${s.code.split('\n').map(l=>`<span class="ln">${esc(l)||' '}</span>`).join('')}</pre></div>
    <div class="why" id="why" aria-live="polite">Нажми «Следующий шаг» для поля 1, потом переключись на поле 2.</div>
-   <div class="ctl demo-ctl"><button class="btn demo-btn demo-step" id="one" type="button"><span class="demo-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h12M13 7l5 5-5 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="demo-label">Следующий шаг</span></button><button class="btn demo-btn demo-run" id="play" type="button" data-state="run"><span class="demo-ico" aria-hidden="true"><svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5.3v13.4a.7.7 0 0 0 1.07.6l10.1-6.7a.7.7 0 0 0 0-1.2L9.07 4.7A.7.7 0 0 0 8 5.3z" fill="currentColor"/></svg><svg class="ico-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/></svg><svg class="ico-replay" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4.5V9h-4.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="demo-label">Выполнить программу</span></button></div>`;
+   <div class="ctl demo-ctl"><button class="btn demo-btn demo-step" id="one" type="button"><span class="demo-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h12M13 7l5 5-5 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="demo-label">Следующий шаг</span></button><button class="btn demo-btn demo-run" id="play" type="button" data-state="run" title="Выполнить программу (F9)" aria-keyshortcuts="F9"><span class="demo-ico" aria-hidden="true"><svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5.3v13.4a.7.7 0 0 0 1.07.6l10.1-6.7a.7.7 0 0 0 0-1.2L9.07 4.7A.7.7 0 0 0 8 5.3z" fill="currentColor"/></svg><svg class="ico-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/></svg><svg class="ico-replay" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4.5V9h-4.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="demo-label">Выполнить программу</span></button></div>`;
   }
   const is3=runs.length>=3;
   hr+=`<div class="cases compact demo-cases${is3?' cases-3':''}">${runs.map((r,k)=>`<div class="case-row${k===0?' is-active':''}" data-dc="${k}"><div class="case-head"><span class="case-num">Поле ${k+1}</span><b>${esc(r.cs.label)}</b><span class="case-st" id="dcst${k}">${k===0?'выбрано':''}</span></div><div class="ba"><div><div class="lab">Было</div>${fieldHTML(r.first)}</div><div><div class="lab">Сейчас</div><div id="dfield${k}">${fieldHTML(r.first)}</div></div></div></div>`).join('')}</div>`;
@@ -1582,7 +1585,7 @@ function demoScreen(s,p){
  if(s.code){
   hl+=`<div class="lab">Пошаговое выполнение: выделена текущая строка программы</div><div class="code"><pre>${s.code.split('\n').map(l=>`<span class="ln">${esc(l)||' '}</span>`).join('')}</pre></div>
   <div class="why" id="why" aria-live="polite">Предположи, каким будет результат, а затем проверь по шагам.</div>
-  <div class="ctl demo-ctl"><button class="btn demo-btn demo-step" id="one" type="button"><span class="demo-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h12M13 7l5 5-5 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="demo-label">Следующий шаг</span></button><button class="btn demo-btn demo-run" id="play" type="button" data-state="run"><span class="demo-ico" aria-hidden="true"><svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5.3v13.4a.7.7 0 0 0 1.07.6l10.1-6.7a.7.7 0 0 0 0-1.2L9.07 4.7A.7.7 0 0 0 8 5.3z" fill="currentColor"/></svg><svg class="ico-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/></svg><svg class="ico-replay" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4.5V9h-4.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="demo-label">Выполнить программу</span></button></div>`;
+  <div class="ctl demo-ctl"><button class="btn demo-btn demo-step" id="one" type="button"><span class="demo-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h12M13 7l5 5-5 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="demo-label">Следующий шаг</span></button><button class="btn demo-btn demo-run" id="play" type="button" data-state="run" title="Выполнить программу (F9)" aria-keyshortcuts="F9"><span class="demo-ico" aria-hidden="true"><svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5.3v13.4a.7.7 0 0 0 1.07.6l10.1-6.7a.7.7 0 0 0 0-1.2L9.07 4.7A.7.7 0 0 0 8 5.3z" fill="currentColor"/></svg><svg class="ico-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/></svg><svg class="ico-replay" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4.5V9h-4.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="demo-label">Выполнить программу</span></button></div>`;
   if(prints)hl+='<div class="lab">Что печатается</div><div class="out"><pre id="dout"> </pre></div>'}
  if(moves)hr+=`<div class="ba"><div><div class="lab">Было</div>${fieldHTML(first)}</div><div><div class="lab">Сейчас</div><div id="field">${fieldHTML(first)}</div></div></div>`;
  else if(s.map)hr+='<div class="lab">Поле</div>'+fieldHTML(first);
@@ -2844,7 +2847,7 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
  <div class="lab">Что получилось</div><div class="out" id="con"><pre> </pre></div>
  ${isFinal?'':'<div class="hint-bar hide" id="hintBar"><button type="button" class="hint-btn" id="hintBtn">💡 Подсказка</button><button type="button" class="hint-btn hide" id="hintMoreBtn">Показать следующую</button></div><div class="hint-box hide" id="hintBox"></div>'}
  </div></div></div>
- <div class="row"><button class="btn sec hide" id="rerun" type="button">↻ Запустить ещё раз</button><button class="btn" id="go">Запустить ▶</button></div>`;
+ <div class="row"><button class="btn sec hide" id="rerun" type="button">↻ Запустить ещё раз</button><button class="btn" id="go" title="Запустить (F9)" aria-keyshortcuts="F9">Запустить ▶</button></div>`;
  const ed=$('#ed'),edHl=$('#edHl');
  const dk=LV+':'+step;
  let curMarks=[];
@@ -3368,6 +3371,16 @@ addEventListener("pageshow",()=>{
  }));
  addEventListener("storage",e=>{if(e.key==="bip-theme"&&(e.newValue==="dark"||e.newValue==="light"))apply(e.newValue)});
 })();
+/* ---------- горячая клавиша запуска F9 ---------- */
+document.addEventListener('keydown',e=>{
+ if(e.key!=='F9'||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.repeat)return;
+ const les=$('#lesson');
+ if(!les||les.classList.contains('hide'))return;
+ if(e.target&&e.target.tagName==='INPUT')return;
+ const go=$('#go'),play=$('#play');
+ if(go&&!go.disabled){e.preventDefault();go.click();return}
+ if(play&&!play.disabled){e.preventDefault();play.click();return}
+});
 </script>
 </body>
 </html>
