@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Редактор заданий</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6ff;--p:#fff;--i:#1d2233;--e:#aab4d8;--a:#ff7a1a}
+@media(prefers-color-scheme:dark){:root{--bg:#141728;--p:#1d2140;--i:#eef0fa;--e:#464d7a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--i);font:15px/1.45 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--e)}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--p);border:1px solid var(--e);border-radius:6px;padding:7px 10px}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--a)}
+main{display:grid;grid-template-columns:260px 1fr;gap:12px;padding:12px}
+#list{max-height:80vh;overflow:auto}#list h4{margin:12px 0 4px}
+#list button{display:block;width:100%;text-align:left;margin:2px 0}#list .on{border-color:var(--a);border-width:2px}
+label{display:block;margin-bottom:12px;font-weight:600}
+label>*{display:block;width:100%;margin-top:4px;font-weight:400}
+textarea{font:14px/1.4 Consolas,monospace;resize:vertical;tab-size:4}
+@media(max-width:700px){main{grid-template-columns:1fr}#list{max-height:35vh}}
+.ac{position:absolute;z-index:9;max-height:230px;overflow:auto;width:min(440px,92vw);background:var(--p);border:2px solid var(--a);border-radius:6px}
+.ac div{padding:5px 8px;cursor:pointer}.ac .on{background:var(--a);color:#000}.ac small{display:block}
+#list button.bad{color:#c62828}.err{color:#c62828;white-space:pre-wrap;font:13px/1.35 Consolas,monospace;margin:-6px 0 12px}#er{color:#c62828;font-weight:600}
+</style></head><body>
+<header><button id="open">Открыть файл</button><button id="save" disabled>Сохранить</button>
+<button id="bak" disabled>Скачать оригинал</button><button id="add" disabled>Добавить задание</button><button id="del" disabled>Удалить</button>
+<span id="st">Откройте 6.html, 8–11.html или tasks.js (7 класс)</span><span id="er"></span>
+<input type="file" id="file" accept=".html,.js" hidden></header>
+<main><nav id="list"></nav><section id="form"></section></main>
+<script>
+/*core*/
+const unesc=s=>s.replace(/\\([\s\S])/g,(_,c)=>({n:'\n',t:'\t',r:'\r'}[c]||c));
+const esc=s=>s.replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$\{/g,'\\${');
+const STR="('(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\]|\\\\[\\s\\S])*`)";
+function parseJs(D){
+ const src=D.src, turtle=src.includes("{n:'Первая линия'")||!src.includes('function Tk(');
+ const re=new RegExp(turtle?`\\{n:${STR},\\s*x:${STR},\\s*s:${STR}\\s*\\}`
+  :`Tk\\(${STR},${STR},${STR},${STR},${STR},([\\s\\S]*?)\\)(?=,?[ \\t]*\\r?\\n(?:Tk\\(|\\]\\]))`,'g');
+ const groups=[...src.matchAll(turtle?/\{n:'([^'\n]*)',\s*k:/g:/^\['([^'\n]*)',\[/gm)];
+ const names=turtle?['Название','Условие','Эталонный код (по нему строится образец)']
+  :['Название','Режим (z — заполнить пропуски, пусто — обычный)','Условие','Стартовый код','Подсказка','Проверки: [описание, функция]'];
+ D.type='js';D.turtle=turtle;D.tasks=[];re.lastIndex=src.indexOf('CATS=[');
+ for(let m;(m=re.exec(src));){
+  let at=m.index;
+  const fields=m.slice(1).map((lit,i)=>{
+   at=src.indexOf(lit,at);const start=at;at+=lit.length;
+   const q=lit[0]==="'"||lit[0]==='`'?lit[0]:'';
+   const v=q?unesc(lit.slice(1,-1)):lit.replace(/\r\n/g,'\n');
+   return{title:names[i],start,end:at,q,v,old:v};
+  });
+  D.tasks.push({a:m.index,b:m.index+m[0].length,fields,g:groups.filter(x=>x.index<m.index).pop()?.[1]||''});
+ }
+ if(!D.tasks.length)throw Error('Задания не найдены');
+ return D;
+}
+function lit(f,nl){
+ if(!f.q){
+  try{new Function('return ['+f.v+']')}catch(e){throw Error('Ошибка в проверках: '+e.message)}
+  return f.v.replace(/\n/g,nl);
+ }
+ let s=f.v.replace(/\\/g,'\\\\').replace(/\n/g,'\\n');
+ s=f.q==="'"?s.replace(/'/g,"\\'"):s.replace(/`/g,'\\`').replace(/\$\{/g,'\\${');
+ return f.q+s+f.q;
+}
+function parse(src){
+ const nl=src.includes('\r\n')?'\r\n':'\n', D={src,nl,cats:[]};
+ if(/CATS=\[/.test(src)&&!src.includes('const P=(n,k,txt)'))return parseJs(D);
+ const at=src.indexOf('const CATS=[');
+ if(at>=0){
+  const re=/P\('((?:[^'\\\n]|\\.)*)','(?:[^'\\\n]|\\.)*',`((?:[^`\\]|\\[\s\S])*)`\)/g;re.lastIndex=at;
+  for(let m;(m=re.exec(src));){
+   const start=m.index+m[0].length-2-m[2].length;
+   const lines=m[2].split(nl).map(raw=>raw.includes('‖')?{f:unesc(raw).split('‖')}:{raw});
+   D.cats.push({name:m[1],start,end:start+m[2].length,lines});
+  }
+  const n=D.cats.length&&D.cats[0].lines.find(l=>l.f).f.length;
+  if(n!==5&&n!==7)throw Error('Формат заданий в этом файле не поддерживается');
+  D.type=n;return D;
+ }
+ const s=src.indexOf('String.raw`'),e=src.lastIndexOf('`');
+ if(s<0)throw Error('Задания не найдены. Откройте 6.html, 8–11.html или tasks.js');
+ D.type='py';D.start=s+11;D.end=e;
+ D.parts=src.slice(D.start,e).replace(/\r\n/g,'\n').split(/^(?=def |\w+[ \t]*=)/m).map(t=>({t}));
+ return D;
+}
+function build(D){
+ if(D.type==='js'){
+  let out=D.src;
+  D.tasks.flatMap(t=>t.fields).filter(f=>f.v!==f.old).sort((a,b)=>b.start-a.start)
+   .forEach(f=>out=out.slice(0,f.start)+lit(f,D.nl)+out.slice(f.end));
+  return out;
+ }
+ if(D.type==='py'){
+  const body=D.parts.map(p=>p.t).join('');
+  if(/`|\$\{/.test(body))throw Error('В tasks.js нельзя использовать ` и ${');
+  return D.src.slice(0,D.start)+body.replace(/\n/g,D.nl)+D.src.slice(D.end);
+ }
+ let out='',pos=0;
+ for(const c of D.cats){
+  out+=D.src.slice(pos,c.start)+c.lines.map(l=>{
+   if(!l.f)return l.raw;
+   if(l.f.length!==D.type||l.f.some(x=>x.includes('‖')))throw Error('Символ ‖ в тексте использовать нельзя');
+   return esc(l.f.join('‖'));
+  }).join(D.nl);pos=c.end;
+ }
+ return out+D.src.slice(pos);
+}
+/*ui*/
+const HELP={
+ 'app.':[['clear_task()','очистить поле; вызывается первым'],['field(5, 5)','размер поля: строк, столбцов'],['robot.start_pos(1, 1)','старт робота: строка, столбец'],
+  ['add_end_position(5, 5)','клетка, где робот должен закончить'],["add_wall('up', 1, 1)",'стена у клетки: left, right, up, down'],['mark_cell_to_fill(1, 1)','клетка, которую нужно закрасить'],['add_filled_cell(1, 1)','клетка, закрашенная с самого начала'],['save_environment_to_memory()','сохранить поле; вызывается последним']],
+ 'app.robot.':[['start_pos(1, 1)','старт робота: строка, столбец']],
+ 'random.':[['randint(2, 9)','случайное целое от 2 до 9 включительно'],['random()','случайное число от 0 до 1'],['choice([1, 2, 3])','случайный элемент списка'],['sample([1, 2, 3], 2)','несколько случайных элементов без повторов'],['randrange(1, 5)','случайное число от 1 до 4'],['uniform(1, 5)','случайное дробное число'],['shuffle([1, 2, 3])','перемешать список']],
+ '':[['app.','команды поля и робота'],['app.robot.','команды робота'],['random.','случайные значения'],['range(1, 5)','числа 1, 2, 3, 4'],['for i in range(1, 5):','повторить для каждого i'],['while a < b:','повторять, пока условие истинно'],['if random.random() < 0.5:','выполнить с вероятностью 50%']],
+ wall:[['left','стена слева от клетки'],['right','стена справа'],['up','стена сверху'],['down','стена снизу']]
+};
+const TCMD=[['forward','forward(n) — вперёд на n'],['backward','backward(n) — назад на n'],['left','left(a) — повернуть налево на a°'],['right','right(a) — повернуть направо на a°'],
+ ['goto','goto(x, y) — перейти в точку (x, y)'],['setheading','setheading(a) — задать угол'],['setx','setx(x) — изменить координату x'],['sety','sety(y) — изменить координату y'],
+ ['home','home() — в (0, 0), угол 0'],['penup','penup() — поднять перо'],['pendown','pendown() — опустить перо'],['pensize','pensize(w) — толщина линии'],
+ ['color','color("red") или color("red", "yellow")'],['pencolor','pencolor("red") — цвет линии'],['fillcolor','fillcolor("yellow") — цвет заливки'],
+ ['begin_fill','begin_fill() — начать заливку'],['end_fill','end_fill() — закончить заливку'],['circle','circle(r), circle(r, extent), circle(r, steps=6)'],
+ ['dot','dot(d, "цвет") — точка диаметром d'],['write','write("текст", font=("Arial", 14, "bold"))'],['speed','speed(0..10) — 0 мгновенно'],
+ ['shape','shape("turtle") — arrow, circle, square, triangle'],['hideturtle','hideturtle() — спрятать черепаху'],['showturtle','showturtle() — показать черепаху'],
+ ['clear','clear() — стереть рисунок'],['reset','reset() — стереть и вернуть черепаху'],['stamp','stamp() — отпечаток черепахи'],['pos','pos() — координаты (x, y)'],
+ ['xcor','xcor() — координата x'],['ycor','ycor() — координата y'],['heading','heading() — текущий угол'],['distance','distance(x, y) — расстояние до точки'],
+ ['towards','towards(x, y) — угол на точку'],['isdown','isdown() — перо опущено?'],['bgcolor','bgcolor("black") — цвет фона'],['tracer','tracer(0) — рисовать без анимации'],
+ ['update','update() — обновить рисунок'],['fd','fd(n) — вперёд на n'],['bk','bk(n) — назад на n'],['lt','lt(a) — налево на a°'],['rt','rt(a) — направо на a°'],
+ ['pu','pu() — поднять перо'],['pd','pd() — опустить перо'],['Turtle','Turtle() — создать ещё одну черепаху'],['Screen','Screen() — окно черепахи']];
+function suggestTurtle(before,force){
+ const m=before.match(/([A-Za-z_]\w*)$/),word=m?m[1]:'';
+ if(!force&&word.length<2)return null;
+ const pre=m?before.slice(0,before.length-word.length):before;
+ if(/#/.test(pre)||(pre.match(/['"]/g)||[]).length%2)return null;
+ const list=TCMD.filter(x=>x[0].startsWith(word)&&x[0]!==word);
+ return list.length?{word,list}:null;
+}
+function suggest(before,force){
+ if(D?.turtle)return suggestTurtle(before,force);
+ const w=before.match(/add_wall\(\s*['"](\w*)$/);
+ if(w)return{word:w[1],list:HELP.wall.filter(x=>x[0].startsWith(w[1]))};
+ if(/#/.test(before))return null;
+ const m=before.match(/((?:app\.robot\.|app\.|random\.)?)(\w*)$/),[,obj,word]=m;
+ if(!force&&!obj&&!word)return null;
+ const list=HELP[obj].filter(x=>x[0].startsWith(word)&&x[0]!==word);
+ return list.length?{word,list}:null;
+}
+function codeKeys(t,complete){
+ t.wrap='off';
+ const box=document.body.appendChild(document.createElement('div'));box.className='ac';box.hidden=true;
+ let s=null,sel=0;
+ const put=x=>{t.focus();if(!document.execCommand('insertText',false,x)){t.setRangeText(x,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}};
+ const hide=()=>{box.hidden=true;s=null};
+ const paint=()=>{[...box.children].forEach((b,i)=>b.className=i===sel?'on':'');box.children[sel].scrollIntoView({block:'nearest'})};
+ const accept=()=>{const x=s.list[sel][0];t.selectionStart=t.selectionEnd-s.word.length;hide();put(x);if(x.endsWith('.'))show()};
+ function show(force){
+  const before=t.value.slice(0,t.selectionStart),lines=before.split('\n'),line=lines[lines.length-1];
+  s=suggest(line,force);if(!s)return hide();
+  sel=0;box.textContent='';
+  s.list.forEach(([n,d],i)=>{const b=box.appendChild(document.createElement('div'));b.innerHTML='<b></b><small></small>';b.firstChild.textContent=n;b.lastChild.textContent=d;b.onmousedown=e=>{e.preventDefault();sel=i;accept()}});
+  const r=t.getBoundingClientRect(),cs=getComputedStyle(t),g=document.createElement('canvas').getContext('2d');g.font=cs.fontSize+' '+cs.fontFamily;
+  box.hidden=false;
+  box.style.left=Math.max(4,Math.min(r.left+scrollX+10+g.measureText(line).width-t.scrollLeft,scrollX+innerWidth-box.offsetWidth-8))+'px';
+  box.style.top=r.top+scrollY+8+lines.length*parseFloat(cs.lineHeight)-t.scrollTop+'px';paint();
+ }
+ if(complete)t.addEventListener('input',e=>{if(e.inputType==='insertText'||e.inputType==='deleteContentBackward')show()});
+ t.addEventListener('blur',hide);t.addEventListener('click',hide);t.addEventListener('scroll',hide);
+ t.addEventListener('keydown',e=>{
+  if(s){
+   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:s.list.length-1))%s.list.length;return paint()}
+   if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();return accept()}
+   if(e.key==='Escape'){e.preventDefault();return hide()}
+   if(e.key.startsWith('Arrow')||e.key==='Home'||e.key==='End')hide();
+  }
+  if(complete&&e.ctrlKey&&e.code==='Space'){e.preventDefault();return show(true)}
+  const a=t.selectionStart,b=t.selectionEnd,from=t.value.lastIndexOf('\n',a-1)+1;
+  if(e.key==='Tab'){
+   e.preventDefault();
+   if(a===b&&!e.shiftKey)return put('    ');
+   const old=t.value.slice(from,b),neu=e.shiftKey?old.replace(/^ {1,4}/gm,''):old.replace(/^/gm,'    ');
+   if(old!==neu){t.setSelectionRange(from,b);put(neu);t.setSelectionRange(from,from+neu.length)}
+  }else if(e.key==='Enter'&&!e.ctrlKey){
+   e.preventDefault();const l=t.value.slice(from,a);put('\n'+l.match(/^ */)[0]+(/:\s*$/.test(l)?'    ':''));
+  }
+ });
+}
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.code==='KeyS'){e.preventDefault();if(!$('save').disabled)$('save').click()}});
+const $=id=>document.getElementById(id);
+const API={clear_task:[0,0],field:[2,2],add_wall:[2,3],add_end_position:[1,2],mark_cell_to_fill:[1,2],add_filled_cell:[1,2],save_environment_to_memory:[0,0]},
+ RAPI={start_pos:[1,2]},
+ RND={randint:[2,2],randrange:[1,3],random:[0,0],choice:[1,1],sample:[2,2],shuffle:[1,1],uniform:[2,2]};
+const LN=(s,i)=>s.slice(0,i).split('\n').length;
+function cleanPy(s){
+ const errs=[];let out='',i=0,n=s.length;
+ const blank=(a,b)=>{for(let k=a;k<b;k++)out+=s[k]==='\n'?'\n':' '};
+ while(i<n){
+  const c=s[i];
+  if(c==='#'){let j=i;while(j<n&&s[j]!=='\n')j++;blank(i,j);i=j;continue}
+  let q=null,pre=0;
+  if(c==="'"||c==='"')q=c;
+  else if(/[rRbBuUfF]/.test(c)&&(i===0||!/[\w]/.test(s[i-1]))){
+   let j=i;while(j<n&&j-i<2&&/[rRbBuUfF]/.test(s[j]))j++;
+   if(s[j]==="'"||s[j]==='"'){q=s[j];pre=j-i}
+  }
+  if(q){
+   const st=i+pre,tri=s.startsWith(q.repeat(3),st),op=q.repeat(tri?3:1);
+   let j=st+op.length;
+   while(j<n){
+    if(s[j]==='\\'){j+=2;continue}
+    if(s.startsWith(op,j)){j+=op.length;break}
+    if(!tri&&s[j]==='\n')break;
+    j++;
+   }
+   if(!s.startsWith(op,j-op.length))errs.push('Строка '+LN(s,i)+': не закрыта строка');
+   blank(i,Math.min(j,n));i=Math.min(j,n);continue;
+  }
+  out+=c;i++;
+ }
+ return{code:out,errs};
+}
+function checkPy(t){
+ const {code,errs}=cleanPy(t);
+ const hm=t.match(/^def (\w+)\s*\(([^)]*)\)\s*:/);
+ if(!hm)errs.push('Неверный заголовок: нужно def algo_task_1(app, input_value):');
+ else{
+  if(!/^(algo|for|while|if|cif)_task_\d+$/.test(hm[1]))errs.push('Имя функции должно быть algo_task_1, for_task_1, while_task_1, if_task_1 или cif_task_1 (сейчас '+hm[1]+')');
+  if(!/^\s*app\s*,\s*[A-Za-z_]\w*\s*$/.test(hm[2]))errs.push('Параметры функции должны быть (app, input_value)');
+ }
+ const stack=[],pair={')':'(',']':'[','}':'{'};
+ for(let i=0;i<code.length;i++){
+  const c=code[i];
+  if('([{'.includes(c))stack.push([c,i]);
+  else if(')]}'.includes(c)){const top=stack.pop();if(!top||top[0]!==pair[c]){errs.push('Строка '+LN(code,i)+': лишняя скобка '+c);break}}
+ }
+ if(stack.length){const [c,i]=stack[stack.length-1];errs.push('Строка '+LN(code,i)+': не закрыта скобка '+c)}
+ const re=/(app(?:\.robot)?|random)\.(\w+)\s*\(/g;
+ for(let m;(m=re.exec(code));){
+  const obj=m[1],name=m[2],open=re.lastIndex-1,api=obj==='random'?RND:obj==='app.robot'?RAPI:API;
+  if(!(name in api)){errs.push('Строка '+LN(code,m.index)+': неизвестная команда '+obj+'.'+name);continue}
+  let d=0,close=-1;
+  for(let j=open;j<code.length;j++){
+   const ch=code[j];
+   if('([{'.includes(ch))d++;
+   else if(')]}'.includes(ch)){d--;if(!d){close=j;break}}
+  }
+  if(close<0)continue;
+  const inner=code.slice(open+1,close);let cnt=0,seg='',dep=0;
+  for(const ch of inner){
+   if('([{'.includes(ch)){dep++;seg+=ch}
+   else if(')]}'.includes(ch)){dep--;seg+=ch}
+   else if(ch===','&&!dep){if(seg.trim())cnt++;seg=''}
+   else seg+=ch;
+  }
+  if(seg.trim())cnt++;
+  const [min,max]=api[name];
+  if(cnt<min||cnt>max)errs.push('Строка '+LN(code,m.index)+': у '+obj+'.'+name+'() должно быть '+(min===max?min:min+'–'+max)+' аргументов, а не '+cnt);
+ }
+ for(const m of t.matchAll(/app\.add_wall\(\s*(['"])([^'"]*)\1/g))
+  if(!['left','right','up','down'].includes(m[2]))errs.push('Строка '+LN(t,m.index)+': направление add_wall должно быть left, right, up или down');
+ for(const m of t.matchAll(/app\.add_wall\(\s*-?\d/g))
+  errs.push('Строка '+LN(t,m.index)+': add_wall(направление, строка, столбец)');
+ return errs;
+}
+function refresh(){
+ if(D?.type!=='py')return;
+ const num=new Map(),groups={};
+ for(const p of D.parts){
+  const m=p.t.match(/^def (algo|for|while|if|cif)_task_(\d+)\s*\(/);
+  if(m)(groups[m[1]]=groups[m[1]]||[]).push({p,n:+m[2]});
+ }
+ for(const g in groups)groups[g].sort((a,b)=>a.n-b.n).forEach((x,i)=>{
+  if(x.n!==i+1){const a=num.get(x.p)||[];a.push('Номер задания должен быть '+(i+1));num.set(x.p,a)}
+ });
+ let total=0;
+ for(const p of D.parts){
+  const nm=(p.t.match(/^def (\w+)/)||[])[1];
+  if(!nm||!(/^(algo|for|while|if|cif)_/.test(nm)||/_task_?\d+$/.test(nm)))continue;
+  p._errs=checkPy(p.t).concat(num.get(p)||[]);total+=p._errs.length;
+ }
+ $('er').textContent=total?'Ошибок: '+total:'';
+}
+let D,cur,handle,fname,orig,dirty=false;
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/^http/.test(location.protocol);
+const items=()=>D.type==='js'?D.tasks.map(t=>({p:t,g:t.g,n:t.fields[0].v})):D.type==='py'?D.parts.filter(p=>/^def \w+_task_\d+/.test(p.t)).map(p=>({p,g:p.t.match(/^def (\w+)_task/)[1],n:p.t.match(/^def (\w+)/)[1]}))
+ :D.cats.flatMap(c=>c.lines.filter(l=>l.f).map(l=>({p:l,c,g:c.name,n:l.f[0].trim()||'Без названия'})));
+const pyTail=t=>{const m=t.match(/\n((?:[ \t]*#[^\n]*\n)+)$/);return m?{body:t.slice(0,m.index),tail:m[1]}:{body:t,tail:''}};
+const say=t=>$('st').textContent=t;
+const touch=()=>{dirty=true;refresh();say(fname+': есть несохранённые изменения')};
+function list(){
+ const nav=$('list');nav.textContent='';let g;
+ for(const it of items()){
+  if(it.g!==g){g=it.g;nav.appendChild(document.createElement('h4')).textContent=g}
+  const e=it.p._errs||[],b=nav.appendChild(document.createElement('button'));
+  b.textContent=(e.length?'⚠ ':'')+it.n;if(e.length){b.className='bad';b.title=e.join('\n')}
+  if(it.p===cur?.p)b.className=(e.length?'bad on':'on');
+  b.onclick=()=>{cur=it;list();form()};
+ }
+}
+function field(title,value,rows,change){
+ const l=$('form').appendChild(document.createElement('label'));l.textContent=title;
+ const e=l.appendChild(document.createElement(rows?'textarea':'input'));
+ const isCode=/код|Код|Заготовка|Проверки/.test(title);
+ if(rows)e.rows=rows;e.value=value;e.spellcheck=!isCode;
+ e.oninput=()=>{change(e.value);touch()};
+ if(rows&&isCode)codeKeys(e,D.type==='py'||!!D.turtle);
+ return e;
+}
+function form(){
+ document.querySelectorAll('.ac').forEach(x=>x.remove());
+ $('form').textContent='';$('del').disabled=!cur;if(!cur)return;
+ const p=cur.p;
+ if(D.type==='js'){
+  p.fields.forEach((f,i)=>field(f.title,f.v,i<2&&f.title!=='Условие'?0:6,v=>f.v=v));
+  if(!D.turtle)return;
+  const d=$('form').appendChild(document.createElement('p'));
+  d.textContent='Tab / Shift+Tab: отступ. Ctrl+Space: все подсказки. Enter или Tab: выбрать. Команды черепахи:';
+  TCMD.forEach(([n,t])=>d.appendChild(document.createElement('div')).textContent=n+' — '+t);
+  return;
+ }
+ if(D.type==='py'){
+  const e=field('Код задания (поле, робот, стены, клетки)',p.t,24,v=>p.t=v.replace(/\n*$/,'\n\n'));
+  const box=$('form').appendChild(document.createElement('div'));box.className='err';
+  const upd=()=>{
+   refresh();box.textContent=(p._errs||[]).join('\n');box.hidden=!p._errs?.length;
+   const b=$('list').querySelector('.on');if(b){b.textContent=(p._errs?.length?'⚠ ':'')+cur.n;b.title=(p._errs||[]).join('\n')}
+  };
+  e.addEventListener('input',upd);upd();
+  const d=$('form').appendChild(document.createElement('p'));
+  d.textContent='Tab / Shift+Tab: отступ. Ctrl+Space: все подсказки. Enter или Tab: выбрать. Ctrl+S: сохранить. Команды:';
+  HELP['app.'].forEach(([n,t])=>d.appendChild(document.createElement('div')).textContent='app.'+n+' — '+t);
+  HELP['random.'].forEach(([n,t])=>d.appendChild(document.createElement('div')).textContent='random.'+n+' — '+t);
+  return;
+ }
+ const set=(i,v)=>p.f[i]=v;
+ const code=(i,t)=>field(t,p.f[i].trim().replace(/¶/g,'\n'),7,v=>set(i,v.replace(/\n/g,'¶')));
+ const text=(i,t,r)=>field(t,p.f[i].trim(),r,v=>set(i,v.replace(/\n/g,'<br>')));
+ const full=D.type===7, sep=full?'|':' ';
+ text(0,'Название');
+ if(full){
+  const l=$('form').appendChild(document.createElement('label'));l.textContent='Тип';
+  const s=l.appendChild(document.createElement('select'));
+  [['g','Готовое решение'],['y','Исправить или дописать'],['b','Написать самому']].forEach(([v,t])=>s.add(new Option(t,v)));
+  s.value=p.f[1].trim();s.onchange=()=>{set(1,s.value);touch()};
+ }
+ text(full?2:1,'Условие',5);
+ if(full)code(3,'Заготовка (код под условием)');
+ text(full?4:2,'Подсказка',4);
+ code(full?5:3,'Эталонный код решения (по нему считаются правильные ответы)');
+ const t=D.type-1, raw=p.f[t].trim();
+ field('Входные данные: один тест в строке, значения через '+(full?'знак |':'пробел'),
+  raw==='-'?'':raw.split(';').map(x=>x.trim()).join('\n'),5,
+  v=>set(t,v.split('\n').filter(x=>x.trim()).join(';')||'-'));
+}
+function load(text,name){
+ try{D=parse(text)}catch(e){return alert(e.message)}
+ fname=name;orig=text;dirty=false;cur=items()[0];refresh();list();form();
+ $('save').disabled=$('bak').disabled=$('add').disabled=false;
+ say(name+': заданий '+items().length);
+}
+function download(text,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();
+}
+$('open').onclick=async()=>{
+ if(dirty&&!confirm('Несохранённые изменения пропадут. Продолжить?'))return;
+ if(!window.showOpenFilePicker){$('file').value='';return $('file').click()}
+ try{[handle]=await showOpenFilePicker();const f=await handle.getFile();load(await f.text(),f.name)}catch(e){if(e.name!=='AbortError')alert(e.message)}
+};
+$('file').onchange=async e=>{const f=e.target.files[0];handle=null;load(await f.text(),f.name)};
+$('save').onclick=async()=>{
+ try{
+  const out=build(D);
+  if(handle){
+   const w=await handle.createWritable();await w.write(out);await w.close();
+   if(await(await handle.getFile()).text()!==out)throw Error('файл на диске не изменился');
+   say('✔ '+fname+' записан в '+new Date().toLocaleTimeString()+'. Обновите страницу задания (F5)');
+  }else if(LOCAL&&await saveLocal(out,fname)){
+   say('✔ '+fname+' записан в '+new Date().toLocaleTimeString()+'. Обновите страницу задания (F5)');
+  }else{
+   download(out,fname);say('Файл скачан в «Загрузки»');
+   alert(location.protocol==='file:'
+    ?'Редактор открыт с диска (file://), поэтому браузер запрещает запись в файл. Новый '+fname+' скачан в «Загрузки»: перенесите его в папку algo с заменой (имя без «(1)»).\n\nЧтобы сохранять сразу: запустите в папке algo команду «python -m http.server 8000» и откройте http://localhost:8000/editor.html в Chrome или Edge.'
+    :'Этот браузер не может писать в файл напрямую. Новый '+fname+' лежит в «Загрузках»: переместите его в папку algo с заменой (имя без «(1)»). Чтобы сохранять сразу, используйте Chrome или Edge по HTTPS или на localhost.');
+  }
+  dirty=false;
+ }catch(e){alert('Не удалось сохранить: '+e.message)}
+};
+async function saveLocal(text,name){
+ try{const r=await fetch('__save?name='+encodeURIComponent(name),{method:'POST',body:text});return r.ok}catch{return false}
+}
+$('bak').onclick=()=>download(orig,'original-'+fname);
+function splice(change){
+ try{
+  const i=D.tasks.indexOf(cur.p),src=build(D),t=parse(src).tasks,r=change(src,t,i);
+  D=parse(r[0]);touch();cur=items()[r[1]];list();form();
+ }catch(e){alert(e.message)}
+}
+$('add').onclick=()=>{
+ if(D.type==='js')return splice((s,t,i)=>[s.slice(0,t[i].b)+','+D.nl+s.slice(t[i].a,t[i].b)+s.slice(t[i].b),i+1]);
+ if(D.type==='py'){
+  const g=cur.g,n=Math.max(...items().filter(i=>i.g===g).map(i=>+i.n.split('_').pop()))+1;
+  const p={t:`def ${g}_task_${n}(app, input_value):\n    app.clear_task()\n    app.field(5, 5)\n    app.robot.start_pos(1, 1)\n    app.add_end_position(5, 5)\n    app.save_environment_to_memory()\n\n`};
+  let at=-1;D.parts.forEach((x,i)=>{if(x.t.startsWith(`def ${g}_task_`))at=i+1});
+  if(at<0)at=D.parts.length;
+  let tail='';
+  if(at>0){const s=pyTail(D.parts[at-1].t);D.parts[at-1].t=s.body.replace(/\n*$/,'\n\n');tail=s.tail}
+  D.parts.splice(at,0,p);if(tail)p.t+=tail;cur={p,g};
+ }else{
+  const p={f:D.type===7?['Новое задание','b','Условие','','Подсказка','print(input())','1']:['Новое задание ',' Условие ',' Подсказка ',' print(input()) ',' 1']};
+  const a=cur.c.lines;a.splice(a.indexOf(cur.p)+1,0,p);cur={p,c:cur.c};
+ }
+ touch();cur=items().find(i=>i.p===cur.p);list();form();
+};
+$('del').onclick=()=>{
+ if(D.type==='js'){
+  if(D.tasks.filter(t=>t.g===cur.g).length<2)return alert('В разделе должно остаться хотя бы одно задание');
+  if(!confirm('Удалить задание «'+cur.n+'»?'))return;
+  return splice((s,t,i)=>{
+   const {a,b,g}=t[i];
+   const out=t[i+1]?.g===g?s.slice(0,a)+s.slice(t[i+1].a):s.slice(0,t[i-1].b)+s.slice(b);
+   return[out,Math.max(0,i-1)];
+  });
+ }
+ if(D.type==='py'){
+  const same=items().filter(i=>i.g===cur.g);
+  if(same.length<2)return alert('В разделе должно остаться хотя бы одно задание');
+  if(!confirm('Удалить задание «'+cur.n+'»?'))return;
+  const g=cur.g,i=D.parts.indexOf(cur.p),s=pyTail(cur.p.t);
+  D.parts.splice(i,1);
+  if(s.tail){
+   if(i>0)D.parts[i-1].t=D.parts[i-1].t.replace(/\n*$/,'\n\n')+s.tail;
+   else if(D.parts[i])D.parts[i].t=s.tail+D.parts[i].t;
+  }
+  let k=0;
+  for(const q of D.parts){
+   const m=q.t.match(new RegExp('^(def '+g+'_task_)\\d+'));
+   if(m){k++;q.t=q.t.replace(m[0],m[1]+k)}
+  }
+  touch();cur=items()[0];refresh();list();form();
+  return;
+ }
+ const a=cur.c.lines;
+ if(a.filter(l=>l.f).length<2)return alert('В разделе должно остаться хотя бы одно задание');
+ if(!confirm('Удалить задание «'+cur.n+'»?'))return;
+ a.splice(a.indexOf(cur.p),1);touch();cur=items()[0];list();form();
+};
+onbeforeunload=e=>{if(dirty)e.preventDefault()};
+if(LOCAL)fetch('tasks.js',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(t)load(t,'tasks.js')}).catch(()=>{});
+</script></body></html>
