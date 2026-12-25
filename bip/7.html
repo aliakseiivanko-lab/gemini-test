@@ -536,7 +536,7 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
   #panel .work{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
   #panel .work.demo{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
   #panel .work.one{grid-template-columns:minmax(0,1fr)}
-  #panel .work.task-work:not(.one){grid-template-columns:minmax(0,.92fr) minmax(0,1.3fr)}
+  #panel .work.task-work:not(.one){grid-template-columns:minmax(0,.78fr) minmax(0,1.32fr)}
   #panel .work.task-work:not(.one)>.work-col:first-child{order:2;padding-left:22px;border-left:1px solid var(--line)}
   #panel .work.task-work:not(.one)>.work-col:last-child{order:1;padding-right:22px}
   #panel .work.demo:not(.one):not(.field-stage)>.work-col:first-child{padding-right:22px}
@@ -546,12 +546,26 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
 /* мобильный режим */
 @media (max-width:520px){
   body:has(#menu:not(.hide)) main{padding:14px 16px 32px}
+  body:has(#lesson:not(.hide)) main{padding:14px 14px 32px}
+  #panel{padding:14px 12px}
+  .task{padding:12px 13px;font-size:14.5px}
+  .task code{white-space:pre-wrap;overflow-wrap:anywhere}
   .result-grid,.sf,#panel .ctl.demo-ctl{grid-template-columns:1fr}
   .home-btn{padding:0 12px}
   .menu-brand small{display:none}
   .cat{grid-template-columns:22px minmax(0,1fr) auto;padding:14px 6px;gap:10px}
   .preview-card{padding:16px}
   .preview-stage{min-height:160px;padding:14px 10px}
+  .preview-legend,.canvas-legend{flex-wrap:wrap;gap:6px 12px}
+  .preview-head{flex-wrap:wrap;gap:4px 8px}
+  .grades summary{flex-wrap:wrap;gap:4px 8px}
+  .grades .summary-note{margin-left:0;white-space:normal}
+  .tbl .tbl-row{flex-wrap:wrap;gap:4px 8px}
+  .row .btn{flex:1 1 120px;padding:10px 12px;font-size:14.5px}
+  .keys button{min-height:36px;padding:6px 10px;font-size:13.5px}
+  .meter{flex-wrap:wrap;gap:6px}
+  #lesson .work.field-stage .fw{--stage-cell:clamp(28px,8.6vw,48px)}
+  .case-head{flex-wrap:wrap;gap:4px 8px}
 }
 @media (max-width:440px){.step-count{display:none}}
 @media (max-width:360px){.home-btn{padding:0 9px}.home-btn span{display:none}}
@@ -562,7 +576,10 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
   #lesson .top{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:10px;margin:0 -20px;padding-left:20px;padding-right:20px}
   .scene{flex-direction:row;align-items:flex-start}
   .scene .robot{width:56px;height:66px}
+  .bubble{min-width:0;overflow-wrap:anywhere}
+  textarea,.ed-wrap textarea,.ed-wrap .ed-hl,.sf input{font-size:16px}
 }
+@media (max-width:520px){#lesson .top{margin:0 -14px;padding-left:14px;padding-right:14px}}
 
 /* десктоп: спокойный одноэкранный макет с автоподгонкой без scroll и zoom */
 @media (min-width:900px){
@@ -626,14 +643,15 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
   #panel .cases.compact .ba{flex-wrap:nowrap;gap:calc(4px + 4px * var(--panel-k)) calc(6px + 6px * var(--panel-k))}
   #panel .cases.cases-3 .case-row{padding:calc(4px + 3px * var(--panel-k)) calc(6px + 4px * var(--panel-k));min-width:0}
   #panel .cases.cases-3 .ba{justify-content:center}
+  #panel .work.task-work .cases.cases-3 .fw{margin:0 auto}
   #panel .case-row{padding:calc(5px + 4px * var(--panel-k)) calc(7px + 4px * var(--panel-k))}
   #panel .cases.compact .case-row{padding:calc(4px + 3px * var(--panel-k)) calc(6px + 3px * var(--panel-k))}
   #panel .case-head{margin-bottom:calc(2px + 3px * var(--panel-k));gap:5px;font-size:max(10.5px,calc(10.5px + 2px * var(--panel-k)));flex-wrap:wrap}
   #panel .case-head .case-st{font-size:max(10px,calc(10px + 1.5px * var(--panel-k)))}
   #panel .cases.compact .ba .lab{margin-bottom:2px;font-size:max(9.5px,calc(9.5px + 1.5px * var(--panel-k)))}
   @container (min-width:740px){
-    #panel .work.task-work:not(.one):has(.cases:not(.cases-3)){grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
-    #panel .work.task-work:not(.one):has(.cases-3){grid-template-columns:minmax(0,.96fr) minmax(0,1.24fr)}
+    #panel .work.task-work:not(.one):has(.cases:not(.cases-3)){grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr)}
+    #panel .work.task-work:not(.one):has(.cases-3){grid-template-columns:minmax(0,.92fr) minmax(0,1.2fr)}
     #panel .work.demo:not(.one):not(.field-stage):has(.cases-3){grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr)}
   }
   #panel .work.task-work:not(.one)>.work-col:first-child{padding-left:calc(12px + 10px * var(--panel-k))}
@@ -2839,8 +2857,8 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
  const isFinal=step===lastTask;
  if(s.say)say(s.say);
  p.innerHTML=`<div class="panel-body"><div class="task">${rich(s.task)}</div>
- <div class="work task-work${s.map?'':' one'}">
- ${s.cases&&s.cases.length?`<div class="work-col"><div class="cases${s.cases.length>=3?' compact cases-3':''}">${s.cases.map((cs,i)=>`<div class="case-row" data-case="${i}"><div class="case-head"><span class="case-num">Поле ${i+1}</span><b>${esc(cs.label)}</b><span class="case-st" id="cst${i}"></span></div><div class="ba"><div><div class="lab">Надо</div>${fieldHTML(solvedWorld(cs.map,s.sol))}</div><div><div class="lab">Робот</div><div id="${i===0?'field':'field'+i}">${fieldHTML(makeWorld(cs.map))}</div></div></div></div>`).join('')}</div></div>`:s.map?`<div class="work-col"><div class="ba"><div><div class="lab">Что надо сделать</div>${fieldHTML(solvedWorld(s.map,s.sol))}</div><div><div class="lab">Робот</div><div id="field">${fieldHTML(makeWorld(s.map))}</div></div></div></div>`:''}
+ <div class="work task-work${s.map||(s.cases&&s.cases.length)?'':' one'}">
+ ${s.cases&&s.cases.length?`<div class="work-col"><div class="cases${s.cases.length>=3?' compact cases-3':''}">${s.cases.map((cs,i)=>`<div class="case-row" data-case="${i}"><div class="case-head"><span class="case-num">Поле ${i+1}</span><b>${esc(cs.label)}</b><span class="case-st" id="cst${i}"></span></div><div id="${i===0?'field':'field'+i}">${fieldHTML(makeWorld(cs.map))}</div></div>`).join('')}</div></div>`:s.map?`<div class="work-col"><div class="lab">Поле робота</div><div id="field">${fieldHTML(makeWorld(s.map))}</div></div>`:''}
  <div class="work-col">
  ${isFinal?'':'<div class="keys">'+keyList(s).map(k=>`<button type="button" data-k="${esc(k)}">${esc(k==='TAB'?'⇥ отступ':k)}</button>`).join('')+'</div>'}
  <div class="ed-wrap" id="edWrap"><pre class="ed-hl" id="edHl" aria-hidden="true"></pre><textarea id="ed" class="ed-ta" rows="3" placeholder="${esc(isFinal?'':s.ph)}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></div>
@@ -3285,7 +3303,8 @@ function fitPanel(){
  const apply=(k,dense)=>{
   panel.style.setProperty('--panel-k',k.toFixed(3));
   const cMin=dense?12:14,dcMin=dense?12:14,taMin=dense?80:96;
-  panel.style.setProperty('--cell',Math.round(cMin+(30-cMin)*k)+'px');
+  const cMax=panel.querySelector('.work.task-work')&&!panel.querySelector('.work.task-work .cases')?38:30;
+  panel.style.setProperty('--cell',Math.round(cMin+(cMax-cMin)*k)+'px');
   panel.style.setProperty('--demo-cell',Math.round(dcMin+(34-dcMin)*k)+'px');
   panel.style.setProperty('--ta-max',Math.round(Math.min(innerHeight*(dense?0.2:0.24),taMin+(180-taMin)*k))+'px');
  };

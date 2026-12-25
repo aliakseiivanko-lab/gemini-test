@@ -505,12 +505,24 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
 /* мобильный режим */
 @media (max-width:520px){
   body:has(#menu:not(.hide)) main{padding:14px 16px 32px}
+  body:has(#lesson:not(.hide)) main{padding:14px 14px 32px}
+  #panel{padding:14px 12px}
+  .task{padding:12px 13px;font-size:14.5px}
+  .task code{white-space:pre-wrap;overflow-wrap:anywhere}
   .result-grid,.sf,#panel .ctl.demo-ctl{grid-template-columns:1fr}
   .home-btn{padding:0 12px}
   .menu-brand small{display:none}
   .cat{grid-template-columns:22px minmax(0,1fr) auto;padding:14px 6px;gap:10px}
   .preview-card{padding:16px}
   .preview-stage{min-height:190px;padding:12px}
+  .preview-legend,.canvas-legend{flex-wrap:wrap;gap:6px 12px}
+  .preview-head{flex-wrap:wrap;gap:4px 8px}
+  .grades summary{flex-wrap:wrap;gap:4px 8px}
+  .grades .summary-note{margin-left:0;white-space:normal}
+  .tbl .tbl-row{flex-wrap:wrap;gap:4px 8px}
+  .row .btn{flex:1 1 120px;padding:10px 12px;font-size:14.5px}
+  .keys button{min-height:36px;padding:6px 10px;font-size:13.5px}
+  .meter{flex-wrap:wrap;gap:6px}
 }
 @media (max-width:440px){.step-count{display:none}}
 @media (max-width:360px){.home-btn{padding:0 9px}.home-btn span{display:none}}
@@ -520,8 +532,11 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
   .menu-greet .robot{width:54px;height:62px}
   #lesson .top{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:10px;margin:0 -20px;padding-left:20px;padding-right:20px}
   .scene{flex-direction:row;align-items:flex-start}
+  .bubble{min-width:0;overflow-wrap:anywhere}
+  textarea,.ed-wrap textarea,.ed-wrap .ed-hl,.sf input{font-size:16px}
   .tsv{max-width:min(100%,380px)}
 }
+@media (max-width:520px){#lesson .top{margin:0 -14px;padding-left:14px;padding-right:14px}}
 
 /* десктоп: спокойный одноэкранный макет с автоподгонкой без scroll и zoom */
 @media (min-width:900px){

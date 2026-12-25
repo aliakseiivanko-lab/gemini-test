@@ -49,7 +49,7 @@
   --shadow:0 1px 2px rgba(0,0,0,.28),0 10px 28px rgba(0,0,0,.32);
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;height:100dvh;margin:0;max-width:100%;overflow-x:hidden}
 body{
   font:14px/1.5 var(--font);
   background:var(--bg);
@@ -110,6 +110,8 @@ button{font:inherit;color:inherit}
   white-space:nowrap;cursor:default;
 }
 #prog.all{color:var(--accent);background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 32%,var(--line))}
+#prog[hidden]{display:none}
+#prog[hidden] + #themeBtn{margin-left:auto}
 #themeBtn{
   order:100;align-self:center;flex:none;width:34px;height:34px;margin-left:4px;padding:0;
   border:1px solid var(--line);background:transparent;border-radius:9px;cursor:pointer;
@@ -137,29 +139,31 @@ button{font:inherit;color:inherit}
 #tb button:hover{background:var(--surface-soft);border-color:var(--line-strong)}
 :root[data-theme="dark"] #tb button:hover{background:#253147}
 #tb button:active{transform:translateY(1px)}
-#tb button svg{width:23px;height:23px;flex:none;display:block}
-#tb button[title^="Открыть файл"],#tb button[title^="Остановить"],#tb button[title^="Повторить"]{margin-right:8px}
-#tb button[title^="Запустить"],#tb button[title^="Остановить"],#tb button[title^="Сбросить"],#tb button[title^="Открыть пульт"]{
+#tb button svg{width:22px;height:22px;flex:none;display:block}
+#tb .tb-sep{width:1px;height:22px;background:var(--line-strong);margin:0 4px;flex:none;opacity:.7}
+#tb button[hidden]{display:none!important}
+#tb button[data-act="start"],#tb button[data-act="stop"],#tb button[data-act="pause"],#tb button[data-act="step"],#tb button[data-act="reset"],#tb button[data-act="remote"]{
   width:auto;padding:0 11px;font-weight:700;font-size:13px;
 }
-#tb button[title^="Запустить"]{
+#tb button[data-act="start"]{
   background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-size:13.5px;
 }
-:root[data-theme="dark"] #tb button[title^="Запустить"]{
+:root[data-theme="dark"] #tb button[data-act="start"]{
   background:var(--accent);border-color:var(--accent);color:var(--accent-t);
 }
-#tb button[title^="Запустить"]:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
-#tb button[title^="Запустить"] svg,#tb button[title^="Остановить"] svg{width:15px;height:15px}
-#tb button[title^="Запустить"]::after{content:"Запуск"}
-#tb button[title^="Остановить"]{
+#tb button[data-act="start"]:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+#tb button[data-act="start"] svg,#tb button[data-act="stop"] svg,#tb button[data-act="pause"] svg,#tb button[data-act="step"] svg{width:15px;height:15px}
+#tb button[data-act="stop"]{
   color:var(--err);border-color:color-mix(in srgb,var(--err) 35%,var(--line));font-size:13.5px;
 }
-#tb button[title^="Остановить"]:hover{
+#tb button[data-act="stop"]:hover{
   background:var(--err-soft);border-color:var(--err);
 }
-#tb button[title^="Остановить"]::after{content:"Стоп"}
-#tb button[title^="Сбросить"]::after{content:"Сброс"}
-#tb button[title^="Открыть пульт"]::after{content:"Пульт"}
+#tb button[data-act="reset"].is-armed{background:var(--err);border-color:var(--err);color:#fff}
+#tb button[data-act="pause"].is-paused{
+  background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--accent);
+}
+#tb button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 #sel{
   margin-left:auto;padding:4px 10px;border-radius:7px;
   font-size:13px;font-weight:700;color:var(--muted);
@@ -195,12 +199,15 @@ button{font:inherit;color:inherit}
 }
 .lnum{padding:0 7px 0 4px;border-right:2px solid transparent;box-sizing:border-box}
 .lnum.is-err{color:var(--err);font-weight:700;background:var(--err-soft);border-right-color:var(--err)}
+.lnum.is-run{color:var(--accent);font-weight:700;background:var(--accent-soft);border-right-color:var(--accent)}
+.lnum.is-err.is-run{color:var(--err);background:var(--err-soft);border-right-color:var(--err)}
 #codeWrap{position:relative;flex:1;min-width:0;height:100%;overflow:hidden}
-#errBar{
+#errBar,#runBar{
   position:absolute;left:0;right:0;top:0;height:0;display:none;
-  background:var(--err-soft);border-left:3px solid var(--err);
   pointer-events:none;z-index:0;
 }
+#errBar{background:var(--err-soft);border-left:3px solid var(--err)}
+#runBar{background:color-mix(in srgb,var(--accent) 16%,transparent);border-left:3px solid var(--accent)}
 #ta,#hv{
   position:absolute;inset:0;width:100%;height:100%;margin:0;box-sizing:border-box;
   border:0;padding:10px 12px;font:15px/1.48 var(--mono);tab-size:4;
@@ -218,24 +225,56 @@ button{font:inherit;color:inherit}
 :root[data-theme="dark"] .hk{color:#fb923c}
 :root[data-theme="dark"] .hc{color:#64748b}
 
-#L>div:not([id]){
-  font-size:12.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
-  color:var(--muted);padding:10px 2px 5px;
+#conRes{
+  height:10px;margin:2px 0 -2px;flex:none;cursor:ns-resize;touch-action:none;
+  display:flex;align-items:center;justify-content:center;
 }
+#conRes::before{
+  content:"";width:42px;height:3px;border-radius:3px;background:var(--line-strong);
+  transition:background-color .15s ease,width .15s ease;
+}
+#conRes:hover::before,#conRes.drag::before{background:var(--accent);width:64px}
+#conHd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+  color:var(--muted);padding:2px 2px 5px;flex:none;
+}
+#conHd small{font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;opacity:.8}
 #out{
-  position:relative;height:142px;margin:0;background:var(--editor-bg);border:1px solid var(--line);
+  position:relative;flex:none;height:142px;min-height:76px;margin:0;background:var(--editor-bg);border:1px solid var(--line);
   border-radius:10px;padding:8px 12px;overflow:auto;
   font:13px/1.45 var(--mono);color:var(--text);white-space:pre-wrap;user-select:text;
   box-shadow:var(--shadow);
 }
 #out .cerr{color:var(--err);font-weight:600}
+.cerr-ws{color:var(--muted);opacity:.72}
+.hb-match{background:color-mix(in srgb,var(--accent) 26%,transparent);border-radius:2px;box-shadow:inset 0 -1.5px 0 var(--accent)}
+.hb-miss{background:color-mix(in srgb,var(--err) 28%,transparent);border-radius:2px;box-shadow:inset 0 -1.5px 0 var(--err)}
 .cerr-card{
   white-space:normal;margin-top:4px;padding:8px 10px;border-radius:8px;
   background:var(--err-soft);border:1px solid color-mix(in srgb,var(--err) 35%,var(--line));
   border-left:3px solid var(--err);font:13px/1.45 var(--font);color:var(--text);
+  transition:opacity .16s ease,filter .16s ease;
 }
 .cerr-card:first-child{margin-top:0}
+.cerr-card.is-warn{
+  background:color-mix(in srgb,var(--info) 9%,var(--paper));
+  border-color:color-mix(in srgb,var(--info) 35%,var(--line));
+  border-left-color:var(--info);
+}
+.cerr-card.is-warn .cerr-msg{color:var(--info)}
+.cerr-card.is-stale{opacity:.56;filter:saturate(.45)}
+.cerr-card.is-stale .cerr-loc{cursor:not-allowed;opacity:.65}
+.cerr-card.is-stale .cerr-loc:hover{background:var(--paper);color:var(--err)}
+.cerr-stale-tag{
+  margin-left:auto;font:700 11px/1.3 var(--font);color:var(--muted);
+  background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+}
 .cerr-hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px}
+.cerr-ctx{
+  font:700 11.5px/1.3 var(--font);color:var(--muted);
+  background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+}
 .cerr-loc{
   padding:1px 7px;border-radius:5px;border:1px solid color-mix(in srgb,var(--err) 45%,transparent);
   background:var(--paper);color:var(--err);font:700 12px/1.4 var(--font);cursor:pointer;
@@ -255,6 +294,38 @@ button{font:inherit;color:inherit}
 .cerr-tok{background:color-mix(in srgb,var(--err) 22%,transparent);color:var(--err);border-radius:3px;text-decoration:underline wavy var(--err);text-underline-offset:2px}
 .cerr-ins{display:inline-block;width:2px;height:1.15em;vertical-align:-0.2em;background:var(--err);border-radius:1px;margin:0 1px}
 .cerr-tip{margin-top:6px;font-size:12.5px;color:var(--muted);font-weight:600}
+.cerr-acts{margin-top:7px;display:flex;flex-wrap:wrap;gap:6px}
+.cerr-btn{
+  padding:4px 10px;border-radius:6px;border:1px solid var(--line-strong);
+  background:var(--paper);color:var(--text);font:700 12px/1.3 var(--font);cursor:pointer;
+}
+.cerr-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ---------- встроенное окно input() ---------- */
+#inModal{
+  position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;
+  background:rgba(15,23,42,.42);padding:16px;
+}
+#inModal.open{display:flex}
+.in-box{
+  width:min(420px,100%);background:var(--paper);border:1px solid var(--line-strong);
+  border-radius:12px;box-shadow:var(--shadow);padding:16px;color:var(--text);
+  display:flex;flex-direction:column;gap:10px;
+}
+.in-title{font-weight:800;font-size:14.5px;color:var(--text)}
+.in-prompt{font-size:13.5px;color:var(--muted);white-space:pre-wrap;word-break:break-word}
+.in-input{
+  width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--line-strong);
+  background:var(--editor-bg);color:var(--text);font:14px var(--mono);outline:none;
+}
+.in-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.in-btns{display:flex;justify-content:flex-end;gap:8px}
+.in-btns button{
+  padding:7px 14px;border-radius:8px;border:1px solid var(--line-strong);
+  background:var(--surface-soft);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;
+}
+.in-btns button.ok{background:var(--accent);border-color:var(--accent);color:var(--accent-t)}
+.in-btns button.ok:hover{background:var(--accent-hover)}
 
 #R{flex:1;display:flex;flex-direction:column;min-width:0;gap:8px}
 canvas{display:block}
@@ -279,12 +350,12 @@ canvas{display:block}
 
 #msg{color:var(--err);font-size:13.5px;font-weight:600;white-space:pre-line;min-height:1.4em;padding:2px 2px 0}
 #bar{
-  display:flex;align-items:center;gap:10px;padding:7px 12px;
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:7px 12px;
   background:var(--surface);border:1px solid var(--line);border-radius:10px;
   font-size:13.5px;font-weight:700;color:var(--text);
 }
-#bar input{flex:1;accent-color:var(--accent);cursor:pointer}
-#stat{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
+#bar input{flex:1 1 110px;min-width:80px;accent-color:var(--accent);cursor:pointer}
+#stat{white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:var(--muted)}
 #stat[data-tone="green"]{color:var(--accent)}
 #stat[data-tone="red"]{color:var(--err)}
 #stat[data-tone="blue"]{color:var(--info)}
@@ -310,7 +381,7 @@ canvas{display:block}
 .win{
   position:fixed;background:var(--surface);border:1px solid var(--line-strong);
   box-shadow:var(--shadow);border-radius:12px;display:flex;flex-direction:column;
-  resize:both;overflow:hidden;min-width:220px;color:var(--text);
+  resize:both;overflow:hidden;min-width:220px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);color:var(--text);
 }
 .wh{
   display:flex;justify-content:space-between;align-items:center;
@@ -362,7 +433,7 @@ canvas{display:block}
 .hp code{
   font:13px var(--mono);background:var(--accent-soft);color:var(--accent);
   padding:1px 6px;border-radius:5px;border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));
-  white-space:nowrap;
+  white-space:normal;overflow-wrap:anywhere;
 }
 .hp kbd{
   font:600 12.5px var(--font);background:var(--paper);border:1px solid var(--line-strong);
@@ -378,26 +449,76 @@ canvas{display:block}
   border-left:3px solid var(--accent);border-radius:6px;
 }
 
+/* ---------- переключатель панелей на телефоне ---------- */
+#mobTabs{
+  display:none;flex:none;gap:6px;padding:6px 10px;
+  background:var(--surface);border-bottom:1px solid var(--line);
+}
+#mobTabs button{
+  flex:1 1 0;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;
+  background:var(--paper);color:var(--muted);font-size:13.5px;font-weight:700;cursor:pointer;
+  white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease;
+}
+:root[data-theme="dark"] #mobTabs button{background:var(--surface-soft)}
+#mobTabs button.on{
+  background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--accent);
+}
+
 /* ---------- адаптив ---------- */
 @media(max-width:900px){#rr{flex-direction:column}#tp{flex:0 0 210px}}
 @media(max-width:760px){
-  #main{flex-direction:column;overflow-y:auto;gap:12px;padding:10px}
-  #L{flex:none;min-width:0;height:62vh}
-  #R{flex:none;min-width:0;height:78vh}
-  #mb{flex-wrap:wrap;padding:6px 10px}
-  .m{padding:6px 9px}
-  #sel{margin-left:0;width:100%}
-  .win{max-width:94vw}
-  #tb button[title^="Запустить"]::after,#tb button[title^="Остановить"]::after,#tb button[title^="Сбросить"]::after,#tb button[title^="Открыть пульт"]::after{display:none}
-  #tb button[title^="Запустить"],#tb button[title^="Остановить"],#tb button[title^="Сбросить"],#tb button[title^="Открыть пульт"]{width:36px;padding:0;justify-content:center}
+  #mb{flex-wrap:wrap;padding:5px 8px;gap:2px;min-height:44px}
+  #mb .home{height:32px;padding:0 9px;margin-right:2px;font-size:12.5px}
+  .m{padding:0}
+  .mt{padding:5px 8px;font-size:12.5px}
+  .dd{min-width:180px;max-width:calc(100vw - 16px);max-height:70dvh;overflow-y:auto}
+  .it{white-space:normal}
+  .sm>.dd{position:static;left:auto;top:auto;min-width:0;max-width:none;max-height:none;box-shadow:none;border:0;padding:2px 0 4px 12px;background:transparent}
+  #prog{padding:4px 8px;font-size:12px}
+  #themeBtn{width:32px;height:32px}
+  #tb{flex-wrap:wrap;gap:5px;padding:6px 8px;align-items:center}
+  #tb::after{content:"";flex-basis:100%;height:0;order:1}
+  #tb button{flex:none;height:36px;min-width:36px;order:2}
+  #tb button .tb-lbl{display:none}
+  #tb button[data-act="start"],#tb button[data-act="stop"],#tb button[data-act="pause"],#tb button[data-act="step"],#tb button[data-act="reset"],#tb button[data-act="remote"]{order:0;width:36px;padding:0;justify-content:center}
+  #tb .tb-sep{display:none}
+  #sel{order:3;margin-left:0;width:100%;font-size:12px;white-space:normal;overflow-wrap:anywhere;padding:3px 9px}
+  #mobTabs{display:flex}
+  #main{flex:1 1 0;min-height:0;flex-direction:column;overflow:hidden;gap:0;padding:8px;width:100%}
+  #L,#R{display:none;flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:100%;height:auto}
+  #main[data-mob="code"] #L{display:flex}
+  #main[data-mob="field"] #R{display:flex}
+  #tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+  #tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;padding:6px 11px;font-size:12.5px}
+  #ln{width:32px;font-size:14px}
+  #ta,#hv{font-size:16px;padding:9px 10px}
+  #inVal{font-size:16px}
+  #out{max-height:28vh;overflow-wrap:anywhere}
+  #rr{gap:8px}
+  #tp{flex:0 0 36%;min-height:110px}
+  #cv,#ct{touch-action:none}
+  .win{max-width:calc(100vw - 16px);max-height:86dvh}
+  .hp td{padding:6px 7px;overflow-wrap:anywhere}
+  .hp kbd{white-space:normal}
+}
+@media(max-width:460px){
+  #mb .home span{display:none}
+  #mb .home{padding:0 8px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head><body>
-<div id="mb"><a class="home" href="index.html" title="Выбор модуля"><svg class="arr" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg><span>Выбор модуля</span></a><span id="prog" title="Верно решённые задания / вкладки с выбранным заданием">✔ Решено: 0/0</span><button id="themeBtn" type="button" title="Светлая / тёмная тема" aria-label="Переключить тему"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div><div id="tb"></div>
-<div id="main"><div id="L"><div id="tabs"></div><div id="ew"><div id="ln" aria-hidden="true"></div><div id="codeWrap"><div id="errBar" aria-hidden="true"></div><pre id="hv" aria-hidden="true"></pre><textarea id="ta" aria-label="Редактор программы для Робота" spellcheck="false"></textarea></div></div><div>Консоль</div><pre id="out"></pre></div>
+<div id="mb"><a class="home" href="index.html" title="Выбор модуля"><svg class="arr" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg><span>Выбор модуля</span></a><span id="prog" hidden title="Верно решённые задания / вкладки с выбранным заданием">✔ Решено: 0/0</span><button id="themeBtn" type="button" title="Светлая / тёмная тема" aria-label="Переключить тему"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div><div id="tb"></div>
+<nav id="mobTabs" aria-label="Переключение разделов">
+  <button type="button" data-mob-tab="code" class="on">Код</button>
+  <button type="button" data-mob-tab="field">Поле</button>
+</nav>
+<div id="main" data-mob="code"><div id="L"><div id="tabs"></div><div id="ew"><div id="ln" aria-hidden="true"></div><div id="codeWrap"><div id="runBar" aria-hidden="true"></div><div id="errBar" aria-hidden="true"></div><pre id="hv" aria-hidden="true"></pre><textarea id="ta" aria-label="Редактор программы для Робота" spellcheck="false"></textarea></div></div><div id="conRes" title="Потяните, чтобы изменить высоту консоли" aria-label="Изменить высоту консоли"></div><div id="conHd"><span>Консоль</span><small>потяните полосу выше, чтобы растянуть</small></div><pre id="out"></pre></div>
 <div id="R"><div id="rr"><div id="cw1"><canvas id="cv" data-testid="robot-canvas"></canvas></div><div id="tp" class="hid"><div class="th">Результат выполнения задания</div><canvas id="ct" data-testid="target-canvas"></canvas></div></div><div id="msg"></div><div id="bar"><span>Скорость:</span><input type="range" id="sp" aria-label="Скорость робота" min="0" max="100" value="50"><span id="stat">Статус: Задание не выбрано</span></div></div></div>
 <input type="file" id="fo" hidden><input type="file" id="fe" hidden><div id="toast"></div><div id="ac"></div>
+<div id="inModal" role="dialog" aria-modal="true" aria-labelledby="inTitle"><form id="inForm" class="in-box"><div id="inTitle" class="in-title">Ввод значения</div><div id="inPrompt" class="in-prompt"></div><input id="inVal" class="in-input" type="text" autocomplete="off"><div class="in-btns"><button type="button" id="inCancel">Отмена</button><button type="submit" class="ok">ОК</button></div></form></div>
 <script>(function(){'use strict';var $jscomp=$jscomp||{};$jscomp.scope={};$jscomp.ASSUME_ES5=!1;$jscomp.ASSUME_NO_NATIVE_MAP=!1;$jscomp.ASSUME_NO_NATIVE_SET=!1;$jscomp.SIMPLE_FROUND_POLYFILL=!1;$jscomp.defineProperty=$jscomp.ASSUME_ES5||"function"==typeof Object.defineProperties?Object.defineProperty:function(m,q,a){m!=Array.prototype&&m!=Object.prototype&&(m[q]=a.value)};$jscomp.getGlobal=function(m){return"undefined"!=typeof window&&window===m?m:"undefined"!=typeof global&&null!=global?global:m};$jscomp.global=$jscomp.getGlobal(this);
 $jscomp.polyfill=function(m,q,a,c){if(q){a=$jscomp.global;m=m.split(".");for(c=0;c<m.length-1;c++){var b=m[c];b in a||(a[b]={});a=a[b]}m=m[m.length-1];c=a[m];q=q(c);q!=c&&null!=q&&$jscomp.defineProperty(a,m,{configurable:!0,writable:!0,value:q})}};$jscomp.polyfill("Array.prototype.includes",function(m){return m?m:function(m,a){var c=this;c instanceof String&&(c=String(c));var b=c.length;a=a||0;for(0>a&&(a=Math.max(a+b,0));a<b;a++){var e=c[a];if(e===m||Object.is(e,m))return!0}return!1}},"es7","es3");
 $jscomp.owns=function(m,q){return Object.prototype.hasOwnProperty.call(m,q)};$jscomp.polyfill("Object.entries",function(m){return m?m:function(m){var a=[],c;for(c in m)$jscomp.owns(m,c)&&a.push([c,m[c]]);return a}},"es8","es3");
@@ -1483,17 +1604,19 @@ def run_task(name, num, variant=-1):
     global TASK_VARIANT
     TASK_VARIANT = variant
     TASKS[name](APP, num)
-def _it(x):
+def _it(x, ln=0):
     for v in x:
+        if ln:
+            rb.loop_mark(ln)
         rb.for_enter()
         yield v
         rb.for_exit()
 `;
 if(typeof ROBOT_TASKS!='string')setTimeout(()=>toast('Не найден файл tasks.js — положите его рядом с robot.html'),300);
-const S={m:5,n:5,x:0,y:0,sx:0,sy:0,dir:0,ox:0,oy:0,fill:[],init:[],tofill:[],end:null,task:null,env:null,run:false,stop:false,busy:false,moving:false,speed:.4};
+const S={m:5,n:5,x:0,y:0,sx:0,sy:0,dir:0,ox:0,oy:0,fill:[],init:[],tofill:[],end:null,task:null,env:null,run:false,stop:false,busy:false,moving:false,speed:.4,bump:null,paused:false,stepMode:false,failEnv:null};
 const D={on:false,tok:0,x:0,y:0,ox:0,oy:0,dir:0,fill:[]};
 /* FS: счётчики команд робота. ta — всего команд, fa — команд внутри тела for, it — повторений for, в которых была хотя бы одна команда */
-let errPos=null,lastAct=0,runSteps=0;
+let errPos=null,runLn=0,lastAct=0,runSteps=0,lastExecLn=0,lastLoopLn=0,loopHits={},lnShift={},stepWait=null,inReject=null,bumpRaf=0;
 const FS={d:0,st:[],ta:0,fa:0,it:0},act=()=>{FS.ta++;if(FS.d>0)FS.fa++;lastAct=performance.now();if(S.busy||S.fast){const lim=S.fast?3000:1000;if(++runSteps>lim)throw new Sk.builtin.Exception('Слишком много шагов ('+lim+'): возможно, программа зациклилась')}},TRIAL_N=10,FOR_MIN=35/* минимум % команд робота внутри for */;
 /* для if-заданий число уникальных вариантов и очередь показа: сначала все варианты по одному разу, затем случайный */
 const IF_TRIALS={1:2,2:2,3:3,4:2,5:2,6:4,7:4,8:4,9:16,10:6,11:2,12:3,13:2,14:4,15:2,16:2,17:2,18:4,19:4,20:2},IF_KEY='robotIfVariants';
@@ -1528,21 +1651,45 @@ function board(c,mode,M){
   if(d=='left'){g.moveTo(X(x),Y(y));g.lineTo(X(x),Y(y+1))}else if(d=='right'){g.moveTo(X(x+1),Y(y));g.lineTo(X(x+1),Y(y+1))}
   else if(d=='up'){g.moveTo(X(x),Y(y));g.lineTo(X(x+1),Y(y))}else{g.moveTo(X(x),Y(y+1));g.lineTo(X(x+1),Y(y+1))}});
  if(mode=='edit')g.rect(X(0),Y(0),cs*M.n,cs*M.m);g.stroke();
+ let bOx=0,bOy=0;
+ if(mode=='main'&&M.bump){
+  const bm=M.bump,el=performance.now()-bm.t0,glow=el<1100?1-0.45*(el/1100):0.55;
+  const x0=bm.d=='right'?X(bm.x+1):X(bm.x),x1=bm.d=='left'?X(bm.x):X(bm.x+1);
+  const y0=bm.d=='down'?Y(bm.y+1):Y(bm.y),y1=bm.d=='up'?Y(bm.y):Y(bm.y+1);
+  const errC=DK?'#f87171':'#dc2626';
+  g.save();g.strokeStyle=errC;g.lineCap='round';
+  g.globalAlpha=0.35*glow;g.lineWidth=11;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+  g.globalAlpha=Math.min(1,glow+.15);g.lineWidth=5;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
+  g.restore();
+  if(el<bm.dur){
+   const k=el/bm.dur,push=Math.sin(k*Math.PI)*.22,shk=Math.sin(k*Math.PI*6)*(1-k)*.045;
+   const dx=bm.d=='right'?1:bm.d=='left'?-1:0,dy=bm.d=='down'?1:bm.d=='up'?-1:0;
+   bOx=dx*push+dy*shk;bOy=dy*push+dx*shk;
+  }
+ }
  if(M.end!=null&&mode!='target'){const[x,y]=cell(M.end),s=mode=='edit'?cs*.2:cs*.125,f=mode=='edit'?(cs-s)/2:s;g.fillStyle=ink;g.fillRect(X(x)+f,Y(y)+f,s,s)}
- let rx,ry;if(mode=='target'){if(M.end==null)return;[rx,ry]=cell(M.end)}else{rx=M.x+(M.ox||0);ry=M.y+(M.oy||0)}
+ let rx,ry;if(mode=='target'){if(M.end==null)return;[rx,ry]=cell(M.end)}else{rx=M.x+(M.ox||0)+bOx;ry=M.y+(M.oy||0)+bOy}
  const s=cs*.8;g.save();g.translate(X(rx)+cs/2,Y(ry)+cs/2);g.rotate((mode=='main'||mode=='demo'?M.dir:0)*Math.PI/180);if(RI.complete)g.drawImage(RI,-s/2,-s/2,s,s);g.restore()}
 let tsig='';
 const drawT=()=>{const c=$('ct');if(!c)return;if(D.on){board(c,'demo',{...S,fill:D.fill,x:D.x,y:D.y,ox:D.ox,oy:D.oy,dir:D.dir});tsig='';return}const k=JSON.stringify([S.m,S.n,S.wall,S.init,S.tofill,S.end])+c.clientWidth+'x'+c.clientHeight;if(k==tsig)return;tsig=k;board(c,'target',{...S,fill:S.init})};
 const draw=()=>{if(S.fast)return;board($('cv'),'main',S);drawT()};
+function clearBump(){if(bumpRaf){cancelAnimationFrame(bumpRaf);bumpRaf=0}S.bump=null}
+function triggerBump(d,ang){
+ if(S.fast)return;
+ clearBump();
+ S.dir=ang;S.bump={x:S.x,y:S.y,d,t0:performance.now(),dur:320};
+ const tick=()=>{if(!S.bump){bumpRaf=0;return}draw();if(performance.now()-S.bump.t0<1150)bumpRaf=requestAnimationFrame(tick);else bumpRaf=0};
+ bumpRaf=requestAnimationFrame(tick);
+}
 /* панель «Результат выполнения задания»: показывается после первого неверного выполнения, скрывается при смене задания / пустом поле */
 function resShow(v){if(!v)demoStop();const p=$('tp');if(p.classList.contains('hid')==!v)return;p.classList.toggle('hid',!v);tsig='';draw()}
 const sameTask=(t,n)=>!!(S.task&&S.task.type==t&&S.task.num==n);
 /* ---------- робот и его команды ---------- */
 function move(dx,dy,ang){return new Promise(res=>{S.dir=ang;const T=S.speed*1000;if(S.stop||S.fast){S.x+=dx;S.y+=dy;draw();return res()}
- S.moving=true;const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/T);S.ox=dx*k;S.oy=dy*k;
+ S.moving=true;let t0=performance.now();(function f(t){if(S.paused&&!S.stop){const pt=t;return waitPauseResume(()=>{if(!S.stop)requestAnimationFrame(nt=>{t0+=Math.max(0,nt-pt);f(nt)})})}const k=Math.min(1,(t-t0)/T);S.ox=dx*k;S.oy=dy*k;
   if(k<1&&!S.stop){draw();requestAnimationFrame(f)}else{S.x+=dx;S.y+=dy;S.ox=S.oy=0;S.moving=false;draw();res()}})(t0)})}
 const wallf=d=>{const p=pos(),w=S.wall,n=S.n;return d=='left'?w.left.includes(p)||w.right.includes(p-1):d=='right'?w.right.includes(p)||w.left.includes(p+1):d=='down'?w.down.includes(p)||w.up.includes(p+n):w.up.includes(p)||w.down.includes(p-n)};
-const step=(dx,dy,a,d)=>{if(!S.run||S.moving)return;if(wallf(d)){S.run=false;throw new Sk.builtin.Exception('Невозможно двигаться '+RU[d]+': стена (строка '+(S.y+1)+', столбец '+(S.x+1)+')')}act();return move(dx,dy,a)};
+const step=(dx,dy,a,d)=>{if(!S.run||S.moving)return;if(wallf(d)){triggerBump(d,a);S.run=false;throw new Sk.builtin.Exception('Невозможно двигаться '+RU[d]+': стена (строка '+(S.y+1)+', столбец '+(S.x+1)+')')}act();return move(dx,dy,a)};
 const cellNo=a=>a.length==1?a[0]:(a[0]-1)*S.n+a[1],okc=a=>(a.length==1&&a[0]>=1&&a[0]<=S.m*S.n)||(a.length==2&&a[0]>=1&&a[0]<=S.m&&a[1]>=1&&a[1]<=S.n);
 const A={move_up:()=>step(0,-1,0,'up'),move_down:()=>step(0,1,180,'down'),move_left:()=>step(-1,0,-90,'left'),move_right:()=>step(1,0,90,'right'),
  move:(dx,dy,a)=>move(dx,dy,a),fill_cell:()=>{act();S.fill.push(pos());draw()},pos,
@@ -1557,52 +1704,68 @@ const A={move_up:()=>step(0,-1,0,'up'),move_down:()=>step(0,1,180,'down'),move_l
   if(!sameTask(ty,num)){resShow(false);S.done=false}S.task={type:ty,num};clearTask();pyTask(ty+'_task_'+num,num);sel(ty+num);stat('Задание '+ty+num)}};
 ['left','right','up','down'].forEach(d=>{A['wall_'+d]=()=>wallf(d)});
 /* ---------- окружение и задания ---------- */
-function clearTask(){if(!S.fast)demoStop();S.fill=[];S.init=[];S.tofill=[];S.end=null;S.wall=bw();S.x=S.sx;S.y=S.sy;S.dir=0;draw()}
+function clearTask(){if(!S.fast){demoStop();clearBump()}S.fill=[];S.init=[];S.tofill=[];S.end=null;S.wall=bw();S.x=S.sx;S.y=S.sy;S.dir=0;draw()}
 function addFilled(...a){if(!okc(a))return;const c=cellNo(a);if(!S.init.includes(c))S.init.push(c);if(!S.fill.includes(c))S.fill.push(c);draw()}
 function saveEnv(){S.env=JSON.parse(JSON.stringify({robot_start_pos:[S.x,S.y],filled_cells:S.init,walls:S.wall,grid_size:[S.m,S.n],end_position:S.end,cells_to_fill:S.tofill}))}
 function loadEnv(){const e=S.env;if(!e)return;[S.m,S.n]=e.grid_size;S.x=S.sx=e.robot_start_pos[0];S.y=S.sy=e.robot_start_pos[1];S.init=[...(e.filled_cells||[])];S.fill=[...S.init];S.tofill=[...e.cells_to_fill];S.end=e.end_position;S.wall=JSON.parse(JSON.stringify(e.walls));S.dir=0}
 function pyTask(name,num,variant){const m=Sk.importModule('robot_tasks',false,false);Sk.misceval.callsimArray(m.$d.run_task,[new Sk.builtin.str(name),new Sk.builtin.int_(num),new Sk.builtin.int_(variant==null?-1:variant)]);draw()}
-function loadTask(t,n){if(!sameTask(t,n)){resShow(false);S.done=false}S.task={type:t,num:n};msg('');clearTask();try{pyTask(t+'_task_'+n,n,t=='if'?ifNextVariant(n):undefined)}catch(e){toast('Ошибка загрузки задания: '+e)}const nm=t[0].toUpperCase()+t.slice(1)+' '+n;sel(nm);stat('Задание '+nm);draw()}
+function loadTask(t,n){if(!sameTask(t,n)){resShow(false);S.done=false}S.failEnv=null;clearBump();S.task={type:t,num:n};msg('');clearTask();try{pyTask(t+'_task_'+n,n,t=='if'?ifNextVariant(n):undefined)}catch(e){toast('Ошибка загрузки задания: '+e)}const nm=t[0].toUpperCase()+t.slice(1)+' '+n;sel(nm);stat('Задание '+nm);draw()}
 function reloadTask(variant){S.fill=[];S.init=[];S.tofill=[];S.end=null;S.wall=bw();if(S.task.type=='custom')loadEnv();else pyTask(S.task.type+'_task_'+S.task.num,S.task.num,S.task.type=='if'?(variant==null?ifNextVariant(S.task.num):variant):undefined);draw()}
 const usesFor=c=>/^\s*for\b.*\bin\b.*:/m.test(c.replace(/("""|''')[\s\S]*?\1/g,'').replace(/"[^"\n]*"|'[^'\n]*'/g,'').replace(/#.*$/gm,''));
 /* for: заголовок цикла оборачивается генератором _it(), он отмечает, что команды робота выполняются именно в теле цикла */
-function instrFor(code){return code.split('\n').map(l=>{const m=l.match(/^(\s*)for\s+(.+?)\s+in\s+/);if(!m)return l;
+function instrFor(code){return code.split('\n').map((l,idx)=>{const m=l.match(/^(\s*)for\s+(.+?)\s+in\s+/);if(!m)return l;
  let p=m[0].length,d=0,q=null,e=-1;
  for(;p<l.length;p++){const c=l[p];if(q){if(c=='\\')p++;else if(c==q)q=null;continue}
   if(c=='"'||c=="'")q=c;else if('([{'.includes(c))d++;else if(')]}'.includes(c))d--;else if(c==':'&&d==0){e=p;break}}
- return e<0?l:m[0]+'_it('+l.slice(m[0].length,e)+')'+l.slice(e)}).join('\n')}
+ return e<0?l:m[0]+'_it('+l.slice(m[0].length,e)+', '+(idx+1)+')'+l.slice(e)}).join('\n')}
 const forOK=()=>FS.fa>0&&FS.it>=2&&FS.fa*100>=FS.ta*FOR_MIN;
 const envSig=()=>JSON.stringify([S.m,S.n,S.wall,S.init,S.tofill,S.end,S.sx,S.sy]);
+const envSnap=()=>JSON.parse(JSON.stringify({m:S.m,n:S.n,wall:S.wall,init:S.init,tofill:S.tofill,end:S.end,fill:S.fill,x:S.x,y:S.y,sx:S.sx,sy:S.sy,dir:S.dir}));
+function showFailEnv(){
+ if(!S.failEnv)return;
+ stop();clearBump();
+ const fe=JSON.parse(JSON.stringify(S.failEnv));
+ Object.assign(S,fe,{fill:[...(fe.init||[])],x:fe.sx,y:fe.sy,ox:0,oy:0,dir:0});
+ tsig='';draw();
+ stat('Показан вариант поля, на котором решение не сработало — нажмите Запуск или Шаг','blue');
+ toast('Загружен провалившийся вариант поля');
+}
 const whyBad=()=>{const r=[];if(S.end!=null&&pos()!=S.end)r.push('робот не достиг конечной позиции');if(!S.tofill.every(c=>S.fill.includes(c)))r.push('не все клетки закрашены');if(!S.fill.every(c=>S.tofill.includes(c)||S.init.includes(c)))r.push('есть лишние закрашенные клетки');return r.join(', ')};
-/* один тихий прогон программы на текущем поле: null — верно, 'STOP' — остановлено, иначе текст ошибки */
-async function runOnce(code){S.stop=false;S.run=true;S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[...S.init];runSteps=0;lastAct=performance.now();const t0=lastAct;
- try{await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true),{'*':()=>{if(S.stop)throw 'STOP';if(performance.now()-t0>5000)throw 'TIMEOUT'}})}
- catch(e){if(e==='STOP'||S.stop)return 'STOP';if(e==='TIMEOUT')return 'программа не завершилась (бесконечный цикл?)';return String(e).replace(/ on line \d+$/,'').replace(/^Exception: /,'')}
+/* один тихий прогон программы на текущем поле: null — верно, {stopped:true}, иначе {kind, msg, info} */
+async function runOnce(code,raw){S.stop=false;S.run=true;S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[...S.init];runSteps=0;lastExecLn=0;lastLoopLn=0;loopHits={};lastAct=performance.now();const t0=lastAct;
+ try{await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true),{'*':()=>{if(S.stop)throw 'STOP';if(performance.now()-t0>5000)throw 'LOOP_TIMEOUT'}})}
+ catch(e){if(e==='STOP'||S.stop)return{stopped:true};const info=pyErrInfo(e,raw);return{kind:'err',msg:info.msg,info}}
  finally{S.run=false}
- return whyBad()||null}
+ const wb=whyBad();return wb?{kind:'logic',msg:wb}:null}
 /* Контрольные прогоны на других (случайно сгенерированных) вариантах поля: решение, подогнанное под один вариант, не пройдёт */
-async function trials(code){
- const snap=JSON.parse(JSON.stringify({m:S.m,n:S.n,wall:S.wall,init:S.init,tofill:S.tofill,end:S.end,fill:S.fill,x:S.x,y:S.y,sx:S.sx,sy:S.sy,dir:S.dir}));
+async function trials(code,raw){
+ const saved=envSnap();
  const isIf=S.task&&S.task.type=='if',need=isIf?(IF_TRIALS[S.task.num]||4):TRIAL_N;
- const seen=new Set([envSig()]);let idle=0,bad=null;stat('Проверка на других вариантах поля…','blue');
+ const seen=new Set([envSig()]);let idle=0,bad=null,failEnv=null;stat('Проверка на других вариантах поля…','blue');
  S.fast=true;
  let vi=0;
  try{while(seen.size<need&&idle<30){reloadTask(isIf?vi++:undefined);S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[...S.init];const k=envSig();
    if(seen.has(k)){idle++;continue}seen.add(k);idle=0;
-   const r=await runOnce(code);if(r){bad=r;break}}}
+   const r=await runOnce(code,raw);if(r){if(r.stopped){bad=r;break}failEnv=envSnap();bad=r;break}}}
  catch(e){console.error(e)}
  finally{S.fast=false}
- if(bad==='STOP')return{stopped:true};
- if(bad){Object.assign(S,snap);tsig='';draw();return{bad,n:seen.size}}
- Object.assign(S,snap);tsig='';draw();return{ok:true,n:seen.size}}
-async function check(src,code){const a=S.tofill.every(c=>S.fill.includes(c)),b=S.fill.every(c=>S.tofill.includes(c)||S.init.includes(c)),p=pos()==S.end,f=!(S.task&&S.task.type=='for')||forOK();
+ Object.assign(S,saved);tsig='';draw();
+ if(bad&&bad.stopped)return{stopped:true};
+ if(bad)return{bad,failEnv,n:seen.size};
+ return{ok:true,n:seen.size}}
+async function check(src,code,raw){const a=S.tofill.every(c=>S.fill.includes(c)),b=S.fill.every(c=>S.tofill.includes(c)||S.init.includes(c)),p=pos()==S.end,f=!(S.task&&S.task.type=='for')||forOK();
  let ex=null;
- if(p&&a&&b&&f&&S.task&&S.task.type!='custom'&&!/\binput\s*\(/.test(src||'')){ex=await trials(code);if(ex.stopped){stat('Выполнение остановлено','red');return}}
- if(p&&a&&b&&f&&(!ex||ex.ok)){S.done=true;updProg();stat('Задание выполнено!'+(ex&&ex.n>1?' (проверено на вариантах поля: '+ex.n+')':''),'green');msg('')}
- else{S.done=false;updProg();const r=[];if(!p)r.push('- Робот не достиг конечной позиции');if(!a)r.push('- Не все клетки закрашены');if(!b)r.push('- Есть лишние закрашенные клетки');
+ if(p&&a&&b&&f&&S.task&&S.task.type!='custom'&&!/\binput\s*\(/.test(src||'')){ex=await trials(code,raw);if(ex.stopped){stat('Выполнение остановлено','red');return}}
+ if(p&&a&&b&&f&&(!ex||ex.ok)){S.done=true;S.failEnv=null;updProg();stat('Задание выполнено!'+(ex&&ex.n>1?' (проверено на вариантах поля: '+ex.n+')':''),'green');msg('')}
+ else{S.done=false;S.failEnv=ex&&ex.failEnv||null;updProg();const r=[];if(!p)r.push('- Робот не достиг конечной позиции');if(!a)r.push('- Не все клетки закрашены');if(!b)r.push('- Есть лишние закрашенные клетки');
   if(!f)r.push('- В задании категории for основную часть команд нужно выполнять внутри цикла for (минимум 2 повторения)');
-  if(ex&&ex.bad)r.push('- Решение работает не на всех вариантах поля. На другом варианте: '+ex.bad);
-  msg('Задание не выполнено:\n'+r.join('\n'));stat('Задание не выполнено','red');if(S.task)resShow(true)}}
+  if(ex&&ex.bad){
+   r.push('- Решение работает не на всех вариантах поля. На другом варианте: '+ex.bad.msg);
+   const actions=S.failEnv?[{label:'Показать этот вариант поля',act:'show-fail-env'}]:[];
+   if(ex.bad.kind==='err'){showErr(ex.bad.info,raw,{ctx:'На другом варианте поля',actions});if(ex.bad.info.ln)hl(ex.bad.info)}
+   else showNotice('На другом варианте поля: '+ex.bad.msg,'Проверьте, чтобы код опирался на датчики (wall_up/down/left/right, cell_is_filled), а не на один рисунок.',actions);
+  }
+  msg('Задание не выполнено:\n'+r.join('\n'));stat('Задание не выполнено','red');if(S.task){resShow(true);try{startDemo()}catch(e){console.error(e)}}}}
 /* ---------- «Результат выполнения задания»: при запуске показывает, как правильно пройти задание ---------- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DIRS=[{n:'up',dx:0,dy:-1,a:0},{n:'down',dx:0,dy:1,a:180},{n:'left',dx:-1,dy:0,a:-90},{n:'right',dx:1,dy:0,a:90}];
@@ -1727,31 +1890,175 @@ async function demoRun(acts,tok){
 function startDemo(){demoStop();/* для while/if/cif кратчайший путь не показываем: он не соответствует смыслу задания */
  const acts=S.task&&ALG[S.task.type]?refAlgo():solve();if(!acts)return;
  resShow(true);D.x=S.x;D.y=S.y;D.ox=D.oy=0;D.dir=0;D.fill=[...S.init];D.on=true;const tok=++D.tok;tsig='';drawT();demoRun(acts,tok)}
+/* ---------- встроенный диалог input() ---------- */
+function closeInputModal(cancel){
+ const m=$('inModal');if(!m)return;m.classList.remove('open');
+ const rej=inReject;inReject=null;
+ if(cancel&&rej)rej(new Sk.builtin.ValueError('Ввод отменен'));
+}
+function askInput(p){
+ return new Promise((resolve,reject)=>{
+  const m=$('inModal'),pr=$('inPrompt'),inp=$('inVal'),fm=$('inForm'),cb=$('inCancel');
+  if(!m||!inp||!fm){reject(new Sk.builtin.ValueError('Ввод отменен'));return}
+  closeInputModal(true);
+  pr.textContent=p||'Введите значение:';inp.value='';inReject=reject;m.classList.add('open');
+  setTimeout(()=>inp.focus(),0);
+  const done=(ok)=>{if(!inReject)return;const rj=inReject;inReject=null;m.classList.remove('open');
+   fm.onsubmit=null;cb.onclick=null;m.onkeydown=null;
+   if(ok)resolve(inp.value);else rj(new Sk.builtin.ValueError('Ввод отменен'))};
+  fm.onsubmit=ev=>{ev.preventDefault();done(true)};
+  cb.onclick=()=>done(false);
+  m.onkeydown=ev=>{if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();done(false)}};
+ });
+}
+/* ---------- пошаговый режим, пауза и подсветка текущей строки ---------- */
+function updDbgBtns(){
+ const r=$('btnStart'),p=$('btnPause'),s=$('btnStep'),st=$('btnStop');
+ const busy=!!S.busy,paused=busy&&!!S.paused;
+ if(r)r.hidden=busy;
+ if(st)st.hidden=!busy;
+ if(p){
+  p.hidden=!busy;
+  p.classList.toggle('is-paused',paused);
+  p.innerHTML=(paused?SVG_IC.start:SVG_IC.pause)+'<span class="tb-lbl">'+(paused?'Дальше':'Пауза')+'</span>';
+  p.title=paused?'Продолжить выполнение (F6)':'Поставить на паузу (F6)';
+ }
+ if(s){
+  s.disabled=busy&&!paused;
+  s.title=busy?'Выполнить один шаг (F10)':'Выполнить программу по шагам (F10)';
+ }
+}
+function setRunLn(ln){
+ if(S.fast)return;
+ runLn=ln||0;hlRender();
+ if(runLn>0){
+  const ta=$('ta'),cl=$('hv').children[runLn-1];
+  if(ta&&cl){const top=cl.offsetTop,bot=top+cl.getBoundingClientRect().height;
+   if(top<ta.scrollTop+8)ta.scrollTop=Math.max(0,top-16);
+   else if(bot>ta.scrollTop+ta.clientHeight-8)ta.scrollTop=bot-ta.clientHeight+16;
+   syncEdScroll()}
+ }
+}
+function waitPauseResume(fn){
+ if(!S.paused||S.stop)return fn();
+ const prev=stepWait;
+ stepWait=()=>{if(prev)prev();lastAct=performance.now();fn()};
+}
+function pauseGate(ln){
+ if(S.fast||S.stop)return;
+ if(S.stepMode||S.paused){
+  S.paused=true;updDbgBtns();
+  if(ln)stat('Пауза — строка '+ln,'blue');
+  return new Promise(res=>{stepWait=()=>{stepWait=null;lastAct=performance.now();res()}});
+ }
+}
+function togglePause(){
+ if(!S.busy)return;
+ if(S.paused){S.paused=false;S.stepMode=false;stat(S.task?'Задание '+S.task.type+S.task.num:'Выполнение…','blue');updDbgBtns();const f=stepWait;stepWait=null;if(f)f()}
+ else{S.paused=true;S.stepMode=false;stat(runLn?'Пауза — строка '+runLn:'Пауза','blue');updDbgBtns()}
+}
+function stepRun(){
+ if(!S.busy){run({step:true});return}
+ if(S.paused){S.stepMode=true;S.paused=false;updDbgBtns();const f=stepWait;stepWait=null;if(f)f()}
+}
+const markLine=(ln,isLoop)=>{
+ if(!ln)return;
+ lastExecLn=ln;
+ if(isLoop){lastLoopLn=ln;loopHits[ln]=(loopHits[ln]||0)+1}
+};
+const hotLoopLn=()=>{
+ let best=0,bn=0;
+ for(const k in loopHits){if(loopHits[k]>bn){bn=loopHits[k];best=+k}}
+ return best||lastLoopLn||lastExecLn||0;
+};
+function lnHit(ln,isLoop){
+ markLine(ln,isLoop);
+ if(S.fast)return;
+ setRunLn(ln);
+ return pauseGate(ln);
+}
+/* Безопасная инструментация строк для подсветки/паузы/шага (сохраняет номера строк 1-в-1) */
+function splitComment(l){
+ let q=null;
+ for(let i=0;i<l.length;i++){const c=l[i];
+  if(q){if(c==='\\'&&i+1<l.length){i++;continue}if(c===q)q=null;continue}
+  if(c==='"'||c==="'")q=c;
+  else if(c==='#')return[l.slice(0,i),l.slice(i)];
+ }
+ return[l,''];
+}
+function findTopColon(s){
+ let q=null,d=0;
+ for(let i=0;i<s.length;i++){const c=s[i];
+  if(q){if(c==='\\'&&i+1<s.length){i++;continue}if(c===q)q=null;continue}
+  if(c==='"'||c==="'")q=c;
+  else if('([{'.includes(c))d++;
+  else if(')]}'.includes(c)){if(d>0)d--}
+  else if(c===':'&&d===0){if(s[i+1]==='='){i++;continue}return i}
+ }
+ return -1;
+}
+function instrLines(code){
+ lnShift={};const L=code.split('\n'),out=[];let depth=0,tri=null;
+ for(let i=0;i<L.length;i++){
+  const raw=L[i],ln=i+1,d0=depth,t0=tri;let cont=false;
+  for(let j=0;j<raw.length;j++){const c=raw[j];
+   if(tri){if(raw.startsWith(tri,j)){j+=2;tri=null}else if(c==='\\'&&j+1<raw.length)j++;continue}
+   if(c==='#')break;
+   if(c==='"'||c==="'"){if(raw.startsWith(c.repeat(3),j)){j+=2;tri=c.repeat(3)}else{j++;while(j<raw.length){if(raw[j]==='\\'){j+=2;continue}if(raw[j]===c)break;j++}}continue}
+   if('([{'.includes(c))depth++;else if(')]}'.includes(c)){if(depth>0)depth--}
+   else if(c==='\\'&&j===raw.length-1)cont=true;
+  }
+  const [body,cmt]=splitComment(raw);
+  const tr=body.trim();
+  if(t0||d0>0||!tr||depth!==0||cont||tr.startsWith('@')||/^(?:else\s*:|try\s*:|except\b|finally\s*:|def\b|class\b|from\b|import\b)/.test(tr)){out.push(raw);continue}
+  const ind=body.match(/^\s*/)[0];
+  const kwm=/^(while|if|elif)\b\s*/.exec(tr);
+  if(kwm){
+   const kw=kwm[1],ci=findTopColon(tr);
+   if(ci>kwm[0].length){
+    const cond=tr.slice(kwm[0].length,ci).trim(),rest=tr.slice(ci+1).trim();
+    if(cond&&!/:=/.test(cond)){
+     const pref=kw==='while'?`${ind}while (_wl(${ln}) and (`:`${ind}${kw} (_lnb(${ln}) or (`;
+     lnShift[ln]=pref.length-(ind.length+kwm[0].length);
+     out.push(`${pref}${cond})):${rest?' '+rest:''}${cmt}`);
+     continue;
+    }
+   }
+  }
+  if(/^for\b/.test(tr)||tr.endsWith(':')){out.push(raw);continue}
+  const pref=`_ln(${ln}); `;lnShift[ln]=pref.length;
+  out.push(`${ind}${pref}${body.slice(ind.length)}${cmt}`);
+ }
+ return out.join('\n');
+}
 /* ---------- Python (Skulpt) ---------- */
 const py=v=>v===undefined?Sk.builtin.none.none$:Sk.ffi.remapToPy(v);
 const susp=p=>{const s=new Sk.misceval.Suspension();s.resume=()=>{if(s.data.error)throw s.data.error;return s.data.result};s.data={type:'Sk.promise',promise:p};return s};
 const wrap=f=>new Sk.builtin.func(function(){const r=f(...[...arguments].map(v=>Sk.ffi.remapToJs(v)));return r&&r.then?susp(r.then(py)):py(r)});
 Sk.configure({output:t=>{if(S.fast)return;const o=$('out');o.append(document.createTextNode(t));o.scrollTop=1e9},read:x=>{if(!Sk.builtinFiles||!Sk.builtinFiles.files[x])throw "File not found: '"+x+"'";return Sk.builtinFiles.files[x]},
- inputfun:p=>{lastAct=performance.now();const v=prompt(p||'Введите значение:');lastAct=performance.now();if(v===null)throw new Sk.builtin.ValueError('Ввод отменен');return v},inputfunTakesPrompt:true,__future__:Sk.python3,yieldLimit:100});
+ inputfun:p=>{lastAct=performance.now();return askInput(p).then(v=>{lastAct=performance.now();return v})},inputfunTakesPrompt:true,__future__:Sk.python3,yieldLimit:100});
 const ZERO_ARG=new Set('move_up move_down move_left move_right fill_cell cell_is_filled wall_up wall_down wall_left wall_right pos'.split(' '));
 Object.keys(A).forEach(k=>Sk.builtins[k]=ZERO_ARG.has(k)?wrap(function(){if(arguments.length)throw new Sk.builtin.TypeError(k+'() takes 0 positional arguments but '+arguments.length+' '+(arguments.length===1?'was':'were')+' given');return A[k]()}):wrap(A[k]));
-const RB={start_pos:A.start_pos,clear_task:clearTask,field:A.field,add_wall:A.add_wall,add_end_position:A.add_end_position,mark_cell_to_fill:A.mark_cell_to_fill,add_filled_cell:addFilled,save_env:saveEnv,for_enter:()=>{FS.st.push(FS.ta);FS.d++},for_exit:()=>{const s=FS.st.pop();FS.d=Math.max(0,FS.d-1);if(FS.ta>s)FS.it++}};
+Sk.builtins._ln=wrap(ln=>lnHit(ln,false));
+Sk.builtins._wl=wrap(ln=>{const r=lnHit(ln,true);return r&&r.then?r.then(()=>true):true});
+Sk.builtins._lnb=wrap(ln=>{const r=lnHit(ln,false);return r&&r.then?r.then(()=>false):false});
+const RB={start_pos:A.start_pos,clear_task:clearTask,field:A.field,add_wall:A.add_wall,add_end_position:A.add_end_position,mark_cell_to_fill:A.mark_cell_to_fill,add_filled_cell:addFilled,save_env:saveEnv,loop_mark:ln=>markLine(ln,true),for_enter:()=>{FS.st.push(FS.ta);FS.d++},for_exit:()=>{const s=FS.st.pop();FS.d=Math.max(0,FS.d-1);if(FS.ta>s)FS.it++}};
 window.__rb=()=>{const m={};for(const k in RB)m[k]=wrap(RB[k]);return m};
 Sk.builtinFiles.files['src/lib/rb.js']='var $builtinmodule=function(){return window.__rb()}';Sk.builtinFiles.files['src/lib/robot_tasks.py']=PY;
 const CM='move_up|move_down|move_left|move_right|fill_cell|cell_is_filled|wall_up|wall_down|wall_left|wall_right';
-const RX=new RegExp(String.raw`(#[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:def|import)\s+\w+|\.\s*\w+)|\b(${CM})\b(?!\s*[(=])`,'g');
 /* Команды пульта: в редакторе видны как up/down/left/right/fill, но за словом стоит невидимая метка (U+200B).
    Только слова с меткой превращаются в команды; набранные вручную left/right/... не работают. */
 const MK='\u200b',RM={up:'move_up',down:'move_down',left:'move_left',right:'move_right',fill:'fill_cell'},RMK=Object.fromEntries(Object.entries(RM).map(([k,v])=>[v,k]));
 const RXR=/(#[^\n]*|'[^'\n]*'|"[^"\n]*"|\.\s*\w+)|\b(up|down|left|right|fill)\u200b/g;
-const pre=c=>c.replace(RX,(m,k,n)=>k?m:n+'()').replace(RXR,(m,k,n)=>k?m:RM[n]+'()').replace(/\u200b/g,'');
+const pre=c=>c.replace(RXR,(m,k,n)=>k?m:RM[n]+'()').replace(/\u200b/g,'');
 /* Проверка раскладки, опечаток в командах, отступов, двоеточий, сравнений и скобок; возвращают {ln, col, len, msg, tip} */
 const CYR_LAT={'а':'a','А':'A','в':'B','е':'e','Е':'E','к':'k','К':'K','м':'M','н':'H','о':'o','О':'O','р':'p','Р':'P','с':'c','С':'C','т':'T','у':'y','х':'x','Х':'X'};
 const CYR_RE=/[а-яА-ЯёЁ]/;
-const KW_ALL=['for','while','if','elif','else','range','print','input','True','False','None','not','and','or','in','def','return','break','continue','len','int','str','abs','min','max','pass'];
-const BLOCK_KW=['while','for','if','elif','else','def'];
-const STMT_KW=['while','for','if','elif','else','def','from','import','return','break','continue','pass'];
-const INLINE_KW=['not','and','or','in','is','if','else','for','import','as','True','False','None'];
+const KW_ALL=['for','while','if','elif','else','range','print','input','True','False','None','not','and','or','in'];
+const BLOCK_KW=['while','for','if','elif','else'];
+const STMT_KW=['while','for','if','elif','else','from','import'];
+const INLINE_KW=['not','and','or','in','if','else','for','True','False','None'];
 const PY_KW_SET=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '));
 const damLev=(a,b)=>{
  const m=a.length,n=b.length,dp=Array.from({length:m+1},()=>new Array(n+1).fill(0));
@@ -1949,11 +2256,15 @@ function pyCmdDiag(src){const K=new Set(Object.keys(A).filter(k=>k!='move'));
    return{ln:l.ln,col:fw?fw.col:1,len:n.length,msg:'пропущены скобки «()» у команды «'+n+'»',tip:'Команды робота вызываются со скобками: '+n+'().'}}}
  return null}
 const cmdDiagSrc=src=>src.replace(RXR,(m,k,n)=>k?m:RM[n]+'()').replace(/\u200b/g,'');
+const MATH_NAMES=new Set(['sqrt','sin','cos','tan','asin','acos','atan','pi','e','floor','ceil','fabs','pow','log','log10','log2','exp','radians','degrees','hypot','gcd','factorial']);
+const TYPE_RU={str:'строка',int:'целое число',float:'дробное число',bool:'логическое значение',list:'список',tuple:'кортеж',dict:'словарь',set:'множество',NoneType:'None'};
+const CASE_FIX={true:'True',false:'False',none:'None'};
 function pyErrInfo(e,raw){
  const L=(raw||'').split('\n');
  if(e==='LOOP_TIMEOUT'){
-  const wi=L.findIndex(x=>/^\s*while\b/.test(x));
-  return{ln:wi>=0?wi+1:0,col:0,len:0,msg:'программа выполняется слишком долго (возможно, бесконечный цикл)',tip:''};
+  const ln=hotLoopLn()||(L.findIndex(x=>/^\s*(?:while|for)\b/.test(x))+1);
+  return{ln:ln||0,col:0,len:0,msg:'программа выполняется слишком долго (возможно, бесконечный цикл)',
+   tip:'Проверьте условие цикла: внутри него должно что-то меняться (например, робот делает шаг к стене или закрашивает клетку), иначе условие всегда остаётся истинным.'};
  }
  const rawStr=String(e),lm=rawStr.match(/ on line (\d+)$/),s=rawStr.replace(/ on line \d+$/,'').replace(/^Exception: /,'');
  let fr=null;
@@ -1962,9 +2273,18 @@ function pyErrInfo(e,raw){
   if(!fr)fr=e.traceback[0];
  }
  let ln=(fr&&fr.lineno)||(e&&e.lineno)||(lm?+lm[1]:0),col=fr&&typeof fr.colno==='number'?fr.colno+1:0,len=0;
+ if(ln&&col&&lnShift[ln])col=Math.max(1,col-lnShift[ln]);
  const lineTxt=ln&&L[ln-1]?L[ln-1].replace(/\u200b/g,''):'';
  if(col>lineTxt.length+1)col=lineTxt.length+1;
- if(/^Невозможно двигаться /.test(s)||/^Слишком много шагов /.test(s))return{ln,col:0,len:0,msg:s,tip:''};
+ if(/^Невозможно двигаться /.test(s)){
+  return{ln:ln||lastExecLn||0,col:0,len:0,msg:s,
+   tip:'Стена подсвечена на поле красным. Перед шагом проверьте условие: например, not wall_right(), not wall_left(), not wall_up() или not wall_down().'};
+ }
+ if(/^Слишком много шагов /.test(s)){
+  const lln=hotLoopLn()||ln||lastExecLn||0;
+  return{ln:lln,col:0,len:0,msg:s,
+   tip:'Похоже, цикл не завершается (робот повторяет действия бесконечно). Проверьте условие выхода из while или число повторений в for.'};
+ }
  const nm=s.match(/^(?:NameError|UnboundLocalError): (?:global )?name '([^']+)' is not defined/);
  if(nm){
   const w=nm[1];
@@ -1974,7 +2294,9 @@ function pyErrInfo(e,raw){
   let tip='Проверьте написание команды или имени (в Python важен регистр букв).';
   if(CYR_RE.test(w)){const lat=cyrToLat(w),sug=!CYR_RE.test(lat)?suggestWord(lat):null;tip='В имени есть русские буквы'+(sug?'. Возможно, вы хотели написать «'+sug+'» — переключите раскладку на английскую.':'. Переключите раскладку на английскую.')}
   else if(RM[w])tip=`Слово «${w}» работает только при вставке с Пульта; вручную пишите «${RM[w]}()».`;
-  else{const sug=suggestWord(w);if(sug)tip=`Возможно, вы хотели написать «${sug}»?`}
+  else if(CASE_FIX[w]){tip=`В Python это слово пишется с заглавной буквы: «${CASE_FIX[w]}».`}
+  else if(MATH_NAMES.has(w)){tip=`Функция «${w}» находится в модуле math. Добавьте import math в начало программы и вызывайте math.${w}(...).`}
+  else{const sug=suggestWord(w);if(sug){tip=(sug.toLowerCase()===w.toLowerCase()?`В Python важен регистр букв: пишите «${sug}» вместо «${w}».`:`Возможно, вы хотели написать «${sug}»?`)}}
   return{ln,col,len,msg:'неизвестная команда или имя «'+w+'»',tip};
  }
  const ty=s.match(/^TypeError:\s*(.*)$/);
@@ -1990,41 +2312,46 @@ function pyErrInfo(e,raw){
   }
   if((m=t.match(/takes (\d+) positional arguments? but (\d+) (?:was|were) given/i)))return{ln,col,len,msg:`передано неверное число аргументов: ${m[2]} вместо ${m[1]}`,tip:'Проверьте в «Справке», какие аргументы принимает эта команда.'};
   if(/missing \d+ required positional argument/i.test(t))return{ln,col,len,msg:'не хватает обязательного аргумента в скобках',tip:'Проверьте в «Справке», какие аргументы нужно указать в скобках.'};
-  if(/unsupported operand type|cannot concatenate|can only concatenate/i.test(t))return{ln,col,len,msg:'несовместимые типы данных (нельзя смешивать, например, число и текст)',tip:'В print() разделяйте текст и числа запятой: print("Шаг:", i) или переведите число через str(i).'};
+  if((m=t.match(/unsupported operand type\(s\) for ([^:]+): '([^']+)' and '([^']+)'/i))){const t1=TYPE_RU[m[2]]||m[2],t2=TYPE_RU[m[3]]||m[3];return{ln,col,len,msg:`операция «${m[1]}» не поддерживается для типов «${t1}» и «${t2}»`,tip:'Проверьте типы значений (число или строка) и при необходимости преобразуйте через int(), float() или str().'};}
+  if(/cannot concatenate|can only concatenate/i.test(t)){const cm=t.match(/concatenate '([^']+)' \(not '([^']+)'\)/i);if(cm){const t1=TYPE_RU[cm[1]]||cm[1],t2=TYPE_RU[cm[2]]||cm[2];return{ln,col,len,msg:`нельзя складывать «${t1}» и «${t2}»`,tip:'Переведите число через str(...) или в print() разделяйте значения запятой.'};}return{ln,col,len,msg:'несовместимые типы данных (нельзя смешивать число и текст)',tip:'Переведите число через str(...) или в print() разделяйте значения запятой.'};}
+  if(/unsupported operand type/i.test(t))return{ln,col,len,msg:'несовместимые типы данных (нельзя смешивать, например, число и текст)',tip:'Проверьте типы значений (число или строка).'};
   if((m=t.match(/'([^']+)' object is not callable/i)))return{ln,col,len,msg:'объект типа «'+m[1]+'» нельзя вызвать как команду со скобками «()»',tip:'Возможно, вы назвали переменную так же, как команду, или поставили лишние круглые скобки.'};
-  return{ln,col,len,msg:'неверный тип данных: '+t,tip:''};
+  return{ln,col,len,msg:'неверный тип данных: '+t,tip:'Проверьте типы значений (число, строка, список) и какие аргументы принимает команда.'};
  }
  if(/^ZeroDivisionError:/i.test(s)){
   if(lineTxt){const dm=/\/\/|[/%]/.exec(lineTxt);if(dm){col=dm.index+1;len=dm[0].length}}
-  return{ln,col,len,msg:'деление на ноль',tip:''};
+  return{ln,col,len,msg:'деление на ноль',tip:'Делить на 0 нельзя. Проверьте переменную-делитель (например, с помощью if x != 0:).'};
  }
  const va=s.match(/^ValueError:\s*(.*)$/);
  if(va){const t=va[1];
   if(/invalid literal for int/i.test(t))return{ln,col,len,msg:'не удалось преобразовать текст в целое число функцией int()',tip:'Для int() в строке должны быть только цифры.'};
-  if(/Ввод отменен/i.test(t))return{ln,col:0,len:0,msg:'ввод значения отменён',tip:''};
-  return{ln,col,len,msg:'недопустимое значение: '+t,tip:''};
+  if(/Ввод отменен/i.test(t))return{ln,col:0,len:0,msg:'ввод значения отменён',tip:'Чтобы продолжить, запустите программу снова и введите значение (или нажмите ОК).'};
+  return{ln,col,len,msg:'недопустимое значение: '+t,tip:'Проверьте, что переданное значение подходит по смыслу и формату (например, для range() или int()).'};
  }
- if(/^IndexError:/i.test(s))return{ln,col,len,msg:'выход за границы списка',tip:''};
+ if(/^IndexError:/i.test(s))return{ln,col,len,msg:'выход за границы списка',tip:'Индексы начинаются с 0 и заканчиваются на len(список) - 1. Проверьте условие цикла или номер элемента.'};
  const at=s.match(/^AttributeError:\s*(.*)$/);
  if(at){const m=at[1].match(/has no attribute '([^']+)'/);
   if(m&&lineTxt){const fw=findWord(lineTxt,m[1]);if(fw){col=fw.col;len=fw.len}}
-  return{ln,col,len,msg:'у объекта нет свойства или метода'+(m?' «'+m[1]+'»':''),tip:'Команды робота вызываются напрямую (например, move_right()), без точки.'};
+  const atName=m?m[1]:'';
+  const atTip=MATH_NAMES.has(atName)?`Проверьте, что в начале программы есть import math и правильно написано math.${atName}.`:'Команды робота вызываются напрямую (например, move_right()), без точки.';
+  return{ln,col,len,msg:'у объекта нет свойства или метода'+(atName?' «'+atName+'»':''),tip:atTip};
  }
  const sy=s.match(/^(?:SyntaxError|IndentationError|TabError):\s*(.*)$/);
  if(sy){const t=sy[1];
-  if(/unexpected indent/i.test(t))return{ln,col:0,len:0,msg:'лишний отступ в начале строки',tip:'Уберите лишние пробелы слева.'};
-  if(/expected an indented block/i.test(t))return{ln,col:0,len:0,msg:'нет отступа после заголовка блока',tip:'Сдвиньте строки внутри блока вправо на 4 пробела (клавиша Tab).'};
-  if(/unindent does not match/i.test(t))return{ln,col:0,len:0,msg:'неверный отступ: не совпадает с внешними блоками',tip:'Выровняйте отступ ровно по уровню начала блока.'};
+  if(/unexpected indent/i.test(t))return{ln,col:0,len:0,ws:1,msg:'лишний отступ в начале строки',tip:'Уберите лишние пробелы слева (точки показывают пробелы, стрелки — табы).'};
+  if(/expected an indented block/i.test(t))return{ln,col:0,len:0,ws:1,msg:'нет отступа после заголовка блока',tip:'Сдвиньте строки внутри блока вправо на 4 пробела (клавиша Tab).'};
+  if(/unindent does not match/i.test(t))return{ln,col:0,len:0,ws:1,msg:'неверный отступ: не совпадает с внешними блоками',tip:'Выровняйте отступ ровно по уровню начала блока (точки — пробелы, стрелки — табы).'};
   if(/incomplete input|unexpected EOF/i.test(t)){
    const cl=analyzeSyntaxErr(lineTxt,ln,L,col);if(cl)return cl;
    return{ln,col:0,len:0,msg:'неожиданный конец программы',tip:'Проверьте, закрыты ли все скобки и есть ли тело после двоеточия.'};
   }
+  if(/inconsistent use of tabs and spaces|TabError/i.test(s))return{ln,col:0,len:0,ws:1,msg:'смешаны табы и пробелы в отступах',tip:'Используйте одинаковые отступы — лучше по 4 пробела (клавиша Tab).'};
   if(/EOL while scanning|unterminated string/i.test(t))return{ln,col,len:0,msg:'не закрыта кавычка в строке',tip:'Допишите закрывающую кавычку \' или " в конце текста.'};
   if(/can't assign|assignment to/i.test(t))return{ln,col,len:0,msg:'нельзя присваивать значение этому выражению',tip:'Для сравнения используйте ==, а имя переменной должно стоять слева от =.'};
   const syn=analyzeSyntaxErr(lineTxt,ln,L,col);if(syn)return syn;
-  return{ln,col,len:0,msg:'синтаксическая ошибка',tip:'Проверьте скобки, двоеточие, запятые и отступы.'};
+  return{ln,col,len:0,msg:'синтаксическая ошибка',tip:'Проверьте скобки, двоеточие в конце if/for/while, кавычки, запятые и отступы.'};
  }
- return{ln,col,len:0,msg:s,tip:''};
+ return{ln,col,len:0,msg:s,tip:'Проверьте строку выше и соседние команды, а также соответствие условиям задания.'};
 }
 function analyzeSyntaxErr(lineTxt,ln,L,col){
  if(!lineTxt&&L&&L.length){
@@ -2088,12 +2415,49 @@ const hl=p=>{
   }
   if(st>=0){s=a+st;e=a+(en>st?en:rawL.length)}
  }
+ setMobTab('code');
  ta.focus();ta.setSelectionRange(s,e);
+ const lh=parseFloat(getComputedStyle(ta).lineHeight)||20;
+ const targetY=Math.max(0,(errPos.ln-1)*lh-(ta.clientHeight*0.35));
+ ta.scrollTop=targetY;syncEdScroll();
 };
-function showErr(err,raw){
+function ensureOutHeight(){
+ const o=$('out');if(!o)return;
+ const minNeed=176;
+ if(o.clientHeight<minNeed){
+  const maxH=Math.max(minNeed,Math.round(($('L').clientHeight||600)*.58));
+  o.style.height=Math.min(maxH,minNeed)+'px';
+ }
+}
+function markStaleErrs(){
+ $('out').querySelectorAll('.cerr-card:not(.is-stale)').forEach(c=>{
+  c.classList.add('is-stale');
+  const loc=c.querySelector('.cerr-loc');if(loc){loc.disabled=true;loc.title='Код изменён — запустите программу снова'}
+  const hd=c.querySelector('.cerr-hd');
+  if(hd&&!hd.querySelector('.cerr-stale-tag')){
+   const st=document.createElement('span');st.className='cerr-stale-tag';st.textContent='код изменён';hd.append(st);
+  }
+ });
+}
+function showNotice(text,tip,actions){
+ const o=$('out');
+ const card=document.createElement('div');card.className='cerr-card is-warn';
+ const hd=document.createElement('div');hd.className='cerr-hd';
+ const ms=document.createElement('span');ms.className='cerr-msg';ms.textContent=text;hd.append(ms);
+ card.append(hd);
+ if(tip){const tp=document.createElement('div');tp.className='cerr-tip';tp.textContent='💡 '+tip;card.append(tp)}
+ if(actions&&actions.length){
+  const ac=document.createElement('div');ac.className='cerr-acts';
+  actions.forEach(a=>{const bt=document.createElement('button');bt.type='button';bt.className='cerr-btn';bt.textContent=a.label;if(a.act)bt.dataset.act=a.act;if(a.onClick)bt.onclick=a.onClick;ac.append(bt)});
+  card.append(ac);
+ }
+ o.append(card);ensureOutHeight();o.scrollTop=Math.max(0,card.offsetTop-8);
+}
+function showErr(err,raw,opts){
  const L=(raw||'').split('\n'),o=$('out');
  const card=document.createElement('div');card.className='cerr-card';
  const hd=document.createElement('div');hd.className='cerr-hd';
+ if(opts&&opts.ctx){const ct=document.createElement('span');ct.className='cerr-ctx';ct.textContent=opts.ctx;hd.append(ct)}
  if(err.ln){
   const b=document.createElement('button');b.type='button';b.className='cerr-loc';b.dataset.ln=err.ln;
   if(err.col)b.dataset.col=err.col;if(err.len)b.dataset.len=err.len;
@@ -2119,6 +2483,11 @@ function showErr(err,raw){
    else if(tLen===0){const ins=document.createElement('span');ins.className='cerr-ins';ins.setAttribute('aria-hidden','true');src.append(before,ins,after)}
    else src.textContent=before+tok+after||' ';
    lines.append(src);
+  }else if(err.ws){
+   const lead=(line.match(/^[ \t]*/)||[''])[0],rest=line.slice(lead.length);
+   if(lead){const sp=document.createElement('span');sp.className='cerr-ws';sp.textContent=lead.replace(/ /g,'·').replace(/\t/g,'→   ');src.append(sp);}
+   src.append(document.createTextNode(rest.replace(/\t/g,'    ')||(lead?'':' ')));
+   lines.append(src);
   }else{
    src.textContent=line.replace(/\t/g,'    ')||' ';
    lines.append(src);
@@ -2126,9 +2495,17 @@ function showErr(err,raw){
   cb.append(lno,lines);card.append(cb);
  }
  if(err.tip){const tp=document.createElement('div');tp.className='cerr-tip';tp.textContent='💡 '+err.tip;card.append(tp)}
- o.append(card);o.scrollTop=Math.max(0,card.offsetTop-8);
+ if(opts&&opts.actions&&opts.actions.length){
+  const ac=document.createElement('div');ac.className='cerr-acts';
+  opts.actions.forEach(a=>{const bt=document.createElement('button');bt.type='button';bt.className='cerr-btn';bt.textContent=a.label;if(a.act)bt.dataset.act=a.act;if(a.onClick)bt.onclick=a.onClick;ac.append(bt)});
+  card.append(ac);
+ }
+ o.append(card);ensureOutHeight();o.scrollTop=Math.max(0,card.offsetTop-8);
 }
-$('out').addEventListener('click',e=>{const b=e.target.closest('.cerr-loc[data-ln]');if(b)hl({ln:+b.dataset.ln,col:+b.dataset.col||0,len:+b.dataset.len||0})});
+$('out').addEventListener('click',e=>{
+ const b=e.target.closest('.cerr-loc[data-ln]');if(b&&!b.disabled){hl({ln:+b.dataset.ln,col:+b.dataset.col||0,len:+b.dataset.len||0});return}
+ const a=e.target.closest('.cerr-btn[data-act="show-fail-env"]');if(a)showFailEnv();
+});
 /* from pyrob.api import ... : строка пропускается (номера строк не меняются), при ошибке в импорте — подсвечивается */
 const PYROB_OK=()=>Object.keys(A).filter(k=>k!='move');
 function pyrobFix(src){const ok=PYROB_OK(),L=src.split('\n');let err=null;
@@ -2145,31 +2522,48 @@ function pyrobFix(src){const ok=PYROB_OK(),L=src.split('\n');let err=null;
    if(q[2]&&q[2]!==q[1])al.push(q[2]+' = '+q[1])}
   if(!err)L[i]=ind+(al.length?al.join('; '):'pass')}
  return{code:L.join('\n'),err}}
-async function run(){
+async function run(opts){
  if(S.busy)return;const raw=$('ta').value;T[cur].t=raw;const pr=pyrobFix(raw);
- S.stop=false;if(S.done){S.done=false;updProg()}$('out').textContent='';msg('');errPos=null;hlRender();S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[...S.init];
+ demoStop();clearBump();closeInputModal(true);
+ S.stop=false;S.paused=false;S.stepMode=!!(opts&&opts.step);stepWait=null;
+ if(S.done){S.done=false;updProg()}$('out').textContent='';msg('');errPos=null;runLn=0;hlRender();S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[...S.init];
  if(pr.err){showErr(pr.err,raw);stat('Ошибка выполнения','red');hl(pr.err);return}
  const cyr=pyCyrDiag(raw);
  if(cyr){showErr(cyr,raw);stat('Ошибка выполнения','red');hl(cyr);return}
  const src=cmdDiagSrc(raw),bad=pyDiag(src)||pyCmdDiag(src);
  if(bad){showErr(bad,raw);stat('Ошибка выполнения','red');hl(bad);return}
- let code=pre(pr.code);if(S.task&&S.task.type=='for')code=instrFor(code);
+ const baseCode=pre(pr.code),trialCode=S.task&&S.task.type=='for'?instrFor(baseCode):baseCode;
+ const runCode=instrLines(trialCode);
  try{if(S.task){reloadTask();stat('Задание '+S.task.type+S.task.num,'blue')}else stat('Задание не выбрано')}catch(e){toast('Ошибка: '+e)}
- draw();if(S.end!=null)showTarget();try{startDemo()}catch(e){console.error(e)}FS.d=0;FS.st=[];FS.ta=FS.fa=FS.it=0;try{Sk.builtins._it=Sk.importModule('robot_tasks',false,false).$d._it}catch(e){console.error(e)}S.run=true;S.busy=true;runSteps=0;lastAct=performance.now();
- try{await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true),{'*':()=>{if(S.stop)throw 'STOP';if(!S.moving&&performance.now()-lastAct>3500)throw 'LOOP_TIMEOUT'}});
-  if(S.stop)stat('Выполнение остановлено','red');else if(S.end!=null)await check($('ta').value,code)}
+ setMobTab('field');draw();FS.d=0;FS.st=[];FS.ta=FS.fa=FS.it=0;try{Sk.builtins._it=Sk.importModule('robot_tasks',false,false).$d._it}catch(e){console.error(e)}
+ S.run=true;S.busy=true;runSteps=0;lastExecLn=0;lastLoopLn=0;loopHits={};lastAct=performance.now();updDbgBtns();
+ try{await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,runCode,true),{'*':()=>{if(S.stop)throw 'STOP';if(!S.moving&&!S.paused&&performance.now()-lastAct>3500)throw 'LOOP_TIMEOUT'}});
+  if(S.stop)stat('Выполнение остановлено','red');else if(S.end!=null)await check(raw,trialCode,raw)}
  catch(e){if(e==='STOP'||S.stop)stat('Выполнение остановлено','red');else{
    const info=pyErrInfo(e,raw);
-   showErr(info,raw);stat('Ошибка выполнения','red');if(info.ln)hl(info)}}
- finally{S.run=false;S.busy=false;S.moving=false;draw()}}
-const stop=()=>{S.stop=true;S.run=false;demoStop()};
+   showErr(info,raw);stat('Ошибка выполнения','red');setMobTab('code');if(info.ln)hl(info)}}
+ finally{S.run=false;S.busy=false;S.moving=false;S.paused=false;S.stepMode=false;stepWait=null;runLn=0;closeInputModal(false);updDbgBtns();hlRender();draw()}}
+const stop=()=>{S.stop=true;S.run=false;S.paused=false;S.stepMode=false;closeInputModal(true);const f=stepWait;stepWait=null;if(f)f();demoStop();updDbgBtns()};
+let _rstArmed=false,_rstTimer=null;
+function disarmReset(){_rstArmed=false;clearTimeout(_rstTimer);const b=$('btnReset');if(b){b.classList.remove('is-armed');const l=b.querySelector('.tb-lbl');if(l)l.textContent='Сброс'}}
+function resetGuarded(){
+ const hasWork=!!($('ta').value.trim()||(S.task&&S.task.type!='custom')||$('out').textContent.trim());
+ if(!hasWork){reset();return}
+ if(!_rstArmed){_rstArmed=true;const b=$('btnReset');if(b){b.classList.add('is-armed');const l=b.querySelector('.tb-lbl');if(l)l.textContent='Точно?'}toast('Нажмите «Сброс» ещё раз, чтобы очистить код и поле');_rstTimer=setTimeout(disarmReset,3500);return}
+ disarmReset();reset();}
 function reset(){stop();S.m=S.n=5;S.x=S.y=S.sx=S.sy=0;S.dir=0;S.fill=[];S.init=[];S.tofill=[];S.end=null;S.wall=bw();S.task=null;S.done=false;resShow(false);msg('');errPos=null;$('out').textContent='';T[cur].t='';$('ta').value='';hlRender();persist();stat('Поле сброшено');sel('None');draw()}
 /* ---------- окна внутри страницы ---------- */
 let Z=100;
 function win(id,title,html,w,h,x,y){let e=$(id);if(e){e.style.zIndex=++Z;return e}
- e=document.createElement('div');e.id=id;e.className='win';e.style.cssText=`left:${Math.max(0,x)}px;top:${Math.max(0,y)}px;width:${w}px;z-index:${++Z}`+(h?`;height:${h}px`:'');
- e.innerHTML=`<div class="wh"><b>${title}</b><button>✕</button></div><div class="wb">${html}</div>`;document.body.append(e);
- const hd=e.firstChild;hd.onmousedown=ev=>{if(ev.target.tagName=='BUTTON')return;const dx=ev.clientX-e.offsetLeft,dy=ev.clientY-e.offsetTop,mv=m=>{e.style.left=m.clientX-dx+'px';e.style.top=m.clientY-dy+'px'};
+ const maxW=Math.max(220,innerWidth-16),maxH=Math.max(160,innerHeight-16);
+ const cw=Math.min(w,maxW),ch=h?Math.min(h,maxH):0;
+ const cx=Math.max(8,Math.min(x,Math.max(8,innerWidth-cw-8))),cy=Math.max(8,Math.min(y,Math.max(8,innerHeight-(ch||240)-8)));
+ e=document.createElement('div');e.id=id;e.className='win';e.style.cssText=`left:${cx}px;top:${cy}px;width:${cw}px;z-index:${++Z}`+(ch?`;height:${ch}px`:'');
+ e.innerHTML=`<div class="wh"><b>${title}</b><button type="button" aria-label="Закрыть">✕</button></div><div class="wb">${html}</div>`;document.body.append(e);
+ const hd=e.firstChild;hd.onmousedown=ev=>{if(ev.target.tagName=='BUTTON')return;const dx=ev.clientX-e.offsetLeft,dy=ev.clientY-e.offsetTop,mv=m=>{
+   const lx=Math.max(0,Math.min(innerWidth-Math.min(e.offsetWidth,innerWidth),m.clientX-dx));
+   const ly=Math.max(0,Math.min(innerHeight-40,m.clientY-dy));
+   e.style.left=lx+'px';e.style.top=ly+'px'};
   document.addEventListener('mousemove',mv);document.addEventListener('mouseup',()=>document.removeEventListener('mousemove',mv),{once:true})};
  e.onmousedown=()=>e.style.zIndex=++Z;hd.lastChild.onclick=()=>e.remove();return e}
 function showTarget(){tsig='';drawT()}
@@ -2206,7 +2600,8 @@ const HELP_HTML=`<div class="hp">
 <ul>
 <li>У каждой вкладки своё задание и своё поле робота.</li>
 <li>Задания лежат в файле <code>tasks.js</code> рядом с <code>robot.html</code>.</li>
-<li>При запуске (<kbd>F5</kbd>) в панели «Результат выполнения задания» показывается, как робот должен пройти задание: куда идти и какие клетки закрашивать.</li>
+<li>При запуске (<kbd>F5</kbd>) выполняется ваша программа. Если она не справится, в панели «Результат выполнения задания» покажется, как робот должен пройти задание.</li>
+<li>Пошаговый режим: <kbd>F10</kbd> — выполнить один шаг, <kbd>F6</kbd> — пауза / продолжить. Текущая строка подсвечивается в редакторе.</li>
 </ul>
 
 <h3>Автоподсказки</h3>
@@ -2218,7 +2613,7 @@ const HELP_HTML=`<div class="hp">
 const tasksHelp=()=>{const t=TYPES.filter(k=>TC[k]);if(!t.length)return '';
  return "<h3>Задания</h3><p>Загрузить задание можно командой <code>task('for1')</code> или из меню «Задания». Категории заданий:</p><table>"+t.map(k=>`<tr><td><code>${k}</code></td><td>${k}1 … ${k}${TC[k]} (${plz(TC[k])})</td></tr>`).join('')+"</table><p>При вводе <code>task(</code> редактор сам подскажет категории и номера заданий.</p>"};
 const showHelp=()=>win('wh','Справка',HELP_HTML.replace('<!--TASKS-->',tasksHelp()),560,innerHeight-140,20,70);
-async function rc(c){if(S.moving)return;const was=S.run;S.run=true;try{await A[c]();const ta=$('ta');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+async function rc(c){if(S.moving)return;const was=S.run;S.run=true;clearBump();try{await A[c]();const ta=$('ta');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
  document.execCommand('insertText',false,(ta.value&&!ta.value.endsWith('\n')?'\n':'')+RMK[c]+MK+'\n');T[cur].t=ta.value;persist();ta.blur()}catch(e){toast('Робот врезался в стену')}finally{S.run=was}}
 const remote=()=>{const e=win('wr','Пульт управления роботом',`<div class="rc"><i></i><button data-c="move_up" aria-label="Вверх">↑</button><i></i><button data-c="move_left" aria-label="Влево">←</button><button class="rc-fill" data-c="fill_cell">FILL</button><button data-c="move_right" aria-label="Вправо">→</button><i></i><button data-c="move_down" aria-label="Вниз">↓</button></div>`,272,0,innerWidth-300,innerHeight-300);
  e.querySelectorAll('button[data-c]').forEach(b=>{b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>rc(b.dataset.c)})};
@@ -2253,7 +2648,7 @@ function loadEnvFile(txt){let e;try{e=JSON.parse(txt)}catch(_){try{e=JSON.parse(
  S.init=[...(e.filled_cells||[])];S.fill=[...S.init];S.tofill=e.cells_to_fill||[];S.end=e.end_position??null;[S.x,S.y]=e.robot_start_pos||[S.x,S.y];S.sx=S.x;S.sy=S.y;S.dir=0;
  saveEnv();S.task={type:'custom',num:1};resShow(false);sel('своё');msg('');stat('Пользовательское окружение','blue');draw();toast('Окружение успешно загружено')}
 /* ---------- автоподсказки команд ---------- */
-const AC=[['move_up','вверх на 1 клетку',2],['move_down','вниз',2],['move_left','влево',2],['move_right','вправо',2],['fill_cell','закрасить клетку',2],
+const AC=[['if','if условие:',0],['elif','elif условие:',0],['else','else:',0],['for','for i in range(n):',0],['while','while условие:',0],['range','range(n)',1],['and','логическое И',0],['or','логическое ИЛИ',0],['not','логическое НЕ',0],['True','истина',0],['False','ложь',0],['move_up','вверх на 1 клетку',2],['move_down','вниз',2],['move_left','влево',2],['move_right','вправо',2],['fill_cell','закрасить клетку',2],
 ['cell_is_filled','клетка закрашена?',2],['wall_up','сверху стена?',2],['wall_down','снизу стена?',2],['wall_left','слева стена?',2],['wall_right','справа стена?',2],
 ['pos','номер текущей клетки',2],['goto','goto(x) или goto(m, n)',1],['start_pos','start_pos(m, n)',1],['add_end_position','add_end_position(m, n)',1],
 ['mark_cell_to_fill','mark_cell_to_fill(m, n)',1],['add_wall',"add_wall('left', m, n)",1],['field','field(m, n)',1],['task',"task('for1') — загрузить задание",1]];
@@ -2278,7 +2673,7 @@ function acUpdate(){const ta=$('ta'),p=ta.selectionStart;if(p!=ta.selectionEnd)r
  const v=ta.value,m=/[A-Za-z_]\w*$/.exec(v.slice(0,p));if(!m||m[0].length<2)return acHide();
  const before=v.slice(v.lastIndexOf('\n',p-1)+1,p-m[0].length);
  if(/#|\.\s*$/.test(before)||(before.match(/['"]/g)||[]).length%2||/\b(def|import|from|class)\s+$/.test(before))return acHide();
- const w=m[0].toLowerCase();acL=AC.filter(c=>c[0].startsWith(w)&&c[0]!=w).slice(0,8);
+ const w=m[0].toLowerCase();acL=AC.filter(c=>c[0].toLowerCase().startsWith(w)&&c[0]!=m[0]).slice(0,8);
  if(!acL.length)return acHide();acI=0;acS=p-m[0].length;acDraw()}
 function acPick(i){const c=acL[i],ta=$('ta'),p=ta.selectionStart;ta.focus();ta.setSelectionRange(acS,p);
  if(c[3]){const q=acQ||"'",ins=t=>document.execCommand('insertText',false,t);ins((acQ?'':"'")+c[0]);
@@ -2290,24 +2685,52 @@ function acKey(e){if(ac.style.display!='block'||!acL.length||e.ctrlKey||e.metaKe
  if(e.key=='Enter'||e.key=='Tab'){e.preventDefault();acPick(acI);return true}
  if(e.key=='Escape'){e.preventDefault();acHide();return true}
  if(/^(ArrowLeft|ArrowRight|Home|End|PageUp|PageDown)$/.test(e.key))acHide();return false}
-ac.onmousedown=e=>{e.preventDefault();const d=e.target.closest('.ai');if(d)acPick(+d.dataset.i)};
-$('ta').onblur=$('ta').onclick=$('ta').onscroll=acHide;addEventListener('resize',acHide);
+ac.onpointerdown=e=>{const d=e.target.closest('.ai');if(d){e.preventDefault();acPick(+d.dataset.i)}};ac.onmousedown=e=>e.preventDefault();
+$('ta').addEventListener('blur',()=>{acHide();hlRender()});$('ta').addEventListener('click',()=>{acHide();hlRender()});$('ta').addEventListener('keyup',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key))hlRender()});$('ta').addEventListener('scroll',acHide);addEventListener('resize',acHide);
 /* ---------- подсветка кода ---------- */
 const HK=new Set('and as assert break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield'.split(' ')),
  HB=new Set('print input range len int str float list dict set tuple bool abs min max sum round sorted reversed enumerate zip map filter type chr ord pow divmod any all isinstance'.split(' ')),
  HR=new Set(AC.map(c=>c[0])),
  HX=/(#[^\n]*)|("""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*(?:"|(?=\n)|$)|'(?:\\.|[^'\\\n])*(?:'|(?=\n)|$))|(\.\s*[A-Za-z_]\w*)|([A-Za-z_]\w*)/g,
  hv=$('hv');
-function syncEdScroll(){const ta=$('ta'),ln=$('ln'),eb=$('errBar');hv.scrollTop=ta.scrollTop;hv.scrollLeft=ta.scrollLeft;if(ln)ln.scrollTop=ta.scrollTop;if(eb&&eb.style.display==='block')eb.style.transform=`translateY(${-ta.scrollTop}px)`}
+function findBracketPair(v,pos){
+ const OPEN='([{',CLOSE=')]}',MATCH={')':'(',']':'[','}':'{','(':')','[':']','{':'}'};
+ const pick=(OPEN+CLOSE).includes(v[pos-1])?pos-1:((OPEN+CLOSE).includes(v[pos])?pos:-1);
+ if(pick<0)return null;
+ const ch=v[pick],dir=OPEN.includes(ch)?1:-1,want=MATCH[ch];
+ let d=0,q=null;
+ if(dir>0){
+  for(let i=pick;i<v.length;i++){const c=v[i];
+   if(q){if(c==='\\'){i++;continue}if(c===q)q=null;continue}
+   if(c==='#'){while(i<v.length&&v[i]!=='\n')i++;continue}
+   if(c==='"'||c==="'"){q=c;continue}
+   if(c===ch)d++;else if(c===want){d--;if(!d)return{a:pick,b:i,ok:true}}
+  }
+ }else{
+  for(let i=pick;i>=0;i--){const c=v[i];
+   if(q){if(c===q&&v[i-1]!=='\\')q=null;continue}
+   if(c==='"'||c==="'"){q=c;continue}
+   const ls=v.lastIndexOf('\n',i-1)+1,pre=v.slice(ls,i);if(/#/.test(pre)){const hp=pre.indexOf('#');if((pre.slice(0,hp).match(/['"]/g)||[]).length%2===0){i=ls+hp;continue}}
+   if(c===ch)d++;else if(c===want){d--;if(!d)return{a:pick,b:i,ok:true}}
+  }
+ }
+ return{a:pick,b:-1,ok:false};
+}
+function syncEdScroll(){const ta=$('ta'),ln=$('ln'),eb=$('errBar'),rb=$('runBar');hv.scrollTop=ta.scrollTop;hv.scrollLeft=ta.scrollLeft;if(ln)ln.scrollTop=ta.scrollTop;if(eb&&eb.style.display==='block')eb.style.transform=`translateY(${-ta.scrollTop}px)`;if(rb&&rb.style.display==='block')rb.style.transform=`translateY(${-ta.scrollTop}px)`}
 function hlRender(){
- const ta=$('ta'),v=ta.value,ln=$('ln'),eb=$('errBar'),lines=[''];
+ const ta=$('ta'),v=ta.value,ln=$('ln'),eb=$('errBar'),rb=$('runBar'),lines=[''];
  const hasTok=!!(errPos&&errPos.ln>=1&&errPos.len>0&&errPos.col>=1);
- let curLn=1,col1=1;
- const emit=(s,cls)=>{if(!s)return;const e=esc(s);lines[lines.length-1]+=cls?`<span class="${cls}">${e}</span>`:e};
+ const bp=document.activeElement===ta&&ta.selectionStart===ta.selectionEnd?findBracketPair(v,ta.selectionStart):null;
+ const bpCls=bp?(bp.ok?'hb-match':'hb-miss'):'';
+ let curLn=1,col1=1,charIdx=0;
+ const emit=(s,cls)=>{if(!s)return;let out='';
+  if(bp){for(let q=0;q<s.length;q++){const idx=charIdx+q;if(idx===bp.a||idx===bp.b){const c2=[cls,bpCls].filter(Boolean).join(' ');out+=`<span class="${c2}">${esc(s[q])}</span>`}else{out+=cls?`<span class="${cls}">${esc(s[q])}</span>`:esc(s[q])}}}
+  else{const e=esc(s);out=cls?`<span class="${cls}">${e}</span>`:e}
+  lines[lines.length-1]+=out;charIdx+=s.length;};
  const push=(txt,cls)=>{
   const p=txt.split('\n');
   for(let k=0;k<p.length;k++){
-   if(k>0){lines.push('');curLn++;col1=1}
+   if(k>0){lines.push('');curLn++;col1=1;charIdx++}
    const seg=p[k];if(!seg)continue;
    if(hasTok&&curLn===errPos.ln){
     const a=errPos.col,b=a+errPos.len;let buf='',inErr=false;
@@ -2334,14 +2757,18 @@ function hlRender(){
  hv.style.fontSize=fs;hv.style.paddingRight=(12+ta.offsetWidth-ta.clientWidth-2*ta.clientLeft)+'px';
  if(ln){
   ln.style.fontSize=fs;
-  const cl=hv.children,n=cl.length,eLn=errPos?errPos.ln:0;
+  const cl=hv.children,n=cl.length,eLn=errPos?errPos.ln:0,rLn=runLn||0;
   ln.style.width=(Math.max(2,String(n).length)*10+18)+'px';
   let lh='';
-  for(let k=0;k<n;k++){const h=cl[k].getBoundingClientRect().height;lh+=`<div class="lnum${eLn===k+1?' is-err':''}" style="height:${h}px">${k+1}</div>`}
+  for(let k=0;k<n;k++){const h=cl[k].getBoundingClientRect().height;lh+=`<div class="lnum${eLn===k+1?' is-err':''}${rLn===k+1?' is-run':''}" style="height:${h}px">${k+1}</div>`}
   ln.innerHTML=lh;
   if(eb){
    if(eLn>=1&&eLn<=n&&!hasTok){const r=cl[eLn-1];eb.style.display='block';eb.style.top=r.offsetTop+'px';eb.style.height=r.getBoundingClientRect().height+'px'}
    else eb.style.display='none';
+  }
+  if(rb){
+   if(rLn>=1&&rLn<=n){const r=cl[rLn-1];rb.style.display='block';rb.style.top=r.offsetTop+'px';rb.style.height=r.getBoundingClientRect().height+'px'}
+   else rb.style.display='none';
   }
  }
  syncEdScroll();
@@ -2349,15 +2776,15 @@ function hlRender(){
 $('ta').addEventListener('scroll',syncEdScroll);
 new ResizeObserver(hlRender).observe($('ta'));
 /* ---------- состояние поля у каждой вкладки ---------- */
-const SK=['m','n','x','y','sx','sy','dir','fill','init','tofill','end','wall','task','env','done'];
-function updProg(){try{const e=$('prog');if(!e)return;let tot=0,ok=0;T.forEach((t,i)=>{const s=i==cur?S:(t.v&&t.v.s);if(s&&s.task&&s.task.type!='custom'){tot++;if(s.done)ok++}});e.textContent='✔ Решено: '+ok+'/'+tot;e.className=tot&&ok==tot?'all':''}catch(_){}}
+const SK=['m','n','x','y','sx','sy','dir','fill','init','tofill','end','wall','task','env','done','failEnv'];
+function updProg(){try{const e=$('prog');if(!e)return;let tot=0,ok=0;T.forEach((t,i)=>{const s=i==cur?S:(t.v&&t.v.s);if(s&&s.task&&s.task.type!='custom'){tot++;if(s.done)ok++}});e.hidden=!tot;if(tot){e.textContent='✔ Решено: '+ok+'/'+tot;e.className=ok==tot?'all':''}}catch(_){}}
 
 const snap=()=>({s:JSON.parse(JSON.stringify(SK.reduce((o,k)=>(o[k]=S[k],o),{}))),st:$('stat').textContent,sc:$('stat').dataset.tone||'',mg:$('msg').textContent,sl:$('sel').textContent,o:$('out').innerHTML,r:!$('tp').classList.contains('hid'),ep:errPos});
 const canLeave=()=>!S.busy||(toast('Сначала остановите выполнение программы'),false);
-function loadV(v){demoStop();const w=$('we');if(w)w.remove();S.stop=S.run=S.moving=false;S.ox=S.oy=0;
+function loadV(v){demoStop();clearBump();const w=$('we');if(w)w.remove();S.stop=S.run=S.moving=S.paused=S.stepMode=false;S.failEnv=null;S.ox=S.oy=0;runLn=0;
  if(v){Object.assign(S,{init:[]},JSON.parse(JSON.stringify(v.s)));$('stat').textContent=v.st;$('stat').dataset.tone=v.sc||'';$('msg').textContent=v.mg;$('sel').textContent=v.sl;$('out').innerHTML=v.o;errPos=v.ep||null;resShow(!!v.r)}
  else{Object.assign(S,{m:5,n:5,x:0,y:0,sx:0,sy:0,dir:0,fill:[],init:[],tofill:[],end:null,task:null,env:null,done:false});S.wall=bw();$('out').textContent='';msg('');errPos=null;stat('Задание не выбрано');sel('None');resShow(false)}
- tsig='';draw()}
+ updDbgBtns();tsig='';draw()}
 function goTab(i){if(i==cur||!canLeave())return;T[cur].t=$('ta').value;T[cur].v=snap();cur=i;loadV(T[cur].v);tabs();persist()}
 /* ---------- вкладки с кодом и файлы ---------- */
 let T=[{n:'Program 1',t:''}],cur=0,cnt=1;
@@ -2413,10 +2840,51 @@ addEventListener('mousedown',e=>{if(!tm.contains(e.target))hideTm()});addEventLi
 const saveF=()=>{const n=T[cur].n;dl(/\.\w+$/.test(n)?n:n+'.py',$('ta').value)};
 $('fo').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>newTab(f.name,t));e.target.value=''};
 $('fe').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(loadEnvFile);e.target.value=''};
-$('ta').oninput=()=>{if(errPos)errPos=null;T[cur].t=$('ta').value;persist();acUpdate();hlRender()};
-$('ta').onkeydown=e=>{if(acKey(e))return;if(e.key=='Tab'){e.preventDefault();document.execCommand('insertText',false,'    ')}
- else if(e.key=='Backspace'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const ta=$('ta'),p=ta.selectionStart;if(p==ta.selectionEnd&&ta.value[p-1]===MK){const m=/(?:up|down|left|right|fill)\u200b$/.exec(ta.value.slice(0,p));if(m){e.preventDefault();ta.setSelectionRange(p-m[0].length,p);document.execCommand('delete')}}}};
-addEventListener('keydown',e=>{if(e.key=='F5'){e.preventDefault();run()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='s'){e.preventDefault();saveF()}});
+$('ta').oninput=()=>{if(errPos)errPos=null;markStaleErrs();T[cur].t=$('ta').value;persist();acUpdate();hlRender()};
+const PAIRS={'(':')','[':']','{':'}','"':'"',"'":"'"};
+$('ta').onkeydown=e=>{
+ if(acKey(e))return;
+ const ta=$('ta'),a=ta.selectionStart,b=ta.selectionEnd,v=ta.value;
+ if(e.key=='Tab'){
+  e.preventDefault();
+  const ls=v.lastIndexOf('\n',a-1)+1;
+  if(a===b&&!e.shiftKey){document.execCommand('insertText',false,'    ');return}
+  const le=v.indexOf('\n',b);const endPos=le<0?v.length:le;
+  const block=v.slice(ls,endPos),lines=block.split('\n');
+  let na=a,nb=b;
+  const next=lines.map((ln,i)=>{
+   if(e.shiftKey){const m=ln.match(/^(?: {1,4}|\t)/);const d=m?m[0].length:0;if(i===0)na=Math.max(ls,a-Math.min(d,Math.max(0,a-ls)));nb-=d;return ln.slice(d)}
+   if(i===0)na+=4;nb+=4;return '    '+ln;
+  }).join('\n');
+  ta.setSelectionRange(ls,endPos);document.execCommand('insertText',false,next);
+  if(a===b)ta.setSelectionRange(na,na);else ta.setSelectionRange(na,Math.max(na,nb));
+  hlRender();return;
+ }
+ if(e.key=='Enter'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing){
+  e.preventDefault();
+  const ls=v.lastIndexOf('\n',a-1)+1,before=v.slice(ls,a),ind=(before.match(/^[ \t]*/)||[''])[0];
+  const noCom=before.replace(/#.*$/,'').trimEnd();
+  const extra=noCom.endsWith(':')?'    ':'';
+  document.execCommand('insertText',false,'\n'+ind+extra);
+  hlRender();return;
+ }
+ if(e.key=='Backspace'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&a===b){
+  if(v[a-1]===MK){const m=/(?:up|down|left|right|fill)\u200b$/.exec(v.slice(0,a));if(m){e.preventDefault();ta.setSelectionRange(a-m[0].length,a);document.execCommand('delete');hlRender();return}}
+  if(a>0&&PAIRS[v[a-1]]&&v[a]===PAIRS[v[a-1]]){e.preventDefault();ta.setSelectionRange(a-1,a+1);document.execCommand('delete');hlRender();return}
+ }
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing){
+  if(a===b&&(')]}"\''.includes(e.key))&&v[a]===e.key){e.preventDefault();ta.setSelectionRange(a+1,a+1);hlRender();return}
+  if(PAIRS[e.key]){
+   const nextCh=v[b]||'',isQ=(e.key==='"'||e.key==="'");
+   if(a!==b){e.preventDefault();const sel=v.slice(a,b);document.execCommand('insertText',false,e.key+sel+PAIRS[e.key]);ta.setSelectionRange(a+1,b+1);hlRender();return}
+   if(!isQ||!/[A-Za-z0-9_А-Яа-яЁё]/.test(nextCh)){
+    if(isQ&&(v[a-1]===e.key||/[A-Za-z0-9_А-Яа-яЁё]/.test(v[a-1]||'')))return;
+    e.preventDefault();document.execCommand('insertText',false,e.key+PAIRS[e.key]);ta.setSelectionRange(a+1,a+1);hlRender();return;
+   }
+  }
+ }
+};
+addEventListener('keydown',e=>{if(e.key=='F5'){e.preventDefault();run()}else if(e.key=='F6'){e.preventDefault();togglePause()}else if(e.key=='F10'){e.preventDefault();stepRun()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='s'){e.preventDefault();saveF()}});
 /* ---------- меню и панель инструментов ---------- */
 /* Меню: открывается по щелчку. Щелчок по пункту раскрывает его, повторный щелчок, щелчок вне меню или Esc — закрывают. */
 const closeAll=()=>document.querySelectorAll('.m.open,.it.open').forEach(x=>x.classList.remove('open'));
@@ -2448,25 +2916,67 @@ const openFontWin=()=>{const curFs=parseInt(getComputedStyle($('ta')).fontSize)|
 ].forEach(([l,it])=>{const m=document.createElement('div'),mt=document.createElement('button'),dd=menu(it);m.className='m';mt.type='button';mt.className='mt';mt.textContent=l;mt.setAttribute('aria-haspopup','true');m.append(mt,dd);
  mt.onclick=()=>{const was=m.classList.contains('open');closeAll();if(!was){m.classList.add('open');place(dd)}};
  $('mb').append(m)});
-const ed=c=>()=>{$('ta').focus();document.execCommand(c)};
+const ed=c=>()=>{const ta=$('ta');ta.focus();document.execCommand(c);if(T[cur].t!==ta.value){T[cur].t=ta.value;persist();hlRender()}};
 const SVG_IC={
  'new_tab':'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h5l1.5 2.5h5.5A2.5 2.5 0 0 1 21 8v8.5A2.5 2.5 0 0 1 18.5 19h-12A2.5 2.5 0 0 1 4 16.5Z" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 10h6M7.5 13.5h4" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round"/><circle cx="17.5" cy="16.5" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="1.4"/><path d="M17.5 14v5M15 16.5h5" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/></svg>',
  'close_tab':'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h5l1.5 2.5h5.5A2.5 2.5 0 0 1 21 8v8.5A2.5 2.5 0 0 1 18.5 19h-12A2.5 2.5 0 0 1 4 16.5Z" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 10h6M7.5 13.5h4" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round"/><circle cx="17.5" cy="16.5" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.4"/><path d="M15.6 14.6l3.8 3.8M19.4 14.6l-3.8 3.8" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/></svg>',
  'save':'<svg viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3h11.2L21 7.3V19.5A1.5 1.5 0 0 1 19.5 21h-14A1.5 1.5 0 0 1 4 19.5Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round"/><rect x="7" y="3.5" width="8.5" height="5.2" rx=".8" fill="#e2e8f0" stroke="#1d4ed8" stroke-width="1.1"/><rect x="12.5" y="4.5" width="1.6" height="3.2" rx=".4" fill="#475569"/><rect x="6.5" y="12.2" width="11" height="7" rx="1" fill="#ffffff"/><path d="M8.5 14.6h7M8.5 17h5" stroke="#64748b" stroke-width="1.4" stroke-linecap="round"/></svg>',
  'open':'<svg viewBox="0 0 24 24"><path d="M2.5 6.5A2 2 0 0 1 4.5 4.5h4.3l1.7 2H18a2 2 0 0 1 2 2v2H2.5Z" fill="#d97706" stroke="#b45309" stroke-width="1.3"/><rect x="6.5" y="5" width="10" height="7" rx="1" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/><path d="M2.2 10h16.3a1.5 1.5 0 0 1 1.4 2l-2 6.8a1.8 1.8 0 0 1-1.7 1.2H4.2a1.8 1.8 0 0 1-1.7-1.4Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.3" stroke-linejoin="round"/><path d="M15.8 13.8V7.6m0 0l-2.6 2.6m2.6-2.6l2.6 2.6" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  'start':'<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg>',
+ 'pause':'<svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></svg>',
+ 'step':'<svg viewBox="0 0 24 24"><polygon points="5 5 14.5 12 5 19 5 5" fill="currentColor"/><rect x="16.5" y="5" width="3" height="14" rx="1" fill="currentColor"/></svg>',
  'end':'<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg>',
  'return':'<svg viewBox="0 0 24 24"><path d="M9.5 4.5L3 10.5l6.5 6v-3.8c5.2 0 8.3 1.4 10.2 5.3-.5-5.6-3.7-9.7-10.2-10.2Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round"/></svg>',
  'restore':'<svg viewBox="0 0 24 24"><path d="M14.5 4.5L21 10.5l-6.5 6v-3.8c-5.2 0-8.3 1.4-10.2 5.3.5-5.6 3.7-9.7 10.2-10.2Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round"/></svg>',
  'reset':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#ef4444" stroke="#b91c1c" stroke-width="1.3"/><path d="M8.2 9.5A4.8 4.8 0 1 1 7.6 14" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/><polygon points="6.2,6.2 10.6,6.8 7.5,10.5" fill="#ffffff"/></svg>',
  'remote-control':'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="10.5" height="16" rx="2.8" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/><path d="M8.25 7.2v4.6M5.95 9.5h4.6" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.25" cy="15.5" r="2.1" fill="#16a34a" stroke="#14532d" stroke-width=".9"/><circle cx="18" cy="14.5" r="4.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/><circle cx="16.6" cy="13.7" r=".9" fill="#0f172a"/><circle cx="19.4" cy="13.7" r=".9" fill="#0f172a"/><path d="M15.4 8a4 4 0 0 1 5.2 0M16.5 9.8a2.3 2.3 0 0 1 3 0" fill="none" stroke="#10b981" stroke-width="1.7" stroke-linecap="round"/></svg>'
 };
-[['new_tab','Создать новую вкладку',()=>newTab()],['close_tab','Закрыть текущую вкладку',closeTab],['save','Сохранить файл',saveF],['open','Открыть файл',()=>$('fo').click()],['start','Запустить код (F5)',run],['end','Остановить выполнение',stop],
- ['return','Отменить последнее действие',ed('undo')],['restore','Повторить последнее действие',ed('redo')],['reset','Сбросить текущее задание',reset],['remote-control','Открыть пульт управления',remote]
-].forEach(([ic,t,f])=>{const b=document.createElement('button');b.type='button';b.title=t;b.setAttribute('aria-label',t);b.innerHTML=SVG_IC[ic];b.onmousedown=e=>e.preventDefault();b.onclick=f;$('tb').append(b)});
+[
+ ['new_tab','new_tab','','Создать новую вкладку',()=>newTab()],
+ ['close_tab','close_tab','','Закрыть текущую вкладку',closeTab],
+ ['save','save','','Сохранить файл',saveF],
+ ['open','open','','Открыть файл',()=>$('fo').click()],
+ null,
+ ['start','start','Запуск','Запустить код (F5)',()=>run(),'btnStart'],
+ ['pause','pause','Пауза','Поставить на паузу (F6)',togglePause,'btnPause'],
+ ['step','step','Шаг','Выполнить программу по шагам (F10)',stepRun,'btnStep'],
+ ['stop','end','Стоп','Остановить выполнение',stop,'btnStop'],
+ null,
+ ['undo','return','','Отменить последнее действие',ed('undo')],
+ ['redo','restore','','Повторить последнее действие',ed('redo')],
+ null,
+ ['reset','reset','Сброс','Сбросить текущее задание (двойное нажатие)',resetGuarded,'btnReset'],
+ ['remote','remote-control','Пульт','Открыть пульт управления',remote]
+].forEach(it=>{
+ if(!it){const s=document.createElement('span');s.className='tb-sep';s.setAttribute('aria-hidden','true');$('tb').append(s);return}
+ const [act,ic,lbl,t,f,id]=it,b=document.createElement('button');
+ b.type='button';if(id)b.id=id;b.dataset.act=act;b.title=t;b.setAttribute('aria-label',t);
+ b.innerHTML=SVG_IC[ic]+(lbl?`<span class="tb-lbl">${lbl}</span>`:'');
+ b.onmousedown=e=>e.preventDefault();b.onclick=f;$('tb').append(b);
+});
 $('tb').insertAdjacentHTML('beforeend','<span id="sel">Выбранное задание: None</span>');
+/* ---------- изменение высоты консоли ---------- */
+(function(){
+ const res=$('conRes'),out=$('out'),L=$('L'),KEY='robotConH';
+ if(!res||!out||!L)return;
+ try{const saved=+localStorage.getItem(KEY);if(saved>=76&&saved<=480)out.style.height=saved+'px'}catch(_){}
+ res.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();res.classList.add('drag');res.setPointerCapture(e.pointerId);
+  const sy=e.clientY,sh=out.clientHeight;
+  const mv=ev=>{const maxH=Math.max(120,Math.round(L.clientHeight*.62));const nh=Math.max(76,Math.min(maxH,sh-(ev.clientY-sy)));out.style.height=nh+'px'};
+  const up=()=>{res.classList.remove('drag');res.removeEventListener('pointermove',mv);res.removeEventListener('pointerup',up);res.removeEventListener('pointercancel',up);try{localStorage.setItem(KEY,Math.round(out.clientHeight))}catch(_){}};
+  res.addEventListener('pointermove',mv);res.addEventListener('pointerup',up);res.addEventListener('pointercancel',up);
+ });
+})();
 const spd=v=>S.speed=(20+1480*(1-v/100)**2)/1000;$('sp').oninput=()=>spd(+$('sp').value);spd(+$('sp').value);
-new ResizeObserver(draw).observe($('cv'));new ResizeObserver(()=>{tsig='';drawT()}).observe($('ct'));tabs();if(T[cur].v)loadV(T[cur].v);else draw();
+const setMobTab=t=>{
+ const m=$('main');if(!m)return;m.dataset.mob=t;
+ document.querySelectorAll('#mobTabs [data-mob-tab]').forEach(b=>b.classList.toggle('on',b.dataset.mobTab===t));
+ if(t==='field')requestAnimationFrame(()=>{try{tsig='';draw();drawT()}catch(_){}});
+};
+document.querySelectorAll('#mobTabs [data-mob-tab]').forEach(b=>b.onclick=()=>setMobTab(b.dataset.mobTab));
+new ResizeObserver(draw).observe($('cv'));new ResizeObserver(()=>{tsig='';drawT()}).observe($('ct'));tabs();if(T[cur].v)loadV(T[cur].v);else draw();updDbgBtns();
 </script>
 <script>
 (function(){
