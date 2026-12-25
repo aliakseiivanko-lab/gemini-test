@@ -34,12 +34,14 @@
   --info:#1d4ed8;
   --sel:rgba(15,138,82,.22);
   --ph:#7b879c;
-  --sc:#64748b;--sk:#6d28d9;--ss:#0f8a52;--sn:#c2410c;--sf:#1d4ed8;--st:#0b6e41;
+  --sc:#64748b;--sk:#c2410c;--ss:#0f8a52;--sn:#c2410c;--sf:#6d28d9;--st:#0b6e41;
   --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.08);
   --font:"Manrope",system-ui,-apple-system,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
@@ -61,13 +63,14 @@
   --warn:#fbbf24;
   --warn-soft:rgba(251,191,36,.14);
   --info:#60a5fa;
-  --sel:rgba(66,211,146,.24);
+  --sel:rgba(66,211,146,.26);
   --ph:#64748b;
-  --sc:#64748b;--sk:#c4b5fd;--ss:#42d392;--sn:#fb923c;--sf:#60a5fa;--st:#67e8f9;
+  --sc:#64748b;--sk:#fb923c;--ss:#42d392;--sn:#fb923c;--sf:#c4b5fd;--st:#67e8f9;
   --shadow:0 1px 2px rgba(0,0,0,.28),0 10px 28px rgba(0,0,0,.32);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+html{background:var(--bg)}
 html,body{height:100%;height:100dvh;margin:0;max-width:100%;overflow-x:hidden}
 body{
   font:14px/1.5 var(--font);
@@ -87,11 +90,11 @@ button,input{font:inherit;color:inherit}
 /* ---------- верхняя панель меню (как в 6–8) ---------- */
 header{position:relative;z-index:20;flex:none}
 #mb{
-  display:flex;align-items:center;gap:6px;min-height:48px;padding:4px 12px;
+  display:flex;align-items:center;gap:4px;min-height:48px;padding:4px 12px;
   background:var(--surface);border-bottom:1px solid var(--line);
 }
 #mb .home{
-  display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;margin-right:4px;
+  display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;margin-right:6px;
   border-radius:9px;text-decoration:none;white-space:nowrap;flex:none;
   background:var(--accent-soft);
   border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));
@@ -102,12 +105,35 @@ header{position:relative;z-index:20;flex:none}
 #mb .home .arr{margin-right:-2px;transition:transform .16s ease}
 #mb .home:hover,#mb .home:focus-visible{background:var(--accent);border-color:var(--accent);color:var(--accent-t);outline:none}
 #mb .home:hover .arr{transform:translateX(-3px)}
-#mb .ttl{
-  font-size:13.5px;font-weight:800;color:var(--text);padding:0 8px;white-space:nowrap;
-  display:inline-flex;align-items:center;gap:7px;
+.m{position:relative;flex:none}
+.mt{
+  border:0;background:transparent;padding:6px 11px;border-radius:8px;cursor:pointer;
+  font-size:13.5px;font-weight:700;color:var(--text);white-space:nowrap;
+  display:inline-flex;align-items:center;gap:5px;
+  transition:background-color .14s ease,color .14s ease;
 }
-#mb .ttl-sub{
-  font-size:12px;font-weight:600;color:var(--muted);
+.mt:hover,.m.open>.mt,#tkb[aria-expanded="true"]{background:var(--surface-soft)}
+.dd{
+  display:none;position:absolute;left:0;top:calc(100% + 4px);
+  background:var(--paper);border:1px solid var(--line-strong);border-radius:10px;
+  min-width:210px;padding:4px;z-index:500;box-shadow:var(--shadow);
+}
+.m.open>.dd{display:block}
+.dd .it,.dd label.it{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  border:0;background:transparent;text-align:left;
+  padding:7px 12px;white-space:nowrap;cursor:pointer;
+  border-radius:7px;font-size:13.5px;font-weight:600;color:var(--text);
+}
+.dd .it:hover,.dd label.it:hover{background:var(--surface-soft)}
+.dd .it.danger{color:var(--err)}
+.dd .it.danger:hover{background:var(--err-soft)}
+.dd .it kbd{font-size:11px;padding:0 5px;border-bottom-width:1px;color:var(--muted)}
+.dd-sep{height:1px;background:var(--line);margin:4px 6px}
+#mb .ttl{
+  font-size:12.5px;font-weight:700;color:var(--muted);padding:0 8px;margin-left:4px;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;
+  border-left:1px solid var(--line);
 }
 #prog{
   order:99;margin-left:auto;padding:5px 11px;border-radius:8px;
@@ -131,25 +157,26 @@ header{position:relative;z-index:20;flex:none}
 :root[data-theme="dark"] #themeBtn .moon{display:none}
 .theme-anim,.theme-anim *{transition:background-color .25s ease,border-color .25s ease,color .25s ease!important}
 
-/* ---------- панель инструментов (как в 6–8) ---------- */
+/* ---------- панель инструментов (как в 8) ---------- */
 #tb{
   display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 12px;
   background:var(--surface);border-bottom:1px solid var(--line);
 }
 #tb button,#tb .btn{
-  height:36px;min-width:36px;padding:0 11px;border:1px solid var(--line);
+  height:36px;min-width:36px;padding:0;border:1px solid var(--line);
   background:var(--paper);color:var(--text);border-radius:9px;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   font-size:13px;font-weight:700;white-space:nowrap;user-select:none;-webkit-user-select:none;
   transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .1s ease;
 }
+#tb button.tb-txt,#tb .btn.tb-txt{padding:0 11px}
 :root[data-theme="dark"] #tb button,:root[data-theme="dark"] #tb .btn{background:var(--surface-soft)}
 #tb button:hover,#tb .btn:hover{background:var(--surface-soft);border-color:var(--line-strong)}
 :root[data-theme="dark"] #tb button:hover,:root[data-theme="dark"] #tb .btn:hover{background:#253147}
 #tb button:active,#tb .btn:active{transform:translateY(1px)}
 #tb .btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
-#tb button svg,#tb .btn svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#tb .tb-sep{width:1px;height:22px;background:var(--line-strong);margin:0 3px;flex:none;opacity:.7}
+#tb button svg,#tb .btn svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tb .tb-sep{width:1px;height:22px;background:var(--line-strong);margin:0 4px;flex:none;opacity:.7}
 #fn{
   width:154px;min-width:100px;height:36px;padding:0 11px;border-radius:9px;
   border:1px solid var(--line-strong);background:var(--editor-bg);color:var(--text);
@@ -158,13 +185,16 @@ header{position:relative;z-index:20;flex:none}
 }
 #fn:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 #save,#tb #save{
-  background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-size:13.5px;
+  padding:0 12px;background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-size:13.5px;
 }
 :root[data-theme="dark"] #save,:root[data-theme="dark"] #tb #save{
   background:var(--accent);border-color:var(--accent);color:var(--accent-t);
 }
 #save:hover,#tb #save:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
-#tkb .chev{width:14px;height:14px;opacity:.7;margin-left:-1px}
+#save svg,#tbChk svg,#exp svg{width:15px;height:15px}
+#tbChk{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 32%,var(--line))}
+#tbChk:hover{background:var(--accent-soft);border-color:var(--accent)}
+#tbChk:disabled{opacity:.45;cursor:not-allowed;transform:none}
 
 /* ---------- переключатель панелей на телефоне ---------- */
 #mobTabs{
@@ -188,7 +218,7 @@ main#main{
   background:var(--bg);overflow:hidden;
 }
 #taskPane{
-  flex:0 1 350px;max-width:440px;min-width:240px;display:flex;flex-direction:column;min-height:0;
+  flex:0 1 350px;max-width:420px;min-width:240px;display:flex;flex-direction:column;min-height:0;
   background:var(--surface);border:1px solid var(--line);border-radius:10px;
   box-shadow:var(--shadow);overflow:hidden;user-select:text;-webkit-user-select:text;
 }
@@ -207,7 +237,7 @@ main#main{
 #taskPane.collapsed + #mainResL{display:none}
 
 .ed{flex:1 1 52%;min-width:280px;min-height:0;display:flex;flex-direction:column;position:relative}
-.pv{flex:1 1 48%;min-width:260px;min-height:0;display:flex;flex-direction:column;gap:10px;position:relative}
+.pv{flex:1 1 48%;min-width:260px;min-height:0;display:flex;flex-direction:column;gap:0;position:relative}
 
 /* ---------- карточка задания ---------- */
 #taskNone{
@@ -225,6 +255,7 @@ main#main{
   min-width:0;font-size:12px;font-weight:700;color:var(--muted);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+.tk-meta b{color:var(--accent)}
 .tk-nav{display:flex;align-items:center;gap:4px;flex:none}
 .tk-nav button{
   height:26px;min-width:26px;padding:0 6px;border:1px solid var(--line);background:var(--paper);
@@ -234,12 +265,12 @@ main#main{
 }
 .tk-nav button:hover{background:var(--surface-soft);color:var(--text);border-color:var(--line-strong)}
 .tk-scroll{
-  flex:1 1 0;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px;
+  flex:1 1 0;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:14px;
 }
 #task .th{display:flex;align-items:flex-start;gap:8px;margin:0}
 #task .th b{flex:1;font-size:16px;font-weight:800;line-height:1.3;color:var(--text)}
-.tk-sec-lbl{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
-#tk-b{font-size:14px;line-height:1.62;color:var(--text)}
+.tk-sec-lbl{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
+#tk-b{font-size:14px;line-height:1.68;color:var(--text)}
 #task code{
   display:inline-block;max-width:100%;overflow-wrap:anywhere;
   font:12.5px/1.35 var(--mono);background:var(--accent-soft);color:var(--accent);
@@ -248,7 +279,7 @@ main#main{
 #task pre{
   margin:6px 0 0;padding:9px 11px;background:var(--editor-bg);
   border:1px solid var(--line);border-radius:8px;
-  font:12.5px/1.5 var(--mono);color:var(--text);overflow:auto;white-space:pre;tab-size:2;
+  font:12px/1.5 var(--mono);color:var(--text);overflow:auto;white-space:pre;tab-size:2;
 }
 .tk-l{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:10px}
 .bl{color:var(--warn);font-weight:800}
@@ -262,11 +293,11 @@ main#main{
 #tk-m[open] summary::before{transform:rotate(90deg);color:var(--accent)}
 #tk-hint{margin-top:7px;line-height:1.5;color:var(--text)}
 #tk-bar{
-  flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;
-  padding:10px 12px;border-top:1px solid var(--line);background:var(--surface-soft);
+  flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:11px 14px;border-top:1px solid var(--line);background:var(--surface-soft);
 }
 #tk-bar button{
-  height:34px;padding:0 11px;border-radius:8px;cursor:pointer;
+  height:36px;padding:0 11px;border-radius:9px;cursor:pointer;
   border:1px solid var(--line-strong);background:var(--paper);color:var(--text);
   font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;
   white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,color .14s ease;
@@ -275,7 +306,7 @@ main#main{
 #tk-bar button:hover{border-color:var(--accent);color:var(--accent)}
 #tk-bar button svg{width:15px;height:15px;flex:none}
 #tk-chk,#tk-bar #tk-chk{
-  flex:1 1 100%;height:36px;padding:0 14px;border-radius:9px;
+  flex:1 1 auto;height:36px;padding:0 14px;border-radius:9px;
   background:var(--accent);border:1px solid var(--accent);color:var(--accent-t);
   font-size:13.5px;
 }
@@ -285,14 +316,30 @@ main#main{
 #tk-bar #tk-chk:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-t)}
 #tk-bar #tk-chk:disabled{opacity:.55;cursor:not-allowed}
 #tk-bar #tk-rs:hover{border-color:var(--err);color:var(--err);background:var(--err-soft)}
-#tk-res{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+#tk-res{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600}
 #tk-res:empty{display:none}
-#tk-res div{
-  padding:5px 9px;border-radius:7px;line-height:1.4;
+.tk-sum{
+  padding:7px 10px;border-radius:8px;line-height:1.4;font-weight:700;
   border:1px solid transparent;
 }
-#tk-res .ok{color:var(--accent);background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 28%,var(--line))}
-#tk-res .bad{color:var(--err);background:var(--err-soft);border-color:color-mix(in srgb,var(--err) 28%,var(--line))}
+.tk-sum.ok{color:var(--accent);background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 28%,var(--line))}
+.tk-sum.bad{color:var(--err);background:var(--err-soft);border-color:color-mix(in srgb,var(--err) 28%,var(--line))}
+.tk-tbl-wrap{
+  background:var(--paper);border:1px solid var(--line);border-radius:9px;overflow:hidden;
+}
+.rt{width:100%;border-collapse:collapse;table-layout:fixed;font:12.5px/1.4 var(--font);user-select:text}
+.rt th{
+  background:var(--surface-soft);color:var(--muted);
+  text-align:left;padding:5px 8px;font:700 11.5px var(--font);border-bottom:1px solid var(--line);
+}
+.rt th:first-child,.rt td:first-child{width:28px;text-align:center;color:var(--muted)}
+.rt th:last-child,.rt td:last-child{width:28px;text-align:center}
+.rt td{padding:6px 8px;border-top:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word;vertical-align:top;color:var(--text);font-weight:600}
+.rt tbody tr:first-child td{border-top:0}
+.rt tr.ok td:last-child{color:var(--accent);font-weight:800}
+.rt tr.bad td{background:var(--err-soft)}
+.rt tr.bad td:last-child{color:var(--err);font-weight:800}
+.rt .rt-why{display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:var(--err)}
 
 /* ---------- вкладки и редактор кода (как в 6–8) ---------- */
 #tbar{flex:none;display:flex;gap:4px;padding-left:2px;overflow-x:auto;scrollbar-width:none;align-items:flex-end}
@@ -329,8 +376,8 @@ main#main{
   box-shadow:var(--shadow);overflow:hidden;
 }
 #ln{
-  flex:none;width:42px;padding:12px 0;overflow:hidden;text-align:right;
-  font-family:var(--mono);font-size:var(--fs,14px);line-height:1.5;color:var(--muted);
+  flex:none;width:40px;padding:10px 0;overflow:hidden;text-align:right;
+  font-family:var(--mono);font-size:var(--fs,15px);line-height:1.48;color:var(--muted);
   background:var(--surface);border-right:1px solid var(--line);user-select:none;box-sizing:border-box;
 }
 .lnum{padding:0 7px 0 4px;border-right:2px solid transparent;box-sizing:border-box}
@@ -342,8 +389,8 @@ main#main{
 }
 #hl,textarea#t-html{
   position:absolute;inset:0;width:100%;height:100%;margin:0;box-sizing:border-box;
-  border:0;border-radius:0;padding:12px;
-  font-family:var(--mono);font-size:var(--fs,14px);line-height:1.5;tab-size:2;
+  border:0;border-radius:0;padding:10px 12px;
+  font-family:var(--mono);font-size:var(--fs,15px);line-height:1.48;tab-size:2;
   white-space:pre;letter-spacing:0;-webkit-appearance:none;appearance:none;
 }
 #hl{overflow:hidden;color:var(--text);pointer-events:none;z-index:1}
@@ -358,7 +405,9 @@ textarea#t-html::placeholder{-webkit-text-fill-color:var(--ph);color:var(--ph)}
 #hl .hb-miss{background:color-mix(in srgb,var(--err) 26%,transparent);border-radius:3px;box-shadow:inset 0 0 0 1px var(--err)}
 
 .hint{
-  flex:none;margin-top:8px;padding:8px 12px;font-size:12.5px;line-height:1.65;
+  flex:none;margin-top:8px;padding:7px 12px;min-height:36px;
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;
+  font-size:12.5px;line-height:1.45;
   color:var(--muted);background:var(--surface);border:1px solid var(--line);
   border-radius:10px;
 }
@@ -369,7 +418,7 @@ kbd{
 
 /* ---------- подсказки при вводе ---------- */
 #sg{
-  position:absolute;z-index:10;min-width:220px;max-width:min(360px,calc(100% - 8px));max-height:220px;
+  position:absolute;z-index:10;min-width:200px;max-width:min(360px,calc(100% - 8px));max-height:min(220px,calc(100% - 8px));
   overflow:auto;background:var(--paper);border:1px solid var(--line-strong);
   border-radius:10px;box-shadow:var(--shadow);font:13px var(--mono);color:var(--text);padding:4px;
 }
@@ -388,16 +437,26 @@ kbd{
   background:var(--paper);border:1px solid var(--line);border-radius:10px;
   box-shadow:var(--shadow);overflow:hidden;
 }
+#conRes{
+  height:10px;margin:1px 0;flex:none;cursor:ns-resize;touch-action:none;
+  display:flex;align-items:center;justify-content:center;
+}
+#conRes::before{
+  content:"";width:42px;height:3px;border-radius:3px;background:var(--line-strong);
+  transition:background-color .15s ease,width .15s ease;
+}
+#conRes:hover::before,#conRes.drag::before{background:var(--accent);width:64px}
 .con-card{
-  flex:0 0 auto;min-width:0;display:flex;flex-direction:column;
+  flex:0 0 148px;min-height:72px;max-height:58%;min-width:0;display:flex;flex-direction:column;
   background:var(--editor-bg);border:1px solid var(--line);border-radius:10px;
   box-shadow:var(--shadow);overflow:hidden;
 }
+.con-card.is-min{flex:0 0 auto!important;min-height:0!important;max-height:none!important}
 .ph,.bar{
   display:flex;align-items:center;gap:8px;padding:7px 12px;flex:none;
   background:var(--surface-soft);border-bottom:1px solid var(--line);
   font-size:12.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
-  color:var(--muted);min-height:36px;
+  color:var(--muted);min-height:35px;
 }
 .ph small{font-size:11.5px;font-weight:600;text-transform:none;letter-spacing:0;opacity:.85;margin-left:auto}
 .con-card:has(#con.hide) .bar{border-bottom:0}
@@ -418,13 +477,18 @@ kbd{
 #frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;color-scheme:light}
 iframe{border:0;background:#fff;color-scheme:light}
 #con{
-  height:124px;overflow:auto;background:var(--editor-bg);color:var(--text);
-  font:13px/1.48 var(--mono);padding:8px 12px;user-select:text;-webkit-user-select:text;
+  flex:1 1 0;min-height:0;overflow:auto;background:var(--editor-bg);color:var(--text);
+  font:13.5px/1.48 var(--mono);padding:9px 12px;user-select:text;-webkit-user-select:text;
 }
 #con.hide{display:none}
 #con:empty::before{content:"Сообщения console.log и ошибки JavaScript появятся здесь";color:var(--muted);font:12.5px var(--font)}
 #con div{padding:2px 0;white-space:pre-wrap;word-break:break-word}
-#con .error{color:var(--err);font-weight:600}
+#con .error{
+  color:var(--err);font-weight:600;margin:4px 0;padding:6px 9px;border-radius:8px;
+  background:var(--err-soft);border:1px solid color-mix(in srgb,var(--err) 35%,var(--line));
+  font-family:var(--font);font-size:13px;
+}
+#con .error:first-child{margin-top:0}
 .con-loc{
   padding:1px 6px;margin-right:6px;border-radius:5px;
   border:1px solid color-mix(in srgb,var(--err) 45%,transparent);
@@ -437,6 +501,15 @@ iframe{border:0;background:#fff;color-scheme:light}
 .tt button.is-armed{opacity:1!important;background:var(--err)!important;color:#fff!important}
 #con .warn{color:var(--warn);font-weight:600}
 #con .info{color:var(--info)}
+#bar{
+  display:flex;align-items:center;gap:10px;padding:7px 12px;margin-top:8px;min-height:36px;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  font-size:13px;font-weight:700;color:var(--text);flex:none;
+}
+#stat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;color:var(--muted)}
+#stat[data-tone="green"]{color:var(--accent)}
+#stat[data-tone="red"]{color:var(--err)}
+#stat[data-tone="blue"]{color:var(--info)}
 
 /* ---------- меню заданий, настройки и справка (как .dd/.win в 6–8) ---------- */
 #tkmenu{
@@ -558,22 +631,27 @@ iframe{border:0;background:#fff;color-scheme:light}
 @media(max-width:1180px){
   main#main{flex-wrap:wrap;align-content:flex-start;overflow-y:auto;gap:10px}
   #mainResL,#mainResR{display:none}
-  #taskPane{flex:0 0 auto;width:100%;max-width:none;min-width:0;min-height:240px;max-height:48dvh;height:auto}
-  #task{flex:1 1 auto;min-height:0;max-height:100%}
+  #taskPane{flex:0 1 auto;width:100%;max-width:none;min-width:0;min-height:220px;max-height:48dvh;height:auto}
+  #task{flex:0 1 auto;min-height:0;max-height:100%}
+  #task .tk-scroll{flex:1 1 auto;min-height:0}
   .ed{flex:1 1 48%;min-width:260px;height:60dvh;min-height:360px}
   .pv{flex:1 1 44%;min-width:260px;height:60dvh;min-height:360px}
+  #taskPane.collapsed ~ .ed,#taskPane.collapsed ~ .pv{height:calc(100% - 2px);min-height:360px}
 }
 @media(max-width:760px){
-  #mb{padding:5px 8px;gap:4px;min-height:44px}
+  #mb{flex-wrap:wrap;padding:5px 8px;gap:2px;min-height:44px}
   #mb .home{height:32px;padding:0 9px;margin-right:2px;font-size:12.5px}
-  #mb .ttl{padding:0 4px;font-size:13px}
-  #mb .ttl-sub{display:none}
-  #prog{padding:4px 8px;font-size:12px}
+  .mt{padding:5px 8px;font-size:12.5px}
+  .dd{min-width:180px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 110px);overflow-y:auto}
+  #mb .ttl{display:none}
+  #prog{padding:3px 7px;font-size:11.5px}
   #themeBtn{width:32px;height:32px}
   #tb{gap:5px;padding:6px 8px}
-  #tb button,#tb .btn{height:34px;min-width:34px;padding:0 9px;font-size:12.5px}
+  #tb button,#tb .btn{height:34px;min-width:34px;padding:0;font-size:12.5px}
+  #tb button.tb-txt,#tb .btn.tb-txt{padding:0 9px}
   #tb .tb-lbl{display:none}
   #tb .tb-sep,#tb .sp{display:none}
+  #save,#tb #save{padding:0 10px}
   #fn{flex:1 1 110px;width:auto;min-width:96px;height:34px;font-size:16px}
   #tkmenu{left:8px;width:calc(100vw - 16px)}
   #set{right:8px;width:calc(100vw - 16px)}
@@ -582,26 +660,51 @@ iframe{border:0;background:#fff;color-scheme:light}
     flex:1 1 0;min-height:0;flex-direction:column;flex-wrap:nowrap;align-content:stretch;
     overflow:hidden;gap:0;padding:8px;width:100%;
   }
-  #mainResL,#mainResR{display:none}
+  #mainResL,#mainResR,#conRes{display:none}
   #taskPane,.ed,.pv{
     display:none;flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:100%;max-height:none;height:auto;
   }
+  #taskPane.collapsed ~ .ed,#taskPane.collapsed ~ .pv{height:auto;min-height:0}
   #main[data-mob="task"] #taskPane{display:flex}
   #main[data-mob="task"] #taskPane.collapsed{display:flex}
   #main[data-mob="code"] .ed{display:flex}
   #main[data-mob="out"] .pv{display:flex}
-  #ln{width:34px;font-size:16px!important;padding:10px 0}
-  #hl,textarea#t-html{font-size:16px!important;padding:10px}
+  #task .tk-scroll{flex:1 1 0;min-height:0}
+  #ln{width:32px;font-size:16px!important;padding:9px 0}
+  #hl,textarea#t-html{font-size:16px!important;padding:9px 10px}
   #refq{font-size:16px}
-  .hint{font-size:11.5px;padding:6px 10px;margin-top:6px}
-  #con{height:130px}
+  .hint{font-size:11.5px;padding:6px 10px;margin-top:6px;min-height:0}
+  .con-card{flex:0 0 128px;max-height:45%}
+  #bar{margin-top:6px;min-height:32px;padding:5px 10px;font-size:12px}
   #tk-bar #tk-chk{height:40px}
   .ph small{display:none}
+}
+@media(max-width:520px){
+  #fn{order:10;flex:1 1 100%;height:32px}
+  #tb .btn,#tb button{flex:0 0 auto}
+  #save,#tb #save{padding:0 9px}
 }
 @media(max-width:460px){
   #mb .home span{display:none}
   #mb .home{padding:0 8px}
-  #mb .ttl{display:none}
+}
+@media(max-width:355px){
+  #save span,#tb #save span{display:none}
+  #save,#tb #save{padding:0;width:34px}
+}
+@media(max-height:500px) and (max-width:960px){
+  #mb{min-height:38px;padding:3px 8px}
+  #tb{padding:4px 8px;gap:4px}
+  #tb button,#tb .btn,#fn{height:30px}
+  #tb button,#tb .btn{min-width:30px}
+  .hint{display:none}
+  main#main{padding:6px;gap:8px}
+  #taskPane{min-height:170px;max-height:74dvh}
+  .ed,.pv{height:calc(100dvh - 102px);min-height:210px}
+  #taskPane.collapsed ~ .ed,#taskPane.collapsed ~ .pv{height:calc(100dvh - 102px);min-height:210px}
+  .con-card{flex:0 0 92px;min-height:58px}
+  #bar{margin-top:5px;min-height:28px;padding:4px 9px;font-size:11.5px}
+  .ph,.bar{min-height:30px;padding:4px 10px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
@@ -610,24 +713,48 @@ iframe{border:0;background:#fff;color-scheme:light}
 <header>
   <div id="mb">
     <a class="home" href="index.html" title="Выбор модуля"><svg class="arr" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg><span>Выбор модуля</span></a>
-    <span class="ttl">Live Editor <span class="ttl-sub">HTML · CSS · JS</span></span>
+    <div class="m" data-menu="file">
+      <button class="mt" type="button" aria-haspopup="menu" aria-expanded="false">Файл</button>
+      <div class="dd" role="menu">
+        <button class="it" type="button" id="mnNew" role="menuitem"><span>Новая вкладка</span></button>
+        <label class="it" for="file" role="menuitem"><span>Открыть файл…</span></label>
+        <button class="it" type="button" id="mnDir" role="menuitem"><span>Открыть папку сайта…</span></button>
+        <button class="it" type="button" id="mnSave" role="menuitem"><span>Сохранить</span><kbd>Ctrl+S</kbd></button>
+        <div class="dd-sep"></div>
+        <button class="it danger" type="button" id="mnClr" role="menuitem"><span>Очистить вкладку</span></button>
+      </div>
+    </div>
+    <button class="mt" id="tkb" type="button" title="Выбрать задание" aria-label="Задания" aria-expanded="false">Задания</button>
+    <div class="m" data-menu="view">
+      <button class="mt" type="button" aria-haspopup="menu" aria-expanded="false">Вид</button>
+      <div class="dd" role="menu">
+        <button class="it" type="button" id="mnFp" role="menuitem"><span>Увеличить шрифт</span></button>
+        <button class="it" type="button" id="mnFm" role="menuitem"><span>Уменьшить шрифт</span></button>
+        <button class="it" type="button" id="mnCon" role="menuitem"><span>Показать / скрыть консоль</span></button>
+        <button class="it" type="button" id="mnRef" role="menuitem"><span>Справка HTML · CSS · JS</span></button>
+        <div class="dd-sep"></div>
+        <button class="it" type="button" id="mnTheme" role="menuitem"><span>Светлая / тёмная тема</span></button>
+      </div>
+    </div>
+    <span class="ttl">HTML · CSS · JS</span>
     <span id="prog" hidden title="Верно решённые задания / вкладки с выбранным заданием">✔ Решено: 0/0</span>
     <button id="themeBtn" type="button" title="Светлая / тёмная тема" aria-label="Переключить тему"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   </div>
   <div id="tb">
-    <button id="tkb" type="button" title="Выбрать задание" aria-label="Задания"><svg viewBox="0 0 24 24"><path d="M9 5h6M9 3h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M9 12h6M9 16h4"/></svg><span class="tb-lbl">Задания</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-    <button id="exp" type="button" title="Emmet: то же, что Tab" aria-label="Emmet"><svg viewBox="0 0 24 24"><path d="M4 12h12M12 8l4 4-4 4M20 6v12"/></svg><span class="tb-lbl">Emmet</span></button>
+    <button id="save" class="tb-txt" type="button" title="Сохранить файл" aria-label="Сохранить"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>Сохранить</span></button>
+    <button id="tbChk" class="tb-txt" type="button" title="Проверить решение (Ctrl+Enter)" aria-label="Проверить"><svg viewBox="0 0 24 24" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span class="tb-lbl">Проверить</span></button>
+    <button id="exp" class="tb-txt" type="button" title="Emmet: то же, что Tab" aria-label="Emmet"><svg viewBox="0 0 24 24"><path d="M4 12h12M12 8l4 4-4 4M20 6v12"/></svg><span class="tb-lbl">Emmet</span></button>
     <span class="tb-sep" aria-hidden="true"></span>
-    <label class="btn" id="open" for="file" title="Открыть файл"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tb-lbl">Открыть</span></label>
+    <label class="btn" id="open" for="file" title="Открыть файл" aria-label="Открыть файл"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></label>
     <input id="fn" value="index.html" aria-label="Имя файла" spellcheck="false" autocapitalize="off">
-    <button id="save" type="button" title="Сохранить файл" aria-label="Сохранить"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>Сохранить</span></button>
+    <button id="tbNew" type="button" title="Новая вкладка" aria-label="Новая вкладка"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <span class="sp"></span>
-    <button id="ref" type="button" title="Справка: HTML, CSS, JS" aria-label="Справка"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="tb-lbl">Справка</span></button>
-    <button id="gear" type="button" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tb-lbl">Настройки</span></button>
+    <button id="ref" type="button" title="Справка: HTML, CSS, JS" aria-label="Справка"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></button>
+    <button id="gear" type="button" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
   <div id="tkmenu" hidden></div>
   <div id="set" hidden>
-    <div class="row"><span>Размер текста</span><span class="st"><button id="fm">A−</button><b id="fv">14</b><button id="fp">A+</button></span></div>
+    <div class="row"><span>Размер текста</span><span class="st"><button id="fm">A−</button><b id="fv">15</b><button id="fp">A+</button></span></div>
     <input type="range" id="fr" min="10" max="28" step="1" aria-label="Размер текста">
     <div class="row"><span>Папка сайта</span><button id="opd">Выбрать</button></div>
     <div class="row"><span>Не выбирается?</span><label class="btn" id="opd2" for="dfile">Через список</label></div>
@@ -645,7 +772,7 @@ iframe{border:0;background:#fff;color-scheme:light}
 </nav>
 <main id="main" data-mob="code">
   <aside id="taskPane" class="collapsed" aria-label="Панель задания">
-    <div id="taskNone"><b>Задание не выбрано</b><span>Откройте меню «Задания» сверху, чтобы выбрать тему и задачу.</span></div>
+    <div id="taskNone"><b>Задание не выбрано</b><span>Откройте меню «Задания» сверху, чтобы выбрать тему и номер задачи.</span></div>
     <div id="task" hidden>
       <div class="tk-top">
         <div class="tk-meta" id="tk-meta"></div>
@@ -660,9 +787,9 @@ iframe{border:0;background:#fff;color-scheme:light}
         <div id="tk-res"></div>
       </div>
       <div id="tk-bar">
-        <button id="tk-chk" type="button" title="Ctrl+Enter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Проверить решение</span></button>
-        <button id="tk-ins" type="button" hidden>Вставить код</button>
-        <button id="tk-rs" type="button" title="Очистить редактор">Сбросить</button>
+        <button id="tk-chk" type="button" title="Ctrl+Enter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Проверить</span></button>
+        <button id="tk-ins" type="button" hidden>Заготовка</button>
+        <button id="tk-rs" type="button" title="Очистить редактор">Сброс</button>
       </div>
     </div>
   </aside>
@@ -670,7 +797,7 @@ iframe{border:0;background:#fff;color-scheme:light}
   <section class="ed">
     <div id="tbar"></div>
     <div class="wrap"><div id="ln" aria-hidden="true"></div><div id="codeWrap"><div id="errBar" aria-hidden="true"></div><pre id="hl" aria-hidden="true"></pre><textarea id="t-html" class="on" placeholder="Введите ! и нажмите Tab" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="HTML"></textarea><div id="sg" hidden></div></div></div>
-    <div class="hint">Введите <kbd>!</kbd> и нажмите <kbd>Tab</kbd> (или кнопку Emmet) — появится разметка. CSS и JS пишите в <kbd>&lt;style&gt;</kbd> и <kbd>&lt;script&gt;</kbd>. Примеры: <kbd>ul&gt;li*3</kbd>, <kbd>div.box#a</kbd>, <kbd>a[href=#]{Ссылка}</kbd></div>
+    <div class="hint"><kbd>!</kbd> + <kbd>Tab</kbd> — каркас страницы · <kbd>ul&gt;li*3</kbd> · CSS в <kbd>&lt;style&gt;</kbd>, JS в <kbd>&lt;script&gt;</kbd></div>
   </section>
   <div id="mainResR" title="Потяните, чтобы изменить ширину предпросмотра" aria-hidden="true"></div>
   <section class="pv">
@@ -678,10 +805,12 @@ iframe{border:0;background:#fff;color-scheme:light}
       <div class="ph"><span>Предпросмотр</span><small>обновляется автоматически</small></div>
       <div id="frames"></div>
     </div>
-    <div class="con-card">
+    <div id="conRes" title="Потяните, чтобы изменить высоту консоли" aria-label="Изменить высоту консоли"></div>
+    <div class="con-card" id="conCard">
       <div class="bar"><span>Консоль</span><span id="cnt"></span><span class="sp"></span><button id="clr" type="button">Очистить</button><button id="tg" type="button">Скрыть</button></div>
       <div id="con"></div>
     </div>
+    <div id="bar"><span id="stat">Статус: Готово к работе</span></div>
   </section>
 </main>
 <div id="refp" hidden><div class="rc" role="dialog" aria-label="Справка"><div class="rh" id="refh"><b>Справка</b><span class="sp"></span><button id="refm" aria-label="Свернуть" title="Свернуть">—</button><button id="refx" aria-label="Закрыть" title="Закрыть">✕</button></div><div class="tabs" id="reft"><button data-t="html" class="on">HTML</button><button data-t="css">CSS</button><button data-t="js">JS</button></div><input id="refq" type="search" placeholder="Поиск по всей справке (например, список)" spellcheck="false" autocapitalize="off" autocomplete="off"><div id="refl"></div><div class="rn">Нажмите на пункт — он вставится в код. Окно можно двигать за заголовок.</div><div class="rz" id="refz"></div></div></div>
@@ -694,7 +823,7 @@ iframe{border:0;background:#fff;color-scheme:light}
 var $=function(id){return document.getElementById(id)};
 var T={html:$('t-html')};
 var cur='html',MARK='\u0001';
-var st={fs:14},ts=0,dref=null,dirty=false,dt;
+var st={fs:15},ts=0,dref=null,dirty=false,dt,_clampCon=function(){};
 var TB=[],act=0,tid=0;
 function normDone(s){return String(s||'').replace(/\r/g,'').trim().replace(/[ \t]+$/gm,'').replace(/\n+/g,'\n')}
 function mkTab(o){o=o||{};return{task:o.task||null,done:!!o.done,doneNorm:o.done?normDone(o.html):'',id:++tid,name:o.name||'index.html',html:o.html||'',base:o.base||'',sel:0,sc:0,con:[],errs:0,errLine:0,fr:null,seq:0}}
@@ -705,7 +834,7 @@ try{var l0=JSON.parse(localStorage.getItem('lve3')||'null'),la=+localStorage.get
   if((l0||localStorage.getItem('lve2'))&&Date.now()-la>=TTL){localStorage.removeItem('lve3');localStorage.removeItem('lve2')}}catch(e){}
 alive();setInterval(alive,5000);addEventListener('pagehide',alive);addEventListener('beforeunload',alive);
 try{var l=JSON.parse(localStorage.getItem('lve3')||'null');
-  if(l){st.fs=l.fs||14;ts=l.ts||0;
+  if(l){st.fs=l.fs||15;ts=l.ts||0;
     if(l.tabs&&l.tabs.length){TB=l.tabs.map(function(x){return mkTab(x)});act=Math.max(0,Math.min(l.act||0,TB.length-1))}
     else TB=[mkTab({html:l.html})]}
   else{var o0=localStorage.getItem('lve2');TB=[mkTab({html:o0||''})]}}catch(e){}
@@ -803,6 +932,10 @@ function extractErrLine(msg){
   var m=/Ошибка в строке (\d+)/i.exec(String(msg||''));if(m)return +m[1];
   m=/\(строка\s+(\d+)\)/i.exec(String(msg||''));return m?+m[1]:0;
 }
+function edLineH(){
+  var hl=$('hl'),cs=getComputedStyle(hl),fs=parseFloat(cs.fontSize)||st.fs;
+  return parseFloat(cs.lineHeight)||fs*1.48;
+}
 function jumpToLine(ln){
   if(!ln||ln<1)return;
   var ta=T.html,v=ta.value,lines=v.split('\n');
@@ -812,7 +945,7 @@ function jumpToLine(ln){
   if(typeof setMobTab==='function')setMobTab('code',true);
   ta.focus();
   try{ta.setSelectionRange(pos,end)}catch(e){}
-  var fs=parseFloat(getComputedStyle($('hl')).fontSize)||st.fs,lh=fs*1.5,pad=parseFloat(getComputedStyle($('hl')).paddingTop)||12;
+  var lh=edLineH(),pad=parseFloat(getComputedStyle($('hl')).paddingTop)||10;
   ta.scrollTop=Math.max(0,pad+(ln-1)*lh-ta.clientHeight/2+lh/2);
   TB[act].errLine=ln;renderLn();updateErrBar();
   highlight();
@@ -831,6 +964,11 @@ function addCon(m){
     l.textContent=(m.t==='error'?'✖ ':'› ')+m.m;
   }
   $('con').appendChild(l);
+}
+function setStat(msg,tone){
+  var s=$('stat');if(!s)return;
+  s.textContent='Статус: '+msg;
+  if(tone)s.dataset.tone=tone;else delete s.dataset.tone;
 }
 function showCon(){
   var c=$('con'),t=TB[act];c.innerHTML='';
@@ -897,7 +1035,7 @@ function run(t){
   t.con=[];t.errs=0;t.errLine=0;
   var my=++t.seq,bad=jsCodeDiag(t.html);
   if(bad){t.con=[{t:'error',m:'Ошибка в строке '+bad.ln+': '+bad.msg}];t.errs=1;t.errLine=bad.ln}
-  if(t===TB[act])showCon();
+  if(t===TB[act]){showCon();if(bad)setStat('Ошибка JavaScript (стр. '+bad.ln+')','red');else if(!t.done)setStat('Готово к работе','')}
   build(true,t.html,t.base).then(function(h){if(my===t.seq)frameOf(t).srcdoc=h});
 }
 function runAll(){TB.forEach(function(t){run(t)})}
@@ -927,14 +1065,15 @@ window.addEventListener('message',function(e){
   if(!d.__c)return;
   var m={t:d.t,m:d.t==='error'?jsErrText(d.m):d.m};t.con.push(m);if(t.con.length>300)t.con.shift();
   if(d.t==='error'){t.errs++;if(!t.errLine){var eln=extractErrLine(m.m);if(eln)t.errLine=eln}}
-  if(t===TB[act]){addCon(m);$('con').scrollTop=1e9;if(d.t==='error'){$('cnt').textContent='ошибок: '+t.errs;renderLn();updateErrBar()}}
+  if(t===TB[act]){addCon(m);$('con').scrollTop=1e9;if(d.t==='error'){$('cnt').textContent='ошибок: '+t.errs;renderLn();updateErrBar();setStat('Ошибок в консоли: '+t.errs,'red')}}
 });
-$('clr').onclick=function(){var t=TB[act];t.con=[];t.errs=0;t.errLine=0;showCon()};
+$('clr').onclick=function(){var t=TB[act];t.con=[];t.errs=0;t.errLine=0;showCon();setStat('Консоль очищена','')};
 /* ---------- Вкладки ---------- */
 /* перетаскивание вкладок (HTML-редактор) */
 function dragTT(d){
-  d.style.touchAction='none';
+  d.style.touchAction='pan-x';
   d.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='touch')return;
     if(e.target.closest&&e.target.closest('button'))return;
     if(e.pointerType==='mouse'&&e.button!==0)return;
     var bar=d.parentNode,sx=e.clientX,sy=e.clientY,moved=false;
@@ -985,6 +1124,9 @@ function loadActive(keep){
   highlight();
   if(!keep)$('frames').innerHTML='';
   showFrames();showCon();renderTabs();syncTask();
+  if(t.errs)setStat('Ошибок в консоли: '+t.errs,'red');
+  else if(t.done)setStat('Задание выполнено','green');
+  else setStat('Готово к работе','');
 }
 function switchTab(i){
   if(i===act||!TB[i])return;
@@ -1043,7 +1185,14 @@ function openIn(name,html,bs,replace){
   addTab(name,html,bs);
 }
 $('fn').addEventListener('input',function(){snap();renderTabs()});
-$('tg').onclick=function(){var c=$('con');c.classList.toggle('hide');$('tg').textContent=c.classList.contains('hide')?'Показать':'Скрыть'};
+$('tg').onclick=function(){
+  var c=$('con'),cc=$('conCard'),cr=$('conRes');
+  var hid=c.classList.toggle('hide');
+  if(cc)cc.classList.toggle('is-min',hid);
+  if(cr)cr.style.display=hid?'none':'';
+  $('tg').textContent=hid?'Показать':'Скрыть';
+  if(!hid)_clampCon();
+};
 
 /* ---------- Подсветка (Monokai) ---------- */
 function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -1101,11 +1250,11 @@ function renderLn(){
   var lnEl=$('ln');if(!lnEl)return;
   var n=(T.html.value.match(/\n/g)||[]).length+1;
   var eln=(TB[act]&&TB[act].errLine)||0;
-  var fs=parseFloat(getComputedStyle($('hl')).fontSize)||st.fs;
-  var key=n+':'+eln+':'+fs;
+  var lhNum=edLineH();
+  var key=n+':'+eln+':'+lhNum.toFixed(2);
   if(key!==_lnKey){
     _lnKey=key;
-    var lh=(fs*1.5)+'px',buf='';
+    var lh=lhNum+'px',buf='';
     for(var i=1;i<=n;i++)buf+='<div class="lnum'+(i===eln?' is-err':'')+'" style="height:'+lh+'">'+i+'</div>';
     lnEl.innerHTML=buf;
   }
@@ -1116,7 +1265,7 @@ function updateErrBar(){
   var eln=(TB[act]&&TB[act].errLine)||0;
   var n=(T.html.value.match(/\n/g)||[]).length+1;
   if(!eln||eln<1||eln>n){bar.style.display='none';return}
-  var hl=$('hl'),fs=parseFloat(getComputedStyle(hl).fontSize)||st.fs,pad=parseFloat(getComputedStyle(hl).paddingTop)||12,lh=fs*1.5;
+  var hl=$('hl'),pad=parseFloat(getComputedStyle(hl).paddingTop)||10,lh=edLineH();
   bar.style.display='block';bar.style.top=(pad+(eln-1)*lh-T.html.scrollTop)+'px';bar.style.height=lh+'px';
 }
 var OPEN_B={'(':')','[':']','{':'}'},CLOSE_B={')':'(',']':'[','}':'{'};
@@ -1601,9 +1750,9 @@ function drawSg(){
     el.appendChild(r);
   });
   el.hidden=false;
-  var fs=parseFloat(getComputedStyle($('hl')).fontSize)||st.fs,pad=parseFloat(getComputedStyle($('hl')).paddingLeft)||12;
-  var b=ta.value.slice(0,sg.from),ln=b.split('\n').length-1,col=b.length-b.lastIndexOf('\n')-1,lh=fs*1.5;
-  var x=pad+col*cwid()-ta.scrollLeft,y=pad+(ln+1)*lh-ta.scrollTop,W=el.parentNode.clientWidth,H=el.parentNode.clientHeight;
+  var hlCs=getComputedStyle($('hl')),padL=parseFloat(hlCs.paddingLeft)||12,padT=parseFloat(hlCs.paddingTop)||10;
+  var b=ta.value.slice(0,sg.from),ln=b.split('\n').length-1,col=b.length-b.lastIndexOf('\n')-1,lh=edLineH();
+  var x=padL+col*cwid()-ta.scrollLeft,y=padT+(ln+1)*lh-ta.scrollTop,W=el.parentNode.clientWidth,H=el.parentNode.clientHeight;
   x=Math.max(4,Math.min(x,W-el.offsetWidth-4));
   if(y+el.offsetHeight>H-4)y=Math.max(4,y-lh-el.offsetHeight);
   el.style.left=x+'px';el.style.top=y+'px';
@@ -2325,6 +2474,7 @@ function insRef(x,kind){
     if(kind==='js'&&!inCtx(v,p,'script'))toast('Курсор не внутри <script> — код вставлен как есть');
   }
   var i=r.indexOf(MARK),t=r.replace(MARK,'');if(i<0)i=t.length;
+  setMobTab('code',true);
   ta.focus();
   var st=ta.selectionStart;ins(ta,t);ta.setSelectionRange(st+i,st+i);
   if(kind==='tag')setSnip(st,t);
@@ -2435,62 +2585,244 @@ $('save').onclick=async function(){
   if(FH){
     try{
       name=norm(name);await writeTo(name,txt);
-      base=dirOf(name);$('fn').value=name;snap();renderTabs();persist();await rescan();toast('Сохранено: '+root+'/'+name);return;
+      base=dirOf(name);$('fn').value=name;snap();renderTabs();persist();await rescan();setStat('Сохранено: '+name,'green');toast('Сохранено: '+root+'/'+name);return;
     }catch(e){toast('Нет доступа к папке — скачиваю файл')}
   }
   try{
     var d=window.claude&&await claude.use('downloads');
-    if(d){await d.save({filename:name.split('/').pop(),data:txt});toast('Скачано: '+name.split('/').pop());return}
+    if(d){await d.save({filename:name.split('/').pop(),data:txt});setStat('Скачано: '+name.split('/').pop(),'green');toast('Скачано: '+name.split('/').pop());return}
   }catch(e){if(e&&e.code==='declined')return}
-  try{await navigator.clipboard.writeText(txt);toast('Скачивание недоступно — код скопирован')}
-  catch(e){toast('Не удалось сохранить')}
+  try{
+    var fn=name.split('/').pop(),blob=new Blob([txt],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},1000);
+    setStat('Скачано: '+fn,'green');toast('Скачано: '+fn);return;
+  }catch(e){}
+  try{await navigator.clipboard.writeText(txt);setStat('Код скопирован в буфер','blue');toast('Скачивание недоступно — код скопирован')}
+  catch(e){setStat('Не удалось сохранить','red');toast('Не удалось сохранить')}
 };
 
 /* ---------- Задания: проверка в скрытой копии страницы ---------- */
 function Tk(n,m,x,s,h,k,w){return{n:n,m:m,x:x,s:s,h:h,k:k,w:w}}
+function pgHtml(title,body,css){
+  return '<!DOCTYPE html>\n<html lang="ru">\n<head>\n  <meta charset="UTF-8">\n  <title>'+title+'</title>'+(css?'\n  <style>\n'+css+'\n  </style>':'')+'\n</head>\n<body>\n'+body+'\n</body>\n</html>';
+}
 var CATS=[
 ['База: HTML без CSS',[
-Tk('Заголовок и абзац','z','Сделайте заголовок первого уровня с текстом <code>Мой сайт</code> и под ним абзац с любым текстом. Впишите названия тегов на месте <b class="bl">___</b>.','<___>Мой сайт</___>\n<___>Здесь ваш текст</___>','Заголовок первого уровня — <code>h1</code>, абзац — <code>p</code>.',[['Есть h1 с текстом «Мой сайт»',()=>$('h1')&&tx($('h1'))=='Мой сайт'],['Есть непустой абзац p',()=>$('p')&&tx($('p'))!=''],['Абзац стоит под заголовком',()=>$('h1')&&$('p')&&!!($('h1').compareDocumentPosition($('p'))&4)]]),
-Tk('Два заголовка','z','Сделайте заголовок <code>h1</code>, под ним абзац, затем заголовок поменьше <code>h2</code> и ещё один абзац. Тексты любые.','<___>Главный заголовок</___>\n<___>Первый абзац</___>\n<___>Подзаголовок</___>\n<___>Второй абзац</___>','Заголовок поменьше — <code>h2</code>. Порядок: h1, p, h2, p.',[['Порядок: h1, p, h2, p',()=>$$('h1,h2,p').map(e=>e.tagName).join()=='H1,P,H2,P'],['Все тексты не пустые',()=>$$('h1,h2,p').every(e=>tx(e)!='')]]),
-Tk('Жирный и курсив','z','В абзаце слова «очень важный» должны быть жирными, а слово «обычный» — курсивом. Впишите теги на месте <b class="bl">___</b>.','<p>Сегодня <___>очень важный</___> день, а завтра будет <___>обычный</___>.</p>','Жирный — <code>b</code>, курсив — <code>i</code>. Закрывающий тег такой же, но со слэшем.',[['Есть абзац',()=>$('p')],['«очень важный» — жирным',()=>$$('b,strong').some(e=>tx(e)=='очень важный')],['«обычный» — курсивом',()=>$$('i,em').some(e=>tx(e)=='обычный')]]),
-Tk('Перенос строки и линия','z','Сделайте один абзац из двух строк (текст любой). Строки разделите тегом переноса <code>br</code>. После абзаца поставьте горизонтальную линию.','<p>Первая строка<___>Вторая строка</p>\n<___>','Перенос строки — <code>&lt;br&gt;</code>, линия — <code>&lt;hr&gt;</code>. Закрывающего тега у них нет.',[['Есть абзац с br внутри',()=>$('p')&&$('p br')],['Есть линия hr после абзаца',()=>$('hr')&&$('p')&&!!($('p').compareDocumentPosition($('hr'))&4)]]),
-Tk('Цветной текст','z','Сделайте абзац, в котором одно слово написано красным цветом. Используйте тег <code>font</code> с атрибутом <code>color</code>.','<p>Здесь <font ___="___">важное</font> слово.</p>','Пример: <code>&lt;font color="red"&gt;слово&lt;/font&gt;</code>.',[['Есть абзац',()=>$('p')],['Красный текст внутри абзаца',()=>$$('p font').some(f=>{var c=col(f,'color');return tx(f)&&c[0]>180&&c[1]<90&&c[2]<90})]]),
-Tk('Крупный текст','z','Сделайте абзац, в котором одно слово написано крупно. Используйте тег <code>font</code> с атрибутом <code>size</code>, например 6.','<p>Здесь <font ___="___">большое</font> слово.</p>','Пример: <code>&lt;font size="6"&gt;слово&lt;/font&gt;</code>.',[['Есть абзац',()=>$('p')],['Крупный текст внутри абзаца',()=>$$('p font').some(f=>tx(f)&&px(f,'fontSize')>=24)]]),
-Tk('Выравнивание','z','Сделайте заголовок <code>h1</code> по центру страницы, а под ним абзац, прижатый к правому краю. Используйте атрибут <code>align</code>.','<h1 ___="___">Заголовок</h1>\n<p ___="___">Текст справа</p>','Пример: <code>&lt;h1 align="center"&gt;</code>. Правый край — <code>right</code>.',[['h1 по центру',()=>$('h1')&&/center/.test(css($('h1'),'textAlign'))],['Абзац справа',()=>$('p')&&/right|end/.test(css($('p'),'textAlign'))]]),
-Tk('Два списка','z','Сделайте маркированный список из трёх пунктов и нумерованный список из трёх пунктов. Пункты любые.','<___>\n  <li>Пункт 1</li>\n  <li>Пункт 2</li>\n  <li>___</li>\n</___>\n<___>\n  <li>Шаг 1</li>\n  <li>Шаг 2</li>\n  <li>___</li>\n</___>','Маркированный — <code>ul</code>, нумерованный — <code>ol</code>, пункты — <code>li</code>.',[['ul с тремя пунктами',()=>$$('ul>li').length==3],['ol с тремя пунктами',()=>$$('ol>li').length==3],['Пункты не пустые',()=>$$('li').every(e=>tx(e)!='')]]),
-Tk('Таблица','z','Сделайте таблицу с рамкой из двух строк и двух столбцов. Ячейки первой строки — заголовочные (<code>th</code>), второй — обычные (<code>td</code>).','<table ___="1">\n  <tr>\n    <___>Имя</___>\n    <___>Возраст</___>\n  </tr>\n  <tr>\n    <___>Аня</___>\n    <___>17</___>\n  </tr>\n</table>','<code>&lt;table border="1"&gt;</code>. Строка — <code>tr</code>.',[['Есть таблица с рамкой',()=>$('table')&&(px($('table'),'borderTopWidth')>0||$$('td,th').some(c=>px(c,'borderTopWidth')>0))],['В первой строке две ячейки th',()=>$$('tr:first-child th').length==2],['Во второй строке две ячейки td',()=>$$('tr:nth-child(2) td').length==2]]),
-Tk('Страница «Обо мне»','z','Соберите маленькую страницу: заголовок <code>h1</code>, абзац, в котором одно слово жирное, список <code>ul</code> из трёх пунктов и горизонтальная линия.','<h1>___</h1>\n<p>Я люблю <___>программирование</___>.</p>\n<ul>\n  <li>___</li>\n  <li>___</li>\n  <li>___</li>\n</ul>\n<___>','Всё это уже было в предыдущих заданиях.',[['Есть h1 и абзац',()=>$('h1')&&$('p')],['В тексте есть жирное слово',()=>$('b,strong')],['Список из трёх пунктов',()=>$$('ul>li').length>=3],['Есть линия hr',()=>$('hr')]])
+Tk('Заголовок и абзац','z','Сделайте страницу с заголовком первого уровня <code>Мой сайт</code> и под ним абзацем с любым текстом. Впишите названия тегов на месте <b class="bl">___</b>.',pgHtml('Мой сайт','  <___>Мой сайт</___>\n  <___>Здесь ваш текст</___>'),'Заголовок первого уровня — <code>h1</code>, абзац — <code>p</code>. Каркас страницы создаётся по <code>!</code> + <kbd>Tab</kbd>.',[['Есть видимый h1 с текстом «Мой сайт»',()=>$('h1')&&vis($('h1'))&&tx($('h1'))=='Мой сайт'],['Есть видимый непустой абзац p',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Абзац стоит под заголовком',()=>$('h1')&&$('p')&&!!($('h1').compareDocumentPosition($('p'))&4)]]),
+Tk('Два заголовка','z','Сделайте страницу: заголовок <code>h1</code>, под ним абзац, затем заголовок поменьше <code>h2</code> и ещё один абзац. Тексты любые.',pgHtml('Два заголовка','  <___>Главный заголовок</___>\n  <___>Первый абзац</___>\n  <___>Подзаголовок</___>\n  <___>Второй абзац</___>'),'Заголовок поменьше — <code>h2</code>. Порядок: h1, p, h2, p.',[['Порядок: h1, p, h2, p',()=>$$('h1,h2,p').map(e=>e.tagName).join()=='H1,P,H2,P'],['Все тексты видимы и не пустые',()=>{var a=$$('h1,h2,p');return a.length===4&&a.every(e=>vis(e)&&tx(e)!='')}]]),
+Tk('Жирный и курсив','z','В абзаце слова «очень важный» должны быть жирными, а слово «обычный» — курсивом. Впишите теги на месте <b class="bl">___</b>.',pgHtml('Жирный и курсив','  <p>Сегодня <___>очень важный</___> день, а завтра будет <___>обычный</___>.</p>'),'Жирный — <code>b</code>, курсив — <code>i</code>. Закрывающий тег такой же, но со слэшем.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['«очень важный» — жирным внутри абзаца',()=>$$('p b,p strong').some(e=>vis(e)&&tx(e)=='очень важный')],['«обычный» — курсивом внутри абзаца',()=>$$('p i,p em').some(e=>vis(e)&&tx(e)=='обычный')],['Оба выделения в одном абзаце',()=>$$('p').some(p=>vis(p)&&$$('b,strong',p).some(e=>vis(e)&&tx(e)=='очень важный')&&$$('i,em',p).some(e=>vis(e)&&tx(e)=='обычный'))]]),
+Tk('Перенос строки и линия','z','Сделайте один абзац из двух строк (текст любой). Строки разделите тегом переноса <code>br</code>. После абзаца поставьте горизонтальную линию.',pgHtml('Перенос строки','  <p>Первая строка<___>Вторая строка</p>\n  <___>'),'Перенос строки — <code>&lt;br&gt;</code>, линия — <code>&lt;hr&gt;</code>. Закрывающего тега у них нет.',[['Есть абзац с текстом до и после br',()=>$$('p').some(p=>{if(!vis(p))return false;var br=p.querySelector('br');if(!br)return false;var bef='',aft='',seen=false,w=document.createTreeWalker(p,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){if(n===br){seen=true;continue}if(n.nodeType===3){if(seen)aft+=n.nodeValue;else bef+=n.nodeValue}}return bef.replace(/[\s\u200b-\u200f\ufeff]+/g,'')!==''&&aft.replace(/[\s\u200b-\u200f\ufeff]+/g,'')!==''})],['Есть линия hr после абзаца',()=>$('hr')&&vis($('hr'))&&$('p')&&!!($('p').compareDocumentPosition($('hr'))&4)]]),
+Tk('Цветной текст','z','Сделайте абзац, в котором одно слово написано красным цветом. Используйте тег <code>font</code> с атрибутом <code>color</code>.',pgHtml('Цветной текст','  <p>Здесь <font ___="___">важное</font> слово.</p>'),'Пример: <code>&lt;font color="red"&gt;слово&lt;/font&gt;</code>.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Красный текст через font[color] внутри абзаца',()=>$$('p font').some(f=>{var c=col(f,'color');return vis(f)&&attr(f,'color')!==''&&tx(f)!=''&&c[0]>180&&c[1]<90&&c[2]<90})]]),
+Tk('Крупный текст','z','Сделайте абзац, в котором одно слово написано крупно. Используйте тег <code>font</code> с атрибутом <code>size</code>, например 6.',pgHtml('Крупный текст','  <p>Здесь <font ___="___">большое</font> слово.</p>'),'Пример: <code>&lt;font size="6"&gt;слово&lt;/font&gt;</code>.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Крупный текст через font[size] внутри абзаца',()=>$$('p font').some(f=>vis(f)&&attr(f,'size')!==''&&tx(f)!=''&&px(f,'fontSize')>=24)]]),
+Tk('Выравнивание','z','Сделайте заголовок <code>h1</code> по центру страницы, а под ним абзац, прижатый к правому краю. Используйте атрибут <code>align</code>.',pgHtml('Выравнивание','  <h1 ___="___">Заголовок</h1>\n  <p ___="___">Текст справа</p>'),'Пример: <code>&lt;h1 align="center"&gt;</code>. Правый край — <code>right</code>.',[['h1 по центру через атрибут align',()=>$('h1')&&vis($('h1'))&&tx($('h1'))!=''&&attr($('h1'),'align').toLowerCase()==='center'&&/center/.test(css($('h1'),'textAlign'))],['Абзац справа через атрибут align',()=>$('p')&&vis($('p'))&&tx($('p'))!=''&&attr($('p'),'align').toLowerCase()==='right'&&/right|end/.test(css($('p'),'textAlign'))],['Абзац стоит под заголовком',()=>$('h1')&&$('p')&&!!($('h1').compareDocumentPosition($('p'))&4)]]),
+Tk('Два списка','z','Сделайте маркированный список из трёх пунктов и нумерованный список из трёх пунктов. Пункты любые.',pgHtml('Два списка','  <___>\n    <li>Пункт 1</li>\n    <li>Пункт 2</li>\n    <li>___</li>\n  </___>\n  <___>\n    <li>Шаг 1</li>\n    <li>Шаг 2</li>\n    <li>___</li>\n  </___>'),'Маркированный — <code>ul</code>, нумерованный — <code>ol</code>, пункты — <code>li</code>.',[['ul с тремя пунктами',()=>$$('ul').some(u=>vis(u)&&$$(':scope>li',u).length===3)],['ol с тремя пунктами',()=>$$('ol').some(o=>vis(o)&&$$(':scope>li',o).length===3)],['Пункты видимы и не пустые',()=>{var a=$$('li');return a.length>=6&&a.every(e=>vis(e)&&tx(e)!='')}]]),
+Tk('Таблица','z','Сделайте таблицу с рамкой из двух строк и двух столбцов. Ячейки первой строки — заголовочные (<code>th</code>), второй — обычные (<code>td</code>).',pgHtml('Таблица','  <table ___="1">\n    <tr>\n      <___>Имя</___>\n      <___>Возраст</___>\n    </tr>\n    <tr>\n      <___>Аня</___>\n      <___>17</___>\n    </tr>\n  </table>'),'<code>&lt;table border="1"&gt;</code>. Строка — <code>tr</code>.',[['Есть таблица с рамкой',()=>{var tb=$('table');return tb&&vis(tb)&&(px(tb,'borderTopWidth')>0||$$('td,th',tb).some(c=>px(c,'borderTopWidth')>0))}],['В первой строке две непустые ячейки th',()=>{var tb=$('table'),rs=tb?$$('tr',tb):[];return rs.length===2&&rs[0].children.length===2&&$$(':scope>th',rs[0]).length===2&&$$(':scope>th',rs[0]).every(c=>vis(c)&&tx(c)!='')}],['Во второй строке две непустые ячейки td',()=>{var tb=$('table'),rs=tb?$$('tr',tb):[];return rs.length===2&&rs[1].children.length===2&&$$(':scope>td',rs[1]).length===2&&$$(':scope>td',rs[1]).every(c=>vis(c)&&tx(c)!='')}]]),
+Tk('Страница «Обо мне»','z','Соберите маленькую страницу: заголовок <code>h1</code>, абзац, в котором одно слово жирное, список <code>ul</code> из трёх пунктов и горизонтальная линия.',pgHtml('Обо мне','  <h1>___</h1>\n  <p>Я люблю <___>программирование</___>.</p>\n  <ul>\n    <li>___</li>\n    <li>___</li>\n    <li>___</li>\n  </ul>\n  <___>'),'Всё это уже было в предыдущих заданиях.',[['Есть видимые h1 и абзац',()=>$('h1')&&vis($('h1'))&&tx($('h1'))!=''&&$('p')&&vis($('p'))&&tx($('p'))!=''],['В абзаце есть жирное слово',()=>$$('p b,p strong').some(e=>vis(e)&&tx(e)!='')],['Список ul из трёх непустых пунктов',()=>$$('ul').some(u=>vis(u)&&$$(':scope>li',u).length>=3&&$$(':scope>li',u).every(li=>vis(li)&&tx(li)!=''))],['Есть видимая линия hr',()=>$('hr')&&vis($('hr'))]])
 ]],
 ['CSS: оформление',[
-Tk('Цвет и выравнивание','z','Сделайте заголовок <code>h1</code> красным и выровняйте его по центру. Впишите значения на месте <b class="bl">___</b>.','<style>\n  h1 { color: ___; text-align: ___; }\n</style>\n<h1>Привет!</h1>','Цвет — <code>red</code>, выравнивание по центру — <code>center</code>.',[['Есть h1',()=>$('h1')],['Цвет красный',()=>{var c=col($('h1'),'color');return c[0]>180&&c[1]<90&&c[2]<90}],['Выровнен по центру',()=>css($('h1'),'textAlign')=='center']]),
-Tk('Размер и курсив','z','Абзацу задайте размер шрифта <code>20px</code> и курсив.','<style>\n  p {\n    ___: 20px;\n    ___: italic;\n  }\n</style>\n<p>Пример текста</p>','Свойства: <code>font-size</code> и <code>font-style: italic</code>.',[['Есть абзац',()=>$('p')],['Размер 20px',()=>px($('p'),'fontSize')==20],['Курсив',()=>css($('p'),'fontStyle')=='italic']]),
-Tk('Цвет фона','z','Сделайте фон страницы светло-жёлтым, а цвет текста синим. Впишите значения на месте <b class="bl">___</b>.','<style>\n  body { background: ___; color: ___; }\n</style>\n<p>Привет!</p>','Цвета: <code>lightyellow</code> и <code>blue</code>.',[['Есть абзац',()=>$('p')],['Фон светло-жёлтый',()=>{var c=col(document.body,'backgroundColor');return c[3]!==0&&c[0]>200&&c[1]>200&&c[2]<235}],['Текст синий',()=>{var c=col($('p'),'color');return c[2]>150&&c[0]<100&&c[1]<100}]]),
-Tk('Класс','z','Сделайте три абзаца. Один или несколько абзацев с классом <code>hot</code> сделайте красными. Остальные должны остаться чёрными.','<style>\n  ___ { color: ___; }\n</style>\n<p>Обычный</p>\n<p class="___">Важный</p>\n<p>Ещё обычный</p>','Селектор класса пишется с точкой: <code>.hot { color: red; }</code>. В HTML: <code>&lt;p class="hot"&gt;</code>.',[['Не меньше трёх абзацев',()=>$$('p').length>=3],['Есть абзац с классом hot',()=>$('p.hot')],['hot — красные',()=>$$('p.hot').every(e=>{var c=col(e,'color');return c[0]>180&&c[1]<90&&c[2]<90})],['Остальные абзацы чёрные',()=>$$('p:not(.hot)').length>0&&$$('p:not(.hot)').every(e=>{var c=col(e,'color');return c[0]<60&&c[1]<60&&c[2]<60})]]),
-Tk('Блок с рамкой','z','Сделайте блок <code>div</code> с идентификатором <code>box</code>: ширина <code>300px</code>, сплошная рамка толщиной 2px и внутренний отступ 10px.','<style>\n  #___ {\n    width: ___;\n    border: ___;\n    padding: ___;\n  }\n</style>\n<div id="___">Блок</div>','Селектор по id пишется с решёткой: <code>#box { … }</code>. Свойства: <code>width</code>, <code>border</code>, <code>padding</code>.',[['Есть div#box с текстом',()=>$('div#box')&&tx($('#box'))!=''],['Ширина 300px',()=>px($('#box'),'width')==300],['Сплошная рамка от 2px',()=>px($('#box'),'borderTopWidth')>=2&&css($('#box'),'borderTopStyle')=='solid'],['padding 10px и больше',()=>px($('#box'),'paddingTop')>=10]]),
-Tk('Цветная кнопка','z','Сделайте кнопку <code>button</code> с синим фоном и белым текстом.','<style>\n  button {\n    background: ___;\n    color: ___;\n  }\n</style>\n<button>Нажми меня</button>','Свойства: <code>background</code> и <code>color</code>.',[['Есть кнопка',()=>$('button')],['Фон синий',()=>{var c=col($('button'),'backgroundColor');return c[2]>150&&c[0]<100}],['Текст белый',()=>{var c=col($('button'),'color');return c[0]>230&&c[1]>230&&c[2]>230}]]),
-Tk('Оформление ссылки','z','Сделайте ссылку <code>a</code> зелёного цвета без подчёркивания.','<style>\n  a {\n    color: ___;\n    text-decoration: ___;\n  }\n</style>\n<a href="https://example.com">Ссылка</a>','Свойства: <code>color</code> и <code>text-decoration: none</code>.',[['Есть ссылка с href',()=>$('a[href]')],['Цвет зелёный',()=>{var c=col($('a'),'color');return c[1]>c[0]+40&&c[1]>c[2]+40}],['Без подчёркивания',()=>!/underline/.test(css($('a'),'textDecorationLine'))]]),
-Tk('Наведение на кнопку','z','Сделайте кнопку <code>button</code>. При наведении курсора её фон должен меняться.','<style>\n  button { background: #2563eb; color: white; }\n  button:___ { background: ___; }\n</style>\n<button>Наведи на меня</button>','Правило с псевдоклассом: <code>button:hover { background: … }</code>.',[['Есть кнопка',()=>$('button')],['Есть правило :hover с фоном',()=>hve($('button'),'backgroundColor')||hve($('button'),'background')||hv('button','backgroundColor')||hv('button','background')]]),
-Tk('Карточка','z','Оформите блок <code>.card</code>: цветной фон, внутренний отступ от 16px и скругление углов от 8px.','<style>\n  .___ {\n    background: ___;\n    padding: ___;\n    border-radius: ___;\n  }\n</style>\n<div class="card">Карточка</div>','Свойства: <code>background</code>, <code>padding</code>, <code>border-radius</code>.',[['Есть .card с текстом',()=>$('.card')&&tx($('.card'))!=''],['Фон задан',()=>col($('.card'),'backgroundColor')[3]!==0],['padding от 16px',()=>px($('.card'),'paddingTop')>=16],['Скругление от 8px',()=>px($('.card'),'borderTopLeftRadius')>=8]]),
-Tk('Шапка и подвал','z','Сделайте блоки <code>header</code> и <code>footer</code> с любым текстом. У шапки тёмный фон и белый текст, а текст в обоих блоках стоит по центру.','<style>\n  header {\n    background: ___;\n    color: ___;\n    text-align: ___;\n  }\n  footer {\n    text-align: ___;\n  }\n</style>\n<header>Шапка</header>\n<footer>Подвал</footer>','Свойства: <code>background</code>, <code>color</code>, <code>text-align</code>. Селекторы: <code>header</code> и <code>footer</code>.',[['Есть header и footer',()=>$('header')&&$('footer')],['Шапка: тёмный фон',()=>{var c=col($('header'),'backgroundColor');return c[3]!==0&&c[0]+c[1]+c[2]<300}],['Шапка: белый текст',()=>{var c=col($('header'),'color');return c[0]+c[1]+c[2]>650}],['Текст по центру в обоих блоках',()=>css($('header'),'textAlign')=='center'&&css($('footer'),'textAlign')=='center']])
+Tk('Цвет и выравнивание','z','Сделайте заголовок <code>h1</code> красным и выровняйте его по центру через CSS в <code>&lt;style&gt;</code>. Впишите значения на месте <b class="bl">___</b>.',pgHtml('Цвет и выравнивание','  <h1>Привет!</h1>','    h1 { color: ___; text-align: ___; }'),'Цвет — <code>red</code>, выравнивание по центру — <code>center</code>.',[['Есть видимый h1',()=>$('h1')&&vis($('h1'))&&tx($('h1'))!=''],['Правило в <style> для h1',()=>hasRule(/\bh1\b/i,/^color$/i)&&hasRule(/\bh1\b/i,/^text-align$/i)],['Цвет красный',()=>{var c=col($('h1'),'color');return c[0]>180&&c[1]<90&&c[2]<90}],['Выровнен по центру',()=>css($('h1'),'textAlign')=='center']]),
+Tk('Размер и курсив','z','Абзацу задайте размер шрифта <code>20px</code> и курсив через CSS в <code>&lt;style&gt;</code>.',pgHtml('Размер и курсив','  <p>Пример текста</p>','    p {\n      ___: 20px;\n      ___: italic;\n    }'),'Свойства: <code>font-size</code> и <code>font-style: italic</code>.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Правило в <style> для p',()=>hasRule(/\bp\b/i,/^font-size$/i)&&hasRule(/\bp\b/i,/^font-style$/i)],['Размер 20px',()=>px($('p'),'fontSize')==20],['Курсив',()=>css($('p'),'fontStyle')=='italic']]),
+Tk('Цвет фона','z','Сделайте фон страницы светло-жёлтым, а цвет текста синим через CSS в <code>&lt;style&gt;</code>. Впишите значения на месте <b class="bl">___</b>.',pgHtml('Цвет фона','  <p>Привет!</p>','    body { background: ___; color: ___; }'),'Цвета: <code>lightyellow</code> и <code>blue</code>.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Правило в <style> для body',()=>hasRule(/\bbody\b/i,/^background(-color)?$/i)&&hasRule(/\b(body|p)\b/i,/^color$/i)],['Фон светло-жёлтый',()=>{var c=col(document.body,'backgroundColor');return c[3]!==0&&c[0]>200&&c[1]>200&&c[2]<235}],['Текст синий',()=>{var c=col($('p'),'color');return c[2]>150&&c[0]<100&&c[1]<100}]]),
+Tk('Класс','z','Сделайте три абзаца. Абзац(ы) с классом <code>hot</code> сделайте красными через CSS. Остальные должны остаться чёрными.',pgHtml('Класс','  <p>Обычный</p>\n  <p class="___">Важный</p>\n  <p>Ещё обычный</p>','    ___ { color: ___; }'),'Селектор класса пишется с точкой: <code>.hot { color: red; }</code>. В HTML: <code>&lt;p class="hot"&gt;</code>.',[['Не меньше трёх видимых абзацев',()=>{var a=$$('p');return a.length>=3&&a.every(e=>vis(e)&&tx(e)!='')}],['Есть абзац с классом hot',()=>$('p.hot')&&vis($('p.hot'))],['Правило .hot в <style>',()=>hasRule(/\.hot\b/i,/^color$/i)],['hot — красные',()=>{var a=$$('p.hot');return a.length>0&&a.every(e=>{var c=col(e,'color');return c[0]>180&&c[1]<90&&c[2]<90})}],['Остальные абзацы чёрные',()=>{var a=$$('p:not(.hot)');return a.length>0&&a.every(e=>{var c=col(e,'color');return c[0]<60&&c[1]<60&&c[2]<60})}]]),
+Tk('Блок с рамкой','z','Сделайте блок <code>div</code> с идентификатором <code>box</code>: ширина <code>300px</code>, сплошная рамка толщиной 2px и внутренний отступ 10px (через CSS).',pgHtml('Блок с рамкой','  <div id="___">Блок</div>','    #___ {\n      width: ___;\n      border: ___;\n      padding: ___;\n    }'),'Селектор по id пишется с решёткой: <code>#box { … }</code>. Свойства: <code>width</code>, <code>border</code>, <code>padding</code>.',[['Есть видимый div#box с текстом',()=>$('div#box')&&vis($('div#box'))&&tx($('#box'))!=''],['Правило #box в <style>',()=>hasRule(/#box\b/i,/^width$/i)&&hasRule(/#box\b/i,/^border(-top)?-width$/i)&&hasRule(/#box\b/i,/^padding(-top)?$/i)],['Ширина 300px',()=>px($('#box'),'width')==300],['Сплошная рамка от 2px',()=>px($('#box'),'borderTopWidth')>=2&&css($('#box'),'borderTopStyle')=='solid'],['padding 10px и больше',()=>px($('#box'),'paddingTop')>=10]]),
+Tk('Цветная кнопка','z','Сделайте кнопку <code>button</code> с синим фоном и белым текстом через CSS.',pgHtml('Цветная кнопка','  <button>Нажми меня</button>','    button {\n      background: ___;\n      color: ___;\n    }'),'Свойства: <code>background</code> и <code>color</code>.',[['Есть видимая кнопка с текстом',()=>$('button')&&vis($('button'))&&tx($('button'))!=''],['Правило button в <style>',()=>hasRule(/\bbutton\b/i,/^background(-color)?$/i)&&hasRule(/\bbutton\b/i,/^color$/i)],['Фон синий',()=>{var c=col($('button'),'backgroundColor');return c[3]!==0&&c[2]>150&&c[0]<100}],['Текст белый',()=>{var c=col($('button'),'color');return c[0]>230&&c[1]>230&&c[2]>230}]]),
+Tk('Оформление ссылки','z','Сделайте ссылку <code>a</code> зелёного цвета без подчёркивания через CSS.',pgHtml('Оформление ссылки','  <a href="https://example.com">Ссылка</a>','    a {\n      color: ___;\n      text-decoration: ___;\n    }'),'Свойства: <code>color</code> и <code>text-decoration: none</code>.',[['Есть видимая ссылка с href и текстом',()=>$('a[href]')&&vis($('a[href]'))&&attr($('a[href]'),'href')!==''&&tx($('a[href]'))!=''],['Правило a в <style>',()=>hasRule(/\ba\b/i,/^color$/i)&&hasRule(/\ba\b/i,/^text-decoration(-line)?$/i)],['Цвет зелёный',()=>{var c=col($('a[href]'),'color');return c[1]>c[0]+40&&c[1]>c[2]+40}],['Без подчёркивания',()=>!/underline/.test(css($('a[href]'),'textDecorationLine'))]]),
+Tk('Наведение на кнопку','z','Сделайте кнопку <code>button</code>. При наведении курсора её фон должен меняться (на другой цвет).',pgHtml('Наведение на кнопку','  <button>Наведи на меня</button>','    button { background: #2563eb; color: white; }\n    button:___ { background: ___; }'),'Правило с псевдоклассом: <code>button:hover { background: … }</code>. Цвет при наведении должен отличаться от обычного.',[['Есть видимая кнопка с текстом',()=>$('button')&&vis($('button'))&&tx($('button'))!=''],['Есть правило :hover, меняющее фон кнопки',()=>hveDiff($('button'),'backgroundColor')||hveDiff($('button'),'backgroundImage')]]),
+Tk('Карточка','z','Оформите блок <code>.card</code> через CSS: цветной фон, внутренний отступ от 16px и скругление углов от 8px.',pgHtml('Карточка','  <div class="card">Карточка</div>','    .___ {\n      background: ___;\n      padding: ___;\n      border-radius: ___;\n    }'),'Свойства: <code>background</code>, <code>padding</code>, <code>border-radius</code>.',[['Есть видимый .card с текстом',()=>$('.card')&&vis($('.card'))&&tx($('.card'))!=''],['Правило .card в <style>',()=>hasRule(/\.card\b/i,/^background(-color)?$/i)&&hasRule(/\.card\b/i,/^padding(-top)?$/i)&&hasRule(/\.card\b/i,/^border-(top-left-)?radius$/i)],['Фон задан',()=>col($('.card'),'backgroundColor')[3]!==0],['padding от 16px',()=>px($('.card'),'paddingTop')>=16],['Скругление от 8px',()=>px($('.card'),'borderTopLeftRadius')>=8]]),
+Tk('Шапка и подвал','z','Сделайте блоки <code>header</code> и <code>footer</code> с любым текстом. У шапки тёмный фон и белый текст, а текст в обоих блоках стоит по центру (через CSS).',pgHtml('Шапка и подвал','  <header>Шапка</header>\n  <footer>Подвал</footer>','    header {\n      background: ___;\n      color: ___;\n      text-align: ___;\n    }\n    footer {\n      text-align: ___;\n    }'),'Свойства: <code>background</code>, <code>color</code>, <code>text-align</code>. Селекторы: <code>header</code> и <code>footer</code>.',[['Есть видимые header и footer с текстом',()=>$('header')&&vis($('header'))&&tx($('header'))!=''&&$('footer')&&vis($('footer'))&&tx($('footer'))!=''],['Правила для header и footer в <style>',()=>hasRule(/\bheader\b/i,/^background(-color)?$/i)&&hasRule(/\bheader\b/i,/^color$/i)&&hasRule(/\bheader\b/i,/^text-align$/i)&&hasRule(/\bfooter\b/i,/^text-align$/i)],['Шапка: тёмный фон',()=>{var c=col($('header'),'backgroundColor');return c[3]!==0&&c[0]+c[1]+c[2]<300}],['Шапка: белый текст',()=>{var c=col($('header'),'color');return c[0]+c[1]+c[2]>650}],['Текст по центру в обоих блоках',()=>css($('header'),'textAlign')=='center'&&css($('footer'),'textAlign')=='center']])
 ]],
 ['Картинки и ссылки',[
-Tk('Картинка','z','Вставьте картинку из файла <code>photo.jpg</code> с альтернативным текстом. Впишите названия атрибутов на месте <b class="bl">___</b>.','<img ___="photo.jpg" ___="Моё фото">','Адрес файла — <code>src</code>, альтернативный текст — <code>alt</code>.',[['Есть img с адресом',()=>$('img')&&!!$('img').getAttribute('src')],['Есть непустой alt',()=>$('img')&&!!$('img').getAttribute('alt')]]),
-Tk('Ширина картинки','z','Вставьте картинку (адрес любой, например <code>cat.jpg</code>) с alt-текстом. Задайте ей ширину <code>200</code> атрибутом.','<img src="___" alt="___" ___="___">','Атрибут <code>width</code> задаётся без единиц измерения.',[['Есть img с src и alt',()=>$('img')&&$('img').getAttribute('src')&&$('img').getAttribute('alt')],['width равен 200',()=>$('img')&&$('img').getAttribute('width')=='200']]),
-Tk('Картинка с подписью','z','Оформите картинку с подписью: внутри тега <code>figure</code> поместите <code>img</code> (с alt) и подпись <code>figcaption</code>.','<___>\n  <img src="cat.jpg" alt="___">\n  <___>Подпись к картинке</___>\n</___>','Структура: <code>figure</code> → <code>img</code> и <code>figcaption</code>.',[['Есть figure с img внутри',()=>$('figure img')],['У картинки есть alt',()=>$('figure img')&&$('figure img').getAttribute('alt')],['Есть непустая подпись figcaption',()=>$('figure figcaption')&&tx($('figure figcaption'))!='']]),
-Tk('Первая ссылка','z','Сделайте ссылку с текстом «Мой сайт», ведущую на <code>https://example.com</code>. Впишите название атрибута на месте <b class="bl">___</b>.','<a ___="https://example.com">Мой сайт</a>','Адрес ссылки задаёт атрибут <code>href</code>.',[['Есть ссылка a',()=>$('a')],['Адрес ведёт на example.com',()=>$('a')&&/^https?:\/\/(www\.)?example\.com/.test($('a').getAttribute('href')||'')],['Текст «Мой сайт»',()=>$('a')&&tx($('a'))=='Мой сайт']]),
-Tk('Новая вкладка','z','Сделайте ссылку «Википедия» на <code>https://wikipedia.org</code>, которая открывается в новой вкладке.','<a href="___" ___="___">Википедия</a>','Атрибут <code>target="_blank"</code>.',[['Есть ссылка с текстом «Википедия»',()=>$$('a').some(a=>tx(a)=='Википедия')],['Адрес содержит wikipedia.org',()=>$$('a').some(a=>/wikipedia\.org/.test(a.getAttribute('href')||''))],['Открывается в новой вкладке',()=>$$('a').some(a=>a.getAttribute('target')=='_blank'&&/wikipedia\.org/.test(a.getAttribute('href')||''))]]),
-Tk('Картинка-ссылка','z','Сделайте картинку, при нажатии на которую открывается <code>https://example.com</code>. У картинки должен быть alt-текст.','<a href="___">\n  <img src="pic.jpg" alt="___">\n</a>','Тег <code>img</code> нужно положить внутрь тега <code>a</code>.',[['Есть img внутри a',()=>$('a img')],['Ссылка ведёт на example.com',()=>$('a img')&&/example\.com/.test($('a img').closest('a').getAttribute('href')||'')],['У картинки есть alt',()=>$('a img')&&$('a img').getAttribute('alt')]]),
-Tk('Страница и почта','z','Сделайте две ссылки с текстом: на страницу своего сайта <code>about.html</code> и на электронную почту.','<a href="___">О сайте</a>\n<a href="___">Написать мне</a>','Почта: <code>href="mailto:name@example.com"</code>. Для страницы достаточно имени файла.',[['Ссылка на about.html',()=>$$('a').some(a=>/^(?:\.\/)?about\.html(?:[?#].*)?$/i.test((a.getAttribute('href')||'').trim()))],['Ссылка mailto:',()=>$$('a').some(a=>/^mailto:.+@.+/.test(a.getAttribute('href')||''))],['У ссылок есть текст',()=>$$('a').every(a=>tx(a)!='')]]),
-Tk('Ссылка вниз','z','Сделайте ссылку «Вниз» в начале страницы, которая переходит к заголовку <code>h2</code> с идентификатором <code>down</code>. Под заголовком — абзац.','<a href="___">Вниз</a>\n<h2 id="___">Нижний раздел</h2>\n<p>Текст раздела</p>','У заголовка: <code>&lt;h2 id="down"&gt;</code>. Ссылка: <code>&lt;a href="#down"&gt;</code>.',[['Есть h2#down',()=>$('h2#down')],['Есть ссылка #down',()=>$('a[href="#down"]')&&tx($('a[href="#down"]'))!=''],['Ссылка стоит выше заголовка',()=>$('a[href="#down"]')&&$('h2#down')&&!!($('a[href="#down"]').compareDocumentPosition($('h2#down'))&4)]]),
-Tk('Звук и видео','z','Добавьте на страницу аудиоплеер и видеоплеер с кнопками управления. Файлы: <code>song.mp3</code> и <code>clip.mp4</code>.','<audio src="___" ___></audio>\n<video src="___" ___></video>','Теги <code>audio</code> и <code>video</code>, атрибут <code>controls</code>. Файл — через <code>src</code>.',[['Есть audio с controls и файлом',()=>$('audio[controls]')&&($('audio').getAttribute('src')||$('audio source[src]'))],['Есть video с controls и файлом',()=>$('video[controls]')&&($('video').getAttribute('src')||$('video source[src]'))]]),
-Tk('Мини-галерея','z','Сделайте заголовок <code>h1</code> и две картинки с alt-текстом. Каждая картинка — ссылка на свой файл (например <code>1.jpg</code> и <code>2.jpg</code>).','<h1>Галерея</h1>\n<a href="___"><img src="___" alt="___"></a>\n<a href="___"><img src="___" alt="___"></a>','Каждая картинка: <code>&lt;a href="1.jpg"&gt;&lt;img src="1.jpg" alt="…"&gt;&lt;/a&gt;</code>.',[['Есть h1',()=>$('h1')&&tx($('h1'))!=''],['Две картинки-ссылки',()=>$$('a[href] img').length>=2],['У всех картинок есть alt',()=>$$('img').every(i=>i.getAttribute('alt'))]])
+Tk('Картинка','z','Вставьте картинку из файла <code>photo.jpg</code> с альтернативным текстом. Впишите названия атрибутов на месте <b class="bl">___</b>.',pgHtml('Картинка','  <img ___="photo.jpg" ___="Моё фото">'),'Адрес файла — <code>src</code>, альтернативный текст — <code>alt</code>.',[['Есть видимый img с адресом src',()=>$('img')&&vis($('img'))&&attr($('img'),'src')!==''],['Есть непустой alt',()=>$('img')&&attr($('img'),'alt')!=='']]),
+Tk('Ширина картинки','z','Вставьте картинку (адрес любой, например <code>cat.jpg</code>) с alt-текстом. Задайте ей ширину <code>200</code> атрибутом.',pgHtml('Ширина картинки','  <img src="___" alt="___" ___="___">'),'Атрибут <code>width</code> задаётся без единиц измерения.',[['Есть видимый img с src и alt',()=>$('img')&&vis($('img'))&&attr($('img'),'src')!==''&&attr($('img'),'alt')!==''],['width равен 200',()=>$('img')&&attr($('img'),'width')==='200']]),
+Tk('Картинка с подписью','z','Оформите картинку с подписью: внутри тега <code>figure</code> поместите <code>img</code> (с src и alt) и подпись <code>figcaption</code>.',pgHtml('Картинка с подписью','  <___>\n    <img src="cat.jpg" alt="___">\n    <___>Подпись к картинке</___>\n  </___>'),'Структура: <code>figure</code> → <code>img</code> и <code>figcaption</code>.',[['Есть figure с видимым img[src] внутри',()=>$('figure img')&&vis($('figure img'))&&attr($('figure img'),'src')!==''],['У картинки есть непустой alt',()=>$('figure img')&&attr($('figure img'),'alt')!==''],['Есть непустая подпись figcaption',()=>$('figure figcaption')&&vis($('figure figcaption'))&&tx($('figure figcaption'))!='']]),
+Tk('Первая ссылка','z','Сделайте ссылку с текстом «Мой сайт», ведущую на <code>https://example.com</code>. Впишите название атрибута на месте <b class="bl">___</b>.',pgHtml('Первая ссылка','  <a ___="https://example.com">Мой сайт</a>'),'Адрес ссылки задаёт атрибут <code>href</code>.',[['Есть видимая ссылка a',()=>$('a')&&vis($('a'))],['Адрес ведёт на example.com',()=>$('a')&&/^https?:\/\/(www\.)?example\.com(?:[\/?#]|$)/i.test(attr($('a'),'href'))],['Текст «Мой сайт»',()=>$('a')&&tx($('a'))=='Мой сайт']]),
+Tk('Новая вкладка','z','Сделайте ссылку «Википедия» на <code>https://wikipedia.org</code>, которая открывается в новой вкладке.',pgHtml('Новая вкладка','  <a href="___" ___="___">Википедия</a>'),'Атрибут <code>target="_blank"</code>.',[['Есть ссылка «Википедия» на wikipedia.org',()=>$$('a').some(a=>vis(a)&&tx(a)=='Википедия'&&/^https?:\/\/(?:[a-z-]+\.)?wikipedia\.org(?:[\/?#]|$)/i.test(attr(a,'href')))],['Открывается в новой вкладке',()=>$$('a').some(a=>vis(a)&&tx(a)=='Википедия'&&/^https?:\/\/(?:[a-z-]+\.)?wikipedia\.org(?:[\/?#]|$)/i.test(attr(a,'href'))&&attr(a,'target')==='_blank')]]),
+Tk('Картинка-ссылка','z','Сделайте картинку, при нажатии на которую открывается <code>https://example.com</code>. У картинки должны быть <code>src</code> и <code>alt</code>.',pgHtml('Картинка-ссылка','  <a href="___">\n    <img src="pic.jpg" alt="___">\n  </a>'),'Тег <code>img</code> нужно положить внутрь тега <code>a</code>.',[['Есть видимый img[src] внутри a',()=>$('a img')&&vis($('a img'))&&attr($('a img'),'src')!==''],['Ссылка ведёт на example.com',()=>$('a img')&&/^https?:\/\/(www\.)?example\.com(?:[\/?#]|$)/i.test(attr($('a img').closest('a'),'href'))],['У картинки есть непустой alt',()=>$('a img')&&attr($('a img'),'alt')!=='']]),
+Tk('Страница и почта','z','Сделайте две ссылки с текстом: на страницу своего сайта <code>about.html</code> и на электронную почту.',pgHtml('Страница и почта','  <a href="___">О сайте</a>\n  <a href="___">Написать мне</a>'),'Почта: <code>href="mailto:name@example.com"</code>. Для страницы достаточно имени файла.',[['Ссылка на about.html',()=>$$('a').some(a=>vis(a)&&tx(a)!=''&&/^(?:\.\/)?about\.html(?:[?#].*)?$/i.test(attr(a,'href')))],['Ссылка mailto:',()=>$$('a').some(a=>vis(a)&&tx(a)!=''&&/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(attr(a,'href')))],['У всех ссылок есть текст',()=>{var a=$$('a');return a.length>=2&&a.every(e=>vis(e)&&tx(e)!='')}]]),
+Tk('Ссылка вниз','z','Сделайте ссылку «Вниз» в начале страницы, которая переходит к заголовку <code>h2</code> с идентификатором <code>down</code>. Под заголовком — абзац.',pgHtml('Ссылка вниз','  <a href="___">Вниз</a>\n  <h2 id="___">Нижний раздел</h2>\n  <p>Текст раздела</p>'),'У заголовка: <code>&lt;h2 id="down"&gt;</code>. Ссылка: <code>&lt;a href="#down"&gt;</code>.',[['Есть видимый h2#down с текстом',()=>$('h2#down')&&vis($('h2#down'))&&tx($('h2#down'))!=''],['Есть ссылка #down с текстом выше заголовка',()=>{var a=$('a[href="#down"]'),h=$('h2#down');return a&&vis(a)&&tx(a)!=''&&h&&!!(a.compareDocumentPosition(h)&4)}],['Под заголовком есть непустой абзац',()=>{var h=$('h2#down');return h&&$$('p').some(p=>vis(p)&&tx(p)!=''&&!!(h.compareDocumentPosition(p)&4))}]]),
+Tk('Звук и видео','z','Добавьте на страницу аудиоплеер и видеоплеер с кнопками управления. Файлы: <code>song.mp3</code> и <code>clip.mp4</code>.',pgHtml('Звук и видео','  <audio src="___" ___></audio>\n  <video src="___" ___></video>'),'Теги <code>audio</code> и <code>video</code>, атрибут <code>controls</code>. Файл — через <code>src</code>.',[['Есть audio с controls и файлом',()=>{var a=$('audio[controls]');return a&&vis(a)&&(attr(a,'src')!==''||($('source',a)&&attr($('source',a),'src')!==''))}],['Есть video с controls и файлом',()=>{var v=$('video[controls]');return v&&vis(v)&&(attr(v,'src')!==''||($('source',v)&&attr($('source',v),'src')!==''))}]]),
+Tk('Мини-галерея','z','Сделайте заголовок <code>h1</code> и две картинки с alt-текстом. Каждая картинка — ссылка на свой файл (например <code>1.jpg</code> и <code>2.jpg</code>).',pgHtml('Мини-галерея','  <h1>Галерея</h1>\n  <a href="___"><img src="___" alt="___"></a>\n  <a href="___"><img src="___" alt="___"></a>'),'Каждая картинка: <code>&lt;a href="1.jpg"&gt;&lt;img src="1.jpg" alt="…"&gt;&lt;/a&gt;</code>.',[['Есть видимый h1',()=>$('h1')&&vis($('h1'))&&tx($('h1'))!=''],['Две картинки-ссылки с href и src',()=>$$('a[href] img').filter(i=>vis(i)&&attr(i,'src')!==''&&attr(i.closest('a'),'href')!=='').length>=2],['У всех картинок есть непустой alt',()=>{var imgs=$$('img');return imgs.length>=2&&imgs.every(i=>attr(i,'alt')!=='')}]])
 ]]
 ];
-var TASKS={},TK=null,cid=0;
+var TASKS={},TK=null;
 CATS.forEach(function(c,ci){c[1].forEach(function(t,i){t.id=(ci+1)+'.'+(i+1);t.cat=c[0];t.num=i+1;TASKS[t.id]=t})});
+
+/* токенизатор HTML для строгой проверки каркаса страницы и закрытия тегов */
+var VOID_TAGS={area:1,base:1,br:1,col:1,embed:1,hr:1,img:1,input:1,link:1,meta:1,param:1,source:1,track:1,wbr:1};
+var RAW_TAGS={style:1,script:1,title:1,textarea:1,xmp:1};
+var HEAD_ONLY_OK={meta:1,title:1,style:1,link:1,base:1,noscript:1,script:1};
+var CHECK_BALANCE={html:1,head:1,body:1,title:1,style:1,script:1,h1:1,h2:1,h3:1,h4:1,h5:1,h6:1,p:1,ul:1,ol:1,li:1,table:1,tr:1,th:1,td:1,b:1,strong:1,i:1,em:1,font:1,div:1,header:1,footer:1,button:1,a:1,figure:1,figcaption:1,audio:1,video:1};
+function tokenizeHtml(src){
+  var toks=[],i=0,n=src.length,unclosedComment=false,unclosedTag=null;
+  while(i<n){
+    var c=src[i];
+    if(c==='<'){
+      if(src.slice(i,i+4)==='<!--'){
+        var ce=src.indexOf('-->',i+4);
+        if(ce<0){unclosedComment=true;break}
+        i=ce+3;continue;
+      }
+      if(src.slice(i,i+9)==='<![CDATA['){
+        var cd=src.indexOf(']]>',i+9);
+        if(cd<0){unclosedComment=true;break}
+        i=cd+3;continue;
+      }
+      if(/^<!doctype\b/i.test(src.slice(i,i+12))){
+        var de=src.indexOf('>',i);
+        if(de<0){unclosedTag='!DOCTYPE';break}
+        toks.push({type:'doctype',raw:src.slice(i,de+1),start:i,end:de+1});
+        i=de+1;continue;
+      }
+      var m=/^<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)/.exec(src.slice(i));
+      if(m){
+        var isClose=m[1]==='/',tag=m[2].toLowerCase();
+        var j=i+m[0].length,q=null;
+        while(j<n){
+          var ch=src[j];
+          if(q){if(ch===q)q=null}
+          else if(ch==='"'||ch==="'")q=ch;
+          else if(ch==='>')break;
+          j++;
+        }
+        if(j>=n){unclosedTag=tag;break}
+        var raw=src.slice(i,j+1);
+        var isSelf=!isClose&&!!VOID_TAGS[tag];
+        toks.push({type:isClose?'close':isSelf?'self':'open',tag:tag,raw:raw,start:i,end:j+1});
+        i=j+1;
+        if(!isClose&&!isSelf&&RAW_TAGS[tag]){
+          var re=new RegExp('</'+tag+'\\s*>','gi');re.lastIndex=i;
+          var cm=re.exec(src);
+          if(!cm){
+            toks.push({type:'text',val:src.slice(i),start:i,end:n,inRaw:tag});
+            i=n;
+          }else{
+            if(cm.index>i)toks.push({type:'text',val:src.slice(i,cm.index),start:i,end:cm.index,inRaw:tag});
+            toks.push({type:'close',tag:tag,raw:cm[0],start:cm.index,end:cm.index+cm[0].length});
+            i=cm.index+cm[0].length;
+          }
+        }
+        continue;
+      }
+    }
+    var nx=src.indexOf('<',i+1);
+    if(nx<0)nx=n;
+    toks.push({type:'text',val:src.slice(i,nx),start:i,end:nx});
+    i=nx;
+  }
+  return{toks:toks,unclosedComment:unclosedComment,unclosedTag:unclosedTag};
+}
+function isBlankText(s){return !String(s||'').replace(/[\s\u200b-\u200f\ufeff]+/g,'')}
+function checkDocStructure(src){
+  var p=tokenizeHtml(src),T=p.toks;
+  if(p.unclosedComment)return{ok:false,msg:'не закрыт HTML-комментарий <!-- … -->',parsed:p};
+  if(p.unclosedTag)return{ok:false,msg:'не закрыта угловая скобка у тега <'+p.unclosedTag+'>',parsed:p};
+  var nz=T.filter(function(x){return !(x.type==='text'&&isBlankText(x.val))});
+  if(!nz.length)return{ok:false,msg:'редактор пуст — введите ! и нажмите Tab',parsed:p};
+  if(nz[0].type!=='doctype'||!/^<!doctype\s+html\s*>$/i.test(nz[0].raw.trim())){
+    return{ok:false,msg:'в начале документа должен быть <!DOCTYPE html> (введите ! и нажмите Tab)',parsed:p};
+  }
+  var htmlO=T.filter(function(x){return x.type==='open'&&x.tag==='html'});
+  var htmlC=T.filter(function(x){return x.type==='close'&&x.tag==='html'});
+  if(htmlO.length!==1||htmlC.length!==1){
+    return{ok:false,msg:'добавьте корневой тег <html>…</html> (ровно один)',parsed:p};
+  }
+  var iHO=T.indexOf(htmlO[0]),iHC=T.indexOf(htmlC[0]);
+  if(iHC<=iHO)return{ok:false,msg:'тег </html> стоит раньше <html>',parsed:p};
+  var iDoc=T.indexOf(nz[0]);
+  for(var a=iDoc+1;a<iHO;a++){
+    if(!(T[a].type==='text'&&isBlankText(T[a].val)))return{ok:false,msg:'перед <html> не должно быть текста или тегов',parsed:p};
+  }
+  for(var b=iHC+1;b<T.length;b++){
+    if(!(T[b].type==='text'&&isBlankText(T[b].val)))return{ok:false,msg:'после </html> не должно быть текста или тегов',parsed:p};
+  }
+  var headO=T.filter(function(x){return x.type==='open'&&x.tag==='head'});
+  var headC=T.filter(function(x){return x.type==='close'&&x.tag==='head'});
+  if(headO.length!==1||headC.length!==1){
+    return{ok:false,msg:'добавьте раздел <head>…</head> внутри <html>',parsed:p};
+  }
+  var iHdO=T.indexOf(headO[0]),iHdC=T.indexOf(headC[0]);
+  if(!(iHO<iHdO&&iHdO<iHdC&&iHdC<iHC)){
+    return{ok:false,msg:'раздел <head>…</head> должен находиться внутри <html>…</html>',parsed:p};
+  }
+  var bodyO=T.filter(function(x){return x.type==='open'&&x.tag==='body'});
+  var bodyC=T.filter(function(x){return x.type==='close'&&x.tag==='body'});
+  if(bodyO.length!==1||bodyC.length!==1){
+    return{ok:false,msg:'добавьте раздел <body>…</body> внутри <html>',parsed:p};
+  }
+  var iBdO=T.indexOf(bodyO[0]),iBdC=T.indexOf(bodyC[0]);
+  if(!(iHdC<iBdO&&iBdO<iBdC&&iBdC<iHC)){
+    return{ok:false,msg:'раздел <body>…</body> должен идти после </head> и внутри <html>…</html>',parsed:p};
+  }
+  for(var g=iHO+1;g<iHdO;g++){
+    if(!(T[g].type==='text'&&isBlankText(T[g].val)))return{ok:false,msg:'между <html> и <head> не должно быть кода',parsed:p};
+  }
+  for(var m=iHdC+1;m<iBdO;m++){
+    if(!(T[m].type==='text'&&isBlankText(T[m].val)))return{ok:false,msg:'между </head> и <body> не должно быть текста или тегов',parsed:p};
+  }
+  for(var r=iBdC+1;r<iHC;r++){
+    if(!(T[r].type==='text'&&isBlankText(T[r].val)))return{ok:false,msg:'после </body> не должно быть текста или тегов',parsed:p};
+  }
+  var titleCount=0,titleOk=false,inTitle=false,inRaw=false;
+  for(var h=iHdO+1;h<iHdC;h++){
+    var tok=T[h];
+    if(tok.type==='open'){
+      if(!HEAD_ONLY_OK[tok.tag])return{ok:false,msg:'тег <'+tok.tag+'> не должен находиться внутри <head> — перенесите его в <body>',parsed:p};
+      if(tok.tag==='title'){titleCount++;inTitle=true}
+      if(RAW_TAGS[tok.tag])inRaw=true;
+    }else if(tok.type==='self'){
+      if(!HEAD_ONLY_OK[tok.tag])return{ok:false,msg:'тег <'+tok.tag+'> не должен находиться внутри <head> — перенесите его в <body>',parsed:p};
+    }else if(tok.type==='close'){
+      if(tok.tag==='title')inTitle=false;
+      if(RAW_TAGS[tok.tag])inRaw=false;
+    }else if(tok.type==='text'){
+      if(inTitle&&!isBlankText(tok.val))titleOk=true;
+      else if(!inRaw&&!isBlankText(tok.val))return{ok:false,msg:'внутри <head> не должно быть обычного текста',parsed:p};
+    }
+  }
+  if(titleCount!==1||!titleOk)return{ok:false,msg:'добавьте непустой тег <title>…</title> внутри <head>',parsed:p};
+  var bodyHasContent=false;
+  for(var k=iBdO+1;k<iBdC;k++){
+    if(!(T[k].type==='text'&&isBlankText(T[k].val))){bodyHasContent=true;break}
+  }
+  if(!bodyHasContent)return{ok:false,msg:'раздел <body> пуст',parsed:p};
+  return{ok:true,msg:'',parsed:p};
+}
+function checkClosedTags(parsed){
+  var st=[],T=parsed.toks;
+  for(var i=0;i<T.length;i++){
+    var x=T[i];
+    if(x.type==='open'&&CHECK_BALANCE[x.tag])st.push(x.tag);
+    else if(x.type==='close'&&CHECK_BALANCE[x.tag]){
+      var idx=st.lastIndexOf(x.tag);
+      if(idx<0)return{ok:false,msg:'лишний закрывающий тег </'+x.tag+'>'};
+      if(idx!==st.length-1)return{ok:false,msg:'неправильная вложенность тегов: не закрыт <'+st[st.length-1]+'> перед </'+x.tag+'>'};
+      st.pop();
+    }
+  }
+  if(st.length)return{ok:false,msg:'не закрыт тег <'+st[st.length-1]+'>'};
+  return{ok:true,msg:''};
+}
+function randHex(len){
+  try{var a=new Uint8Array(len);crypto.getRandomValues(a);return [].map.call(a,function(b){return b.toString(16).padStart(2,'0')}).join('')}
+  catch(e){return Math.random().toString(36).slice(2)+Date.now().toString(36)}
+}
+function injectCheckCSP(html,nonce){
+  var meta='<meta http-equiv="Content-Security-Policy" content="script-src \'nonce-'+nonce+'\'">';
+  var p=tokenizeHtml(html),T=p.toks;
+  for(var i=0;i<T.length;i++){if(T[i].type==='open'&&T[i].tag==='head')return html.slice(0,T[i].end)+meta+html.slice(T[i].end)}
+  for(var j=0;j<T.length;j++){if(T[j].type==='doctype')return html.slice(0,T[j].end)+meta+html.slice(T[j].end)}
+  return meta+html;
+}
+function injectHarness(html,tok,nonce,fns){
+  var h=harness(tok,nonce,fns);
+  var p=tokenizeHtml(html),T=p.toks;
+  for(var i=T.length-1;i>=0;i--){if(T[i].type==='close'&&T[i].tag==='body')return html.slice(0,T[i].start)+h+'\n'+html.slice(T[i].start)}
+  return html+'\n'+h;
+}
 /* помощники, доступные проверкам внутри страницы ученика */
-var HP='(function(){var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))},css=function(e,p){return e?getComputedStyle(e)[p]:""},px=function(e,p){return parseFloat(css(e,p))||0},col=function(e,p){return(css(e,p).match(/[\\d.]+/g)||[]).map(Number)},tx=function(e){return e?e.textContent.trim():""},wait=function(n){return new Promise(function(r){setTimeout(r,n||30)})},click=function(e){if(e)e.click()},type=function(e,v){if(e){e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))}},RL=function(){var o=[];[].forEach.call(document.styleSheets,function(s){try{[].forEach.call(s.cssRules,function f(r){if(r.selectorText)o.push(r);if(r.cssRules&&r.type!==7)[].forEach.call(r.cssRules,f)})}catch(e){}});return o},hv=function(sel,p){return RL().some(function(r){return r.selectorText&&/:hover/.test(r.selectorText)&&r.selectorText.indexOf(sel)>-1&&r.style[p]})},hve=function(el,p){if(!el)return false;return RL().some(function(r){if(!r.selectorText||!/:hover/.test(r.selectorText)||!r.style[p])return false;return r.selectorText.split(",").some(function(s){if(!/:hover/.test(s))return false;var cl=s.replace(/:hover/g,"").trim()||"*";try{return el.matches(cl)}catch(e){return false}})})};';
-function harness(id,fns){return '<script id="__h">'+HP+'var K=['+fns+'],ID='+id+';var go=async function(){if(go.d)return;go.d=1;await wait(80);var R=[];for(var i=0;i<K.length;i++){try{R.push(!!(await K[i]()))}catch(e){R.push(false)}}parent.postMessage({__t:ID,r:R},"*")};addEventListener("load",go);if(document.readyState==="complete")go()})()<\/script>'}
+var HP='(function(){var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))},css=function(e,p){return e?getComputedStyle(e)[p]:""},px=function(e,p){return parseFloat(css(e,p))||0},col=function(e,p){return(css(e,p).match(/[\\d.]+/g)||[]).map(Number)},tx=function(e){return e?e.textContent.replace(/[\\s\\u200b-\\u200f\\ufeff]+/g," ").trim():""},attr=function(e,n){return e?(e.getAttribute(n)||"").replace(/[\\s\\u200b-\\u200f\\ufeff]+/g," ").trim():""},vis=function(e){if(!e)return false;var c=e;while(c&&c.nodeType===1){var s=getComputedStyle(c);if(s.display==="none"||s.visibility==="hidden"||parseFloat(s.opacity)===0)return false;c=c.parentElement}return true},wait=function(n){return new Promise(function(r){setTimeout(r,n||30)})},RL=function(){var o=[];[].forEach.call(document.styleSheets,function(s){try{[].forEach.call(s.cssRules,function f(r){if(r.selectorText)o.push(r);if(r.cssRules&&r.type!==7)[].forEach.call(r.cssRules,f)})}catch(e){}});return o},hasRule=function(selRe,propRe){return RL().some(function(r){if(!r.selectorText)return false;if(!r.selectorText.split(",").some(function(part){return selRe.test(part.trim())}))return false;if(!propRe)return true;for(var i=0;i<r.style.length;i++){if(propRe.test(r.style[i]))return true}return false})},hveDiff=function(el,prop){if(!el)return false;var base=css(el,prop),kebab=prop.replace(/[A-Z]/g,function(m){return"-"+m.toLowerCase()});var rules=RL().filter(function(r){if(!r.selectorText||!/:hover/.test(r.selectorText))return false;if(!r.style.getPropertyValue(kebab))return false;return r.selectorText.split(",").some(function(s){if(!/:hover/.test(s))return false;var cl=s.replace(/:hover/g,"").trim()||"*";try{return el.matches(cl)}catch(e){return false}})});if(!rules.length)return false;var p=document.createElement("span");p.style.cssText="position:fixed;left:-9999px;visibility:hidden";document.body.appendChild(p);var diff=rules.some(function(r){var v=r.style.getPropertyValue(kebab);if(!v)return false;p.style[prop]="";p.style[prop]=v;var nv=css(p,prop);return !!nv&&nv!==base});p.remove();return diff};';
+function harness(tok,nonce,fns){return '<script nonce="'+nonce+'" id="__h">'+HP+'var K=['+fns+'],TOK='+JSON.stringify(tok)+',PM=parent.postMessage.bind(parent);var go=async function(){if(go.d)return;go.d=1;await wait(80);var R=[];for(var i=0;i<K.length;i++){try{R.push(!!(await K[i]()))}catch(e){R.push(false)}}PM({__t:TOK,r:R},"*")};addEventListener("load",go);if(document.readyState==="complete")go()})()<\/script>'}
 function buildMenu(){
   var m=$('tkmenu');m.innerHTML='';
   CATS.forEach(function(c){
@@ -2518,55 +2850,100 @@ function updProg(){
   var tot=0,ok=0;TB.forEach(function(t){if(t.task){tot++;if(t.done)ok++}});
   var p=$('prog');p.textContent='✔ Решено: '+ok+'/'+tot;p.hidden=!tot;p.classList.toggle('all',tot>0&&ok===tot);
 }
+function fitHeaderPop(el){
+  if(!el)return;
+  var hd=document.querySelector('header');
+  if(!hd)return;
+  var avail=Math.max(120,innerHeight-Math.ceil(hd.getBoundingClientRect().bottom)-12);
+  el.style.maxHeight=avail+'px';
+}
+function setTkMenu(open){
+  var m=$('tkmenu');if(!m)return;
+  m.hidden=!open;
+  if($('tkb'))$('tkb').setAttribute('aria-expanded',String(!!open));
+  if(open){markDone();fitHeaderPop(m)}
+}
+function closeMenus(){
+  [].forEach.call(document.querySelectorAll('#mb .m.open'),function(x){
+    x.classList.remove('open');
+    var b=x.querySelector('.mt');if(b)b.setAttribute('aria-expanded','false');
+    var dd=x.querySelector('.dd');if(dd){dd.style.left='';dd.style.right='';dd.style.maxHeight=''}
+  });
+}
 function syncTask(){
   var t=TB[act],tk=t&&t.task&&TASKS[t.task];TK=tk||null;
-  var pane=$('taskPane'),none=$('taskNone');
+  var pane=$('taskPane'),none=$('taskNone'),tbChk=$('tbChk');
   if(!tk){
     $('task').hidden=true;if(none)none.classList.remove('hid');if(pane)pane.classList.add('collapsed');
+    if(tbChk)tbChk.disabled=true;
     updProg();return;
   }
   if(pane)pane.classList.remove('collapsed');if(none)none.classList.add('hid');
+  if(tbChk)tbChk.disabled=false;
   $('task').hidden=false;
-  var meta=$('tk-meta');if(meta)meta.textContent=tk.cat+' · задача '+tk.num;
+  var meta=$('tk-meta');if(meta)meta.innerHTML=esc(tk.cat)+' · задача <b>'+esc(String(tk.num))+'</b>';
   $('tk-t').textContent=tk.n;
   var b=tk.x;
   if(tk.s&&tk.m)b+='<div class="tk-l">'+(tk.m=='o'?'Похожий пример (это не ответ)':'Заготовка')+'</div><pre>'+esc(tk.s).replace(/___/g,'<b class="bl">___</b>')+'</pre>';
   $('tk-b').innerHTML=b;$('tk-hint').innerHTML=tk.h;$('tk-m').open=false;$('tk-ins').hidden=!tk.s;
-  $('tk-ins').textContent=tk.m=='o'?'Вставить пример':'Вставить заготовку';
-  $('tk-res').innerHTML=t.done?'<div class="ok">✔ Задание выполнено</div>':'';
+  $('tk-ins').textContent=tk.m=='o'?'Пример':'Заготовка';
+  $('tk-res').innerHTML=t.done?'<div class="tk-sum ok">✔ Задание выполнено!</div>':'';
   var sc=document.querySelector('#task .tk-scroll');if(sc)sc.scrollTop=0;
   updProg();
 }
-function selectTask(id){var t=TB[act];if(t.task!==id)t.done=false;t.task=id;persist();syncTask();setMobTab('task',true);toast('Задание '+TASKS[id].cat+' · '+TASKS[id].num)}
+function selectTask(id){var t=TB[act];if(t.task!==id)t.done=false;t.task=id;persist();syncTask();setMobTab('task',true);setStat('Выбрано задание: '+TASKS[id].n,'blue');toast('Задание '+TASKS[id].cat+' · '+TASKS[id].num)}
 async function check(){
   var tk=TK;if(!tk){toast('Сначала выберите задание в меню «Задания»');return}
   var t=TB[act];snap();
-  if(!t.html.trim()){$('tk-res').innerHTML='<div class="bad">Редактор пуст — напишите решение.</div>';return}
-  var id=++cid,html=await build(false,t.html,t.base),
-      fns=tk.k.map(function(c){return String(c[1])}).join(','),
+  setMobTab('task',true);
+  if(!t.html.trim()){$('tk-res').innerHTML='<div class="tk-sum bad">Редактор пуст — напишите решение.</div>';setStat('Редактор пуст','red');return}
+  var struct=checkDocStructure(t.html),
+      bal=struct.parsed.unclosedComment||struct.parsed.unclosedTag?{ok:false,msg:struct.msg}:checkClosedTags(struct.parsed);
+  var tok=randHex(16),nonce=randHex(12),
+      built=await build(false,t.html,t.base),
+      safeHtml=injectHarness(injectCheckCSP(built,nonce),tok,nonce,tk.k.map(function(c){return String(c[1])}).join(',')),
       fr=document.createElement('iframe');
   fr.setAttribute('sandbox','allow-scripts');
   fr.style.cssText='position:fixed;left:-9999px;top:0;height:600px;border:0;width:'+(tk.w||800)+'px';
-  $('tk-chk').disabled=true;$('tk-res').textContent='Проверка…';
+  $('tk-chk').disabled=true;if($('tbChk'))$('tbChk').disabled=true;
+  $('tk-res').innerHTML='<div class="tk-sum">Проверка…</div>';
+  setStat('Идёт проверка…','blue');
   var r=await new Promise(function(ok){
     var to=setTimeout(function(){fin(null)},4000);
-    function on(e){if(e.source===fr.contentWindow&&e.data&&e.data.__t===id)fin(e.data.r)}
+    function on(e){
+      if(e.source===fr.contentWindow&&e.data&&e.data.__t===tok&&Array.isArray(e.data.r)&&e.data.r.length===tk.k.length){
+        fin(e.data.r.map(function(v){return v===true}));
+      }
+    }
     function fin(v){clearTimeout(to);removeEventListener('message',on);fr.remove();ok(v)}
-    addEventListener('message',on);document.body.appendChild(fr);fr.srcdoc=html+'\n'+harness(id,fns);
+    addEventListener('message',on);document.body.appendChild(fr);fr.srcdoc=safeHtml;
   });
-  $('tk-chk').disabled=false;
-  if(!r){t.done=false;updProg();$('tk-res').innerHTML='<div class="bad">Не удалось проверить страницу. Убедитесь, что все теги и комментарии закрыты, а в скрипте нет бесконечного цикла.</div>';return}
-  var n=r.filter(Boolean).length,h='';
-  tk.k.forEach(function(c,i){h+='<div class="'+(r[i]?'ok':'bad')+'">'+(r[i]?'✔ ':'✘ ')+esc(c[0])+'</div>'});
-  if(n===tk.k.length){t.done=true;t.doneNorm=normDone(t.html);h='<div class="ok">✔ Задание выполнено!</div>'+h;toast('Задание выполнено!')}
-  else{t.done=false;t.doneNorm='';h='<div class="bad">Пройдено проверок: '+n+' из '+tk.k.length+'</div>'+h}
-  $('tk-res').innerHTML=h;updProg();persist();
+  $('tk-chk').disabled=false;if($('tbChk'))$('tbChk').disabled=!TK;
+  if(!r){t.done=false;t.doneNorm='';updProg();$('tk-res').innerHTML='<div class="tk-sum bad">Не удалось проверить страницу. Убедитесь, что все теги и комментарии закрыты, а в скрипте нет бесконечного цикла.</div>';setStat('Ошибка проверки','red');return}
+  var extra=[
+    ['Каркас HTML-страницы (<!DOCTYPE html>, html, head, title, body)',struct.ok,struct.msg],
+    ['Все парные теги закрыты',bal.ok,bal.msg]
+  ];
+  var rows=extra.map(function(x){return[x[0],!!x[1],!x[1]&&x[2]?x[2]:'']}).concat(tk.k.map(function(c,i){return[c[0],!!r[i],'']}));
+  var total=rows.length;
+  var n=rows.filter(function(x){return x[1]}).length;
+  var tbl='<div class="tk-tbl-wrap"><table class="rt"><thead><tr><th>№</th><th>Проверка</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(x,i){
+    tbl+='<tr class="'+(x[1]?'ok':'bad')+'"><td>'+(i+1)+'</td><td>'+esc(x[0])+(x[2]?'<span class="rt-why">'+esc(x[2])+'</span>':'')+'</td><td>'+(x[1]?'✔':'✘')+'</td></tr>';
+  });
+  tbl+='</tbody></table></div>';
+  var sum;
+  if(n===total){t.done=true;t.doneNorm=normDone(t.html);sum='<div class="tk-sum ok">✔ Задание выполнено!</div>';setStat('Задание выполнено ('+n+'/'+total+')','green');toast('Задание выполнено!')}
+  else{t.done=false;t.doneNorm='';sum='<div class="tk-sum bad">Пройдено проверок: '+n+' из '+total+'</div>';setStat('Пройдено проверок: '+n+' из '+total,'red')}
+  $('tk-res').innerHTML=sum+tbl;updProg();persist();
 }
 $('tk-chk').onclick=check;
-$('tk-x').onclick=function(){var t=TB[act];t.task=null;t.done=false;persist();syncTask();if($('main').dataset.mob==='task')setMobTab('code',true)};
+if($('tbChk'))$('tbChk').onclick=check;
+if($('tbNew'))$('tbNew').onclick=function(){addTab()};
+$('tk-x').onclick=function(){var t=TB[act];t.task=null;t.done=false;persist();syncTask();if($('main').dataset.mob==='task')setMobTab('code',true);setStat('Готово к работе','')};
 $('tk-ins').onclick=function(){
   if(!TK||!TK.s)return;
-  var apply=function(){T.html.value=TK.s;changed();T.html.focus()};
+  var apply=function(){T.html.value=TK.s;changed();setMobTab('code',true);T.html.focus()};
   if(T.html.value.trim()){
     armAction('tk-ins',this,'Заменить код?','Нажмите ещё раз, чтобы заменить код заготовкой',apply);
     return;
@@ -2575,16 +2952,64 @@ $('tk-ins').onclick=function(){
 };
 $('tk-rs').onclick=function(){
   armAction('tk-rs',this,'Точно сбросить?','Нажмите ещё раз, чтобы очистить редактор и результат',function(){
-    T.html.value='';TB[act].done=false;TB[act].doneNorm='';changed();$('tk-res').innerHTML='';updProg();
+    T.html.value='';TB[act].done=false;TB[act].doneNorm='';changed();$('tk-res').innerHTML='';updProg();setStat('Редактор очищен','');
   });
 };
-$('tkb').onclick=function(e){e.stopPropagation();var m=$('tkmenu');m.hidden=!m.hidden;if(!m.hidden)markDone();$('set').hidden=true};
-$('gear').addEventListener('click',function(){$('tkmenu').hidden=true});
-document.addEventListener('click',function(e){var m=$('tkmenu');if(!m.hidden&&!m.contains(e.target))m.hidden=true});
-document.addEventListener('keydown',function(e){if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();check()}});
-/* ---------- изменение ширины панелей ---------- */
+[].forEach.call(document.querySelectorAll('#mb .m'),function(m){
+  var btn=m.querySelector('.mt');if(!btn)return;
+  btn.onclick=function(e){
+    e.stopPropagation();
+    var was=m.classList.contains('open');
+    closeMenus();setTkMenu(false);$('set').hidden=true;
+    if(!was){
+      m.classList.add('open');btn.setAttribute('aria-expanded','true');
+      var dd=m.querySelector('.dd');
+      if(dd){
+        var r=dd.getBoundingClientRect();
+        if(r.right>innerWidth-8){dd.style.left='auto';dd.style.right='0'}
+        if(dd.getBoundingClientRect().left<8){dd.style.left='0';dd.style.right='auto'}
+        dd.style.maxHeight=Math.max(120,innerHeight-Math.ceil(btn.getBoundingClientRect().bottom)-12)+'px';
+      }
+    }
+  };
+});
+if($('mnNew'))$('mnNew').onclick=function(){closeMenus();addTab()};
+if($('mnDir'))$('mnDir').onclick=function(){closeMenus();$('opd').click()};
+if($('mnSave'))$('mnSave').onclick=function(){closeMenus();$('save').click()};
+var fileLbl=document.querySelector('#mb label[for="file"]');
+if(fileLbl)fileLbl.addEventListener('click',function(){closeMenus()});
+if($('mnClr'))$('mnClr').onclick=function(e){
+  var key='mnClr',sp=this.querySelector('span');
+  if(_arm[key]&&_arm[key].timer){
+    clearTimeout(_arm[key].timer);delete _arm[key];
+    this.classList.remove('is-armed');if(sp)sp.textContent='Очистить вкладку';
+    T.html.value='';TB[act].done=false;TB[act].doneNorm='';changed();$('tk-res').innerHTML='';updProg();closeMenus();setStat('Вкладка очищена','');return;
+  }
+  e.stopPropagation();
+  this.classList.add('is-armed');if(sp)sp.textContent='Точно очистить?';
+  toast('Нажмите ещё раз, чтобы очистить вкладку');
+  var self=this;
+  _arm[key]={timer:setTimeout(function(){self.classList.remove('is-armed');var s2=self.querySelector('span');if(s2)s2.textContent='Очистить вкладку';delete _arm[key]},3500)};
+};
+if($('mnFp'))$('mnFp').onclick=function(){closeMenus();setFs(st.fs+1)};
+if($('mnFm'))$('mnFm').onclick=function(){closeMenus();setFs(st.fs-1)};
+if($('mnCon'))$('mnCon').onclick=function(){closeMenus();$('tg').click()};
+if($('mnRef'))$('mnRef').onclick=function(){closeMenus();openRef()};
+if($('mnTheme'))$('mnTheme').onclick=function(){closeMenus();$('themeBtn').click()};
+$('tkb').onclick=function(e){e.stopPropagation();closeMenus();$('set').hidden=true;setTkMenu($('tkmenu').hidden)};
+$('gear').addEventListener('click',function(){closeMenus();setTkMenu(false);if(!$('set').hidden)fitHeaderPop($('set'))});
+document.addEventListener('click',function(e){
+  if(!$('tkmenu').hidden&&!$('tkmenu').contains(e.target)&&e.target!==$('tkb'))setTkMenu(false);
+  if(!e.target.closest||!e.target.closest('#mb .m'))closeMenus();
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeMenus();setTkMenu(false);$('set').hidden=true}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();check()}
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='s'||e.key==='S')){e.preventDefault();$('save').click()}
+});
+/* ---------- изменение ширины панелей и высоты консоли ---------- */
 (function(){
-  var main=$('main'),pane=$('taskPane'),pv=document.querySelector('.pv'),rl=$('mainResL'),rr=$('mainResR');
+  var main=$('main'),pane=$('taskPane'),pv=document.querySelector('.pv'),rl=$('mainResL'),rr=$('mainResR'),cr=$('conRes'),cc=$('conCard');
   function dynMax(el,other,maxW){
     if(!main||innerWidth<=1180)return maxW;
     var ow=(other&&!other.classList.contains('collapsed'))?other.getBoundingClientRect().width:0;
@@ -2596,6 +3021,16 @@ document.addEventListener('keydown',function(e){if(e.ctrlKey&&e.key==='Enter'){e
     if(!b){try{var s=+localStorage.getItem(key);if(s>=minW&&s<=maxW)b=s}catch(e){}}
     if(!b)return;el.style.flexBasis=Math.max(minW,Math.min(b,dynMax(el,other,maxW)))+'px';
   }
+  function clampCon(){
+    if(!cc||!pv)return;
+    if(innerWidth<=760||cc.classList.contains('is-min')){cc.style.flexBasis='';return}
+    var hi=Math.max(72,Math.floor(pv.clientHeight*0.58));
+    var b=parseFloat(cc.style.flexBasis);
+    if(!b){try{var s=+localStorage.getItem('lveConH');if(s>=72)b=s}catch(e){}}
+    if(!b)return;
+    cc.style.flexBasis=Math.max(72,Math.min(b,hi))+'px';
+  }
+  _clampCon=clampCon;
   function wire(res,el,other,key,minW,maxW,sign){
     if(!res||!el)return;
     clamp(el,other,key,minW,maxW);
@@ -2612,7 +3047,26 @@ document.addEventListener('keydown',function(e){if(e.ctrlKey&&e.key==='Enter'){e
   }
   wire(rl,pane,pv,'lveTaskW',240,460,1);
   wire(rr,pv,pane,'lvePvW',260,820,-1);
-  addEventListener('resize',function(){clamp(pane,pv,'lveTaskW',240,460);clamp(pv,pane,'lvePvW',260,820)});
+  if(cr&&cc&&pv){
+    clampCon();
+    cr.addEventListener('pointerdown',function(e){
+      if(innerWidth<=760||cc.classList.contains('is-min'))return;
+      e.preventDefault();cr.setPointerCapture(e.pointerId);cr.classList.add('drag');
+      var sy=e.clientY,sh=cc.getBoundingClientRect().height,hi=Math.max(72,Math.floor(pv.clientHeight*0.58));
+      function mv(ev){cc.style.flexBasis=Math.round(Math.max(72,Math.min(hi,sh+(sy-ev.clientY))))+'px'}
+      function up(){
+        cr.classList.remove('drag');cr.removeEventListener('pointermove',mv);cr.removeEventListener('pointerup',up);cr.removeEventListener('pointercancel',up);
+        try{localStorage.setItem('lveConH',String(Math.round(cc.getBoundingClientRect().height)))}catch(e){}
+      }
+      cr.addEventListener('pointermove',mv);cr.addEventListener('pointerup',up);cr.addEventListener('pointercancel',up);
+    });
+  }
+  addEventListener('resize',function(){
+    clamp(pane,pv,'lveTaskW',240,460);clamp(pv,pane,'lvePvW',260,820);clampCon();
+    renderLn();updateErrBar();if(sg)drawSg();
+    if(!$('tkmenu').hidden)fitHeaderPop($('tkmenu'));
+    if(!$('set').hidden)fitHeaderPop($('set'));
+  });
 })();
 buildMenu();syncTask();
 base=TB[act].base;renderTabs();showFrames();applyFs();highlight();showCon();runAll();

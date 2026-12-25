@@ -1016,7 +1016,7 @@ function expr(e,v,io,ctx){
  );
  function atom(){
   const idx=i,t=nx();let m;if(t===undefined)throw bad(T.length-1);
-  if(t==='('){const x=orx();if(nx()!==')')throw codeErr(`Не хватает закрывающей скобки ).`,{line:lineNo,marks:tokMark(idx)});return x}
+  if(t==='('){const x=orx();if(nx()!==')')throw codeErr(`Не хватает закрывающей скобки ).`,{line:lineNo,marks:tokMark(idx),soft:true});return x}
   if(t==='-'){const x=atom();if(typeof x==='string')throw codeErr('Минус не работает с текстом.',{line:lineNo,marks:tokMark(idx)});return isF(x)?new Fl(-x.n):-x}
   if((m=t.match(/^"([^"]*)"$/))||(m=t.match(/^'([^']*)'$/)))return m[1];
   if(t==='True')return true;if(t==='False')return false;
@@ -1027,8 +1027,8 @@ function expr(e,v,io,ctx){
    const col=pos[idx];
    if(T[i]==='('){
     const openIdx=i;i++;
-    if(t==='input'){const p=T[i]===')'?'':fmt(add());if(nx()!==')')throw codeErr('Не закрыта скобка у input(.',{line:lineNo,marks:tokMark(openIdx)});const val=io.inp[io.k++]??'';io.out+=p+val+'\n';return val}
-    if(['int','float','type','round','abs'].includes(t)){const a=orx();let b;if(T[i]===','){i++;b=num(add())}if(nx()!==')')throw codeErr(`Не закрыта скобка у ${t}(.`,{line:lineNo,marks:tokMark(openIdx)});return call(t,a,b)}
+    if(t==='input'){const p=T[i]===')'?'':fmt(add());if(nx()!==')')throw codeErr('Не закрыта скобка у input(.',{line:lineNo,marks:tokMark(openIdx),soft:true});const val=io.inp[io.k++]??'';io.out+=p+val+'\n';return val}
+    if(['int','float','type','round','abs'].includes(t)){const a=orx();let b;if(T[i]===','){i++;b=num(add())}if(nx()!==')')throw codeErr(`Не закрыта скобка у ${t}(.`,{line:lineNo,marks:tokMark(openIdx),soft:true});return call(t,a,b)}
     if(WALL_CMDS.includes(t)){
      if(T[i]!==')'){const argIdx=i;throw codeErr(`Проверка ${t}() не принимает аргументы.`,{line:lineNo,marks:tokMark(argIdx),soft:true,tip:`Пиши просто: ${t}()`})}
      i++;if(!io.rw)throw codeErr('Робот не подключён к этому заданию.',{line:lineNo,marks:tokMark(idx)});return robotAsk(io.rw,t);
@@ -3206,7 +3206,7 @@ function fail(msg,s,soft,diag,repeat){
  const midNudge=(fails===4&&solLines>0)?`\n\n**Наводка:** в решении примерно ${solLines} ${solLines===1?'строка':solLines<5?'строки':'строк'} кода. Ниже стала доступна подсказка со скелетом кода.`:'';
  if(typoHint)mood('idle'),meter(fails);else mood('angry',L),meter(fails);
  let t=typoHint?[dg,'**Почти получилось!**\n\n'+typoHint+'\n\n'+msg].filter(Boolean).join('\n\n'):[dg,pick(BAD[L-1])+'\n\n'+msg].filter(Boolean).join('\n\n');
- if(fails>=2)t+='\n\n**Подсказка**\n'+s.hint;
+ if(fails>=2&&s.hint)t+='\n\n**Подсказка**\n'+s.hint;
  t+=midNudge;
  if(fails>=6&&s.sol){
   const lines=s.sol.split('\n');
