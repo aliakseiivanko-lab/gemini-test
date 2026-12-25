@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#e7ebf2">
 <meta name="description" content="Интерактивный редактор HTML, CSS и JavaScript с живым предпросмотром, Emmet, консолью, справкой и заданиями с автопроверкой.">
 <script>(function(){var t;try{t=localStorage.getItem('bip-theme')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);})();</script>
-<title>Live Editor — HTML / CSS / JS</title>
+<title>HTML / CSS / JS — Лаборатория исполнителей</title>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -823,7 +823,7 @@ iframe{border:0;background:#fff;color-scheme:light}
 var $=function(id){return document.getElementById(id)};
 var T={html:$('t-html')};
 var cur='html',MARK='\u0001';
-var st={fs:15},ts=0,dref=null,dirty=false,dt,_clampCon=function(){};
+var st={fs:15},ts=0,_clampCon=function(){};
 var TB=[],act=0,tid=0;
 function normDone(s){return String(s||'').replace(/\r/g,'').trim().replace(/[ \t]+$/gm,'').replace(/\n+/g,'\n')}
 function mkTab(o){o=o||{};return{task:o.task||null,done:!!o.done,doneNorm:o.done?normDone(o.html):'',id:++tid,name:o.name||'index.html',html:o.html||'',base:o.base||'',sel:0,sc:0,con:[],errs:0,errLine:0,fr:null,seq:0}}
@@ -841,27 +841,11 @@ try{var l=JSON.parse(localStorage.getItem('lve3')||'null');
 if(!TB.length)TB=[mkTab()];
 T.html.value=TB[act].html;$('fn').value=TB[act].name;
 function persist(){
-  ts=Date.now();dirty=true;
+  ts=Date.now();
   try{localStorage.setItem('lve3',JSON.stringify(pack()))}catch(e){}
-  clearTimeout(dt);dt=setTimeout(flush,800);
 }
-function flush(){if(!dref)return;clearTimeout(dt);dref.set(pack()).catch(function(){})}
-document.addEventListener('visibilitychange',function(){if(document.hidden)flush()});
-addEventListener('pagehide',flush);
 function applyFs(){document.documentElement.style.setProperty('--fs',st.fs+'px');$('fv').textContent=st.fs;$('fr').value=st.fs}
 function setFs(n){st.fs=Math.max(10,Math.min(28,n));applyFs();highlight();persist()}
-(async function(){
-  try{
-    if(!window.claude)return;
-    var u=await claude.use('user'),db=await claude.use('db');if(!u||!db)return;
-    var id=await u.id();dref=db.collection('data/users/'+id).doc('editor');
-    var sn=await dref.get(),d=sn.exists&&sn.data();
-    if(d&&(d.ts||0)>ts&&!dirty&&Date.now()-(d.alive||d.ts||0)<TTL){
-      st.fs=d.fs||st.fs;ts=d.ts;TB=(d.tabs&&d.tabs.length?d.tabs:[{html:d.html}]).map(function(x){return mkTab(x)});act=Math.max(0,Math.min(d.act||0,TB.length-1));loadActive(false);applyFs();runAll();
-      try{localStorage.setItem('lve3',JSON.stringify(d))}catch(e){}
-    }else if(ts)flush();
-  }catch(e){}
-})();
 
 function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast.h);toast.h=setTimeout(function(){t.className=''},2200)}
 
@@ -901,24 +885,34 @@ async function build(prev,txt,bs){
   var h=txt;
   if(!h.trim())return EMPTY;
   if(Object.keys(F).length){
-    var bd=bs;
-    h=await areplace(h,/<link\b[^>]*>/gi,async function(tag){
-      if(!/rel\s*=\s*["']?stylesheet/i.test(tag))return tag;
-      var m=/href\s*=\s*["']?([^"'\s>]+)/i.exec(tag),p=m&&find(m[1],bd);if(!p)return tag;
-      var t=await rd(p,true);if(t==null)return tag;
-      return '<style>\n'+await urls(t,dirOf(p))+'\n</style>';
-    });
-    h=await areplace(h,/<script\b([^>]*?)\bsrc\s*=\s*["']?([^"'\s>]+)["']?([^>]*)><\/script>/gi,async function(all,a,src,b){
-      var p=find(src,bd);if(!p)return all;var t=await rd(p,true);if(t==null)return all;
-      return '<script'+a+b+'>\n'+t.replace(/<\/script/gi,'<\\/script')+'\n<\/script>';
-    });
-    h=await areplace(h,/\b(src|poster)\s*=\s*(["'])([^"']+)\2/gi,async function(all,at,q,v){
-      var p=find(v,bd);if(!p)return all;var d=await rd(p,false);return d?at+'='+q+d+q:all;
-    });
-    h=await urls(h,bd);
+    var bd=bs,parts=[],inComment=/<!--[\s\S]*?-->/g,cm,segs=[],li=0;
+    while((cm=inComment.exec(h))){if(cm.index>li)segs.push([0,h.slice(li,cm.index)]);segs.push([1,cm[0]]);li=cm.index+cm[0].length}
+    if(li<h.length)segs.push([0,h.slice(li)]);
+    for(var si=0;si<segs.length;si++){
+      if(segs[si][0]===1){parts.push(segs[si][1]);continue}
+      var seg=segs[si][1];
+      seg=await areplace(seg,/<link\b[^>]*>/gi,async function(tag){
+        if(!/rel\s*=\s*["']?stylesheet/i.test(tag))return tag;
+        var m=/href\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))/i.exec(tag),p=m&&find(m[1]||m[2]||m[3],bd);if(!p)return tag;
+        var t=await rd(p,true);if(t==null)return tag;
+        return '<style>\n'+await urls(t,dirOf(p))+'\n</style>';
+      });
+      seg=await areplace(seg,/<script\b([^>]*?)\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))([^>]*)><\/script\s*>/gi,async function(all,a,s1,s2,s3,b){
+        var p=find(s1||s2||s3,bd);if(!p)return all;var t=await rd(p,true);if(t==null)return all;
+        return '<script'+a+b+'>\n'+t.replace(/<\/script/gi,'<\\/script')+'\n<\/script>';
+      });
+      seg=await areplace(seg,/<(?!\/|!)(?:[a-zA-Z][\w:-]*)[^>]*>/g,async function(tag){
+        return areplace(tag,/\b(src|poster)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))/gi,async function(all,at,v1,v2,v3){
+          var v=v1||v2||v3,q=v1!==undefined?'"':v2!==undefined?"'":'"';
+          var p=find(v,bd);if(!p)return all;var d=await rd(p,false);return d?at+'='+q+d+q:all;
+        });
+      });
+      parts.push(await urls(seg,bd));
+    }
+    h=parts.join('');
   }
   if(!prev)return h;
-  return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,function(m){return m+HOOK}):HOOK+h;
+  return /<head(?=[\s>])[^>]*>/i.test(h)?h.replace(/<head(?=[\s>])[^>]*>/i,function(m){return m+HOOK}):HOOK+h;
 }
 var timer;
 function snap(){var t=TB[act];if(!t)return;t.html=T.html.value;t.name=$('fn').value.trim()||t.name;t.base=base;t.sel=T.html.selectionStart;t.sc=T.html.scrollTop}
@@ -957,9 +951,10 @@ function addCon(m){
     var b=document.createElement('button');b.type='button';b.className='con-loc';
     b.textContent='стр. '+ln;b.title='Перейти к строке '+ln;
     b.onclick=function(){jumpToLine(ln)};
+    var txt=String(m.m||'').replace(/^Ошибка в строке \d+:\s*/i,'').replace(/\s*\(строка\s+\d+\)\s*$/i,'');
     l.appendChild(document.createTextNode('✖ '));
     l.appendChild(b);
-    l.appendChild(document.createTextNode(m.m));
+    l.appendChild(document.createTextNode(' '+txt));
   }else{
     l.textContent=(m.t==='error'?'✖ ':'› ')+m.m;
   }
@@ -1007,6 +1002,10 @@ function jsCodeDiag(html){
   ms.forEach(function(s){while((d=r1.exec(s.clean)))names.add(d[1]);while((d=r2.exec(s.clean)))names.add(d[1])});
   for(var z=0;z<ms.length;z++){var s=ms[z],L=s.clean.split('\n');
     for(var i=0;i<L.length;i++){var t=L[i].trim().replace(/;+$/,'').trim(),mm=/^([A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)*)$/.exec(t);if(!mm)continue;
+      var nx='';for(var j=i+1;j<L.length;j++){if(L[j].trim()){nx=L[j].trim();break}}
+      var pv='';for(var k=i-1;k>=0;k--){if(L[k].trim()){pv=L[k].trim();break}}
+      if(nx&&(nx[0]==='('||/^[,\]})?:.+\-*\/%&|^]/.test(nx)))continue;
+      if(pv&&/([,\[(=:?+\-*\/%&|^]|\b(?:return|throw|case|yield|await))$/.test(pv))continue;
       var chain=mm[1].replace(/\s+/g,''),head=chain.split('.')[0],tail=chain.split('.').pop(),hit=chain.indexOf('.')<0?names.has(chain):((head=='console'&&/^(?:log|info|warn|error|debug|dir|table|clear|count|trace)$/.test(tail))||(head=='document'&&/^(?:write|writeln)$/.test(tail)));
       if(hit)return{ln:s.base+i,msg:'ошибка в команде «'+chain+'»: пропущены скобки «()».'}}}
   return null;
@@ -1061,7 +1060,7 @@ window.addEventListener('message',function(e){
   TB.forEach(function(x){if(x.fr&&e.source===x.fr.contentWindow)t=x});
   if(!t)return;
   if(d.__n){goLink(t,d.__n);return}
-  if(d.__o){try{window.open(d.__o,'_blank','noopener')}catch(x){}return}
+  if(d.__o){try{var ou=new URL(String(d.__o));if(ou.protocol==='http:'||ou.protocol==='https:')window.open(ou.href,'_blank','noopener,noreferrer')}catch(x){}return}
   if(!d.__c)return;
   var m={t:d.t,m:d.t==='error'?jsErrText(d.m):d.m};t.con.push(m);if(t.con.length>300)t.con.shift();
   if(d.t==='error'){t.errs++;if(!t.errLine){var eln=extractErrLine(m.m);if(eln)t.errLine=eln}}
@@ -2589,10 +2588,6 @@ $('save').onclick=async function(){
     }catch(e){toast('Нет доступа к папке — скачиваю файл')}
   }
   try{
-    var d=window.claude&&await claude.use('downloads');
-    if(d){await d.save({filename:name.split('/').pop(),data:txt});setStat('Скачано: '+name.split('/').pop(),'green');toast('Скачано: '+name.split('/').pop());return}
-  }catch(e){if(e&&e.code==='declined')return}
-  try{
     var fn=name.split('/').pop(),blob=new Blob([txt],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(url)},1000);
@@ -2623,14 +2618,14 @@ Tk('Страница «Обо мне»','z','Соберите маленькую
 ['CSS: оформление',[
 Tk('Цвет и выравнивание','z','Сделайте заголовок <code>h1</code> красным и выровняйте его по центру через CSS в <code>&lt;style&gt;</code>. Впишите значения на месте <b class="bl">___</b>.',pgHtml('Цвет и выравнивание','  <h1>Привет!</h1>','    h1 { color: ___; text-align: ___; }'),'Цвет — <code>red</code>, выравнивание по центру — <code>center</code>.',[['Есть видимый h1',()=>$('h1')&&vis($('h1'))&&tx($('h1'))!=''],['Правило в <style> для h1',()=>hasRule(/\bh1\b/i,/^color$/i)&&hasRule(/\bh1\b/i,/^text-align$/i)],['Цвет красный',()=>{var c=col($('h1'),'color');return c[0]>180&&c[1]<90&&c[2]<90}],['Выровнен по центру',()=>css($('h1'),'textAlign')=='center']]),
 Tk('Размер и курсив','z','Абзацу задайте размер шрифта <code>20px</code> и курсив через CSS в <code>&lt;style&gt;</code>.',pgHtml('Размер и курсив','  <p>Пример текста</p>','    p {\n      ___: 20px;\n      ___: italic;\n    }'),'Свойства: <code>font-size</code> и <code>font-style: italic</code>.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Правило в <style> для p',()=>hasRule(/\bp\b/i,/^font-size$/i)&&hasRule(/\bp\b/i,/^font-style$/i)],['Размер 20px',()=>px($('p'),'fontSize')==20],['Курсив',()=>css($('p'),'fontStyle')=='italic']]),
-Tk('Цвет фона','z','Сделайте фон страницы светло-жёлтым, а цвет текста синим через CSS в <code>&lt;style&gt;</code>. Впишите значения на месте <b class="bl">___</b>.',pgHtml('Цвет фона','  <p>Привет!</p>','    body { background: ___; color: ___; }'),'Цвета: <code>lightyellow</code> и <code>blue</code>.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Правило в <style> для body',()=>hasRule(/\bbody\b/i,/^background(-color)?$/i)&&hasRule(/\b(body|p)\b/i,/^color$/i)],['Фон светло-жёлтый',()=>{var c=col(document.body,'backgroundColor');return c[3]!==0&&c[0]>200&&c[1]>200&&c[2]<235}],['Текст синий',()=>{var c=col($('p'),'color');return c[2]>150&&c[0]<100&&c[1]<100}]]),
+Tk('Цвет фона','z','Сделайте фон страницы светло-жёлтым, а цвет текста синим через CSS в <code>&lt;style&gt;</code>. Впишите значения на месте <b class="bl">___</b>.',pgHtml('Цвет фона','  <p>Привет!</p>','    body { background: ___; color: ___; }'),'Цвета: <code>lightyellow</code> и <code>blue</code>.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Правило в <style> для body',()=>hasRule(/\bbody\b/i,/^background(-color)?$/i)&&hasRule(/\b(body|p)\b/i,/^color$/i)],['Фон светло-жёлтый',()=>{var c=col(document.body,'backgroundColor');return (c.length<4||c[3]>=0.5)&&c[0]>200&&c[1]>200&&c[2]<235}],['Текст синий',()=>{var c=col($('p'),'color');return c[2]>150&&c[0]<100&&c[1]<100}]]),
 Tk('Класс','z','Сделайте три абзаца. Абзац(ы) с классом <code>hot</code> сделайте красными через CSS. Остальные должны остаться чёрными.',pgHtml('Класс','  <p>Обычный</p>\n  <p class="___">Важный</p>\n  <p>Ещё обычный</p>','    ___ { color: ___; }'),'Селектор класса пишется с точкой: <code>.hot { color: red; }</code>. В HTML: <code>&lt;p class="hot"&gt;</code>.',[['Не меньше трёх видимых абзацев',()=>{var a=$$('p');return a.length>=3&&a.every(e=>vis(e)&&tx(e)!='')}],['Есть абзац с классом hot',()=>$('p.hot')&&vis($('p.hot'))],['Правило .hot в <style>',()=>hasRule(/\.hot\b/i,/^color$/i)],['hot — красные',()=>{var a=$$('p.hot');return a.length>0&&a.every(e=>{var c=col(e,'color');return c[0]>180&&c[1]<90&&c[2]<90})}],['Остальные абзацы чёрные',()=>{var a=$$('p:not(.hot)');return a.length>0&&a.every(e=>{var c=col(e,'color');return c[0]<60&&c[1]<60&&c[2]<60})}]]),
 Tk('Блок с рамкой','z','Сделайте блок <code>div</code> с идентификатором <code>box</code>: ширина <code>300px</code>, сплошная рамка толщиной 2px и внутренний отступ 10px (через CSS).',pgHtml('Блок с рамкой','  <div id="___">Блок</div>','    #___ {\n      width: ___;\n      border: ___;\n      padding: ___;\n    }'),'Селектор по id пишется с решёткой: <code>#box { … }</code>. Свойства: <code>width</code>, <code>border</code>, <code>padding</code>.',[['Есть видимый div#box с текстом',()=>$('div#box')&&vis($('div#box'))&&tx($('#box'))!=''],['Правило #box в <style>',()=>hasRule(/#box\b/i,/^width$/i)&&hasRule(/#box\b/i,/^border(-top)?-width$/i)&&hasRule(/#box\b/i,/^padding(-top)?$/i)],['Ширина 300px',()=>px($('#box'),'width')==300],['Сплошная рамка от 2px',()=>px($('#box'),'borderTopWidth')>=2&&css($('#box'),'borderTopStyle')=='solid'],['padding 10px и больше',()=>px($('#box'),'paddingTop')>=10]]),
-Tk('Цветная кнопка','z','Сделайте кнопку <code>button</code> с синим фоном и белым текстом через CSS.',pgHtml('Цветная кнопка','  <button>Нажми меня</button>','    button {\n      background: ___;\n      color: ___;\n    }'),'Свойства: <code>background</code> и <code>color</code>.',[['Есть видимая кнопка с текстом',()=>$('button')&&vis($('button'))&&tx($('button'))!=''],['Правило button в <style>',()=>hasRule(/\bbutton\b/i,/^background(-color)?$/i)&&hasRule(/\bbutton\b/i,/^color$/i)],['Фон синий',()=>{var c=col($('button'),'backgroundColor');return c[3]!==0&&c[2]>150&&c[0]<100}],['Текст белый',()=>{var c=col($('button'),'color');return c[0]>230&&c[1]>230&&c[2]>230}]]),
+Tk('Цветная кнопка','z','Сделайте кнопку <code>button</code> с синим фоном и белым текстом через CSS.',pgHtml('Цветная кнопка','  <button>Нажми меня</button>','    button {\n      background: ___;\n      color: ___;\n    }'),'Свойства: <code>background</code> и <code>color</code>.',[['Есть видимая кнопка с текстом',()=>$('button')&&vis($('button'))&&tx($('button'))!=''],['Правило button в <style>',()=>hasRule(/\bbutton\b/i,/^background(-color)?$/i)&&hasRule(/\bbutton\b/i,/^color$/i)],['Фон синий',()=>{var c=col($('button'),'backgroundColor');return (c.length<4||c[3]>=0.5)&&c[2]>150&&c[0]<100}],['Текст белый',()=>{var c=col($('button'),'color');return c[0]>230&&c[1]>230&&c[2]>230}]]),
 Tk('Оформление ссылки','z','Сделайте ссылку <code>a</code> зелёного цвета без подчёркивания через CSS.',pgHtml('Оформление ссылки','  <a href="https://example.com">Ссылка</a>','    a {\n      color: ___;\n      text-decoration: ___;\n    }'),'Свойства: <code>color</code> и <code>text-decoration: none</code>.',[['Есть видимая ссылка с href и текстом',()=>$('a[href]')&&vis($('a[href]'))&&attr($('a[href]'),'href')!==''&&tx($('a[href]'))!=''],['Правило a в <style>',()=>hasRule(/\ba\b/i,/^color$/i)&&hasRule(/\ba\b/i,/^text-decoration(-line)?$/i)],['Цвет зелёный',()=>{var c=col($('a[href]'),'color');return c[1]>c[0]+40&&c[1]>c[2]+40}],['Без подчёркивания',()=>!/underline/.test(css($('a[href]'),'textDecorationLine'))]]),
 Tk('Наведение на кнопку','z','Сделайте кнопку <code>button</code>. При наведении курсора её фон должен меняться (на другой цвет).',pgHtml('Наведение на кнопку','  <button>Наведи на меня</button>','    button { background: #2563eb; color: white; }\n    button:___ { background: ___; }'),'Правило с псевдоклассом: <code>button:hover { background: … }</code>. Цвет при наведении должен отличаться от обычного.',[['Есть видимая кнопка с текстом',()=>$('button')&&vis($('button'))&&tx($('button'))!=''],['Есть правило :hover, меняющее фон кнопки',()=>hveDiff($('button'),'backgroundColor')||hveDiff($('button'),'backgroundImage')]]),
-Tk('Карточка','z','Оформите блок <code>.card</code> через CSS: цветной фон, внутренний отступ от 16px и скругление углов от 8px.',pgHtml('Карточка','  <div class="card">Карточка</div>','    .___ {\n      background: ___;\n      padding: ___;\n      border-radius: ___;\n    }'),'Свойства: <code>background</code>, <code>padding</code>, <code>border-radius</code>.',[['Есть видимый .card с текстом',()=>$('.card')&&vis($('.card'))&&tx($('.card'))!=''],['Правило .card в <style>',()=>hasRule(/\.card\b/i,/^background(-color)?$/i)&&hasRule(/\.card\b/i,/^padding(-top)?$/i)&&hasRule(/\.card\b/i,/^border-(top-left-)?radius$/i)],['Фон задан',()=>col($('.card'),'backgroundColor')[3]!==0],['padding от 16px',()=>px($('.card'),'paddingTop')>=16],['Скругление от 8px',()=>px($('.card'),'borderTopLeftRadius')>=8]]),
-Tk('Шапка и подвал','z','Сделайте блоки <code>header</code> и <code>footer</code> с любым текстом. У шапки тёмный фон и белый текст, а текст в обоих блоках стоит по центру (через CSS).',pgHtml('Шапка и подвал','  <header>Шапка</header>\n  <footer>Подвал</footer>','    header {\n      background: ___;\n      color: ___;\n      text-align: ___;\n    }\n    footer {\n      text-align: ___;\n    }'),'Свойства: <code>background</code>, <code>color</code>, <code>text-align</code>. Селекторы: <code>header</code> и <code>footer</code>.',[['Есть видимые header и footer с текстом',()=>$('header')&&vis($('header'))&&tx($('header'))!=''&&$('footer')&&vis($('footer'))&&tx($('footer'))!=''],['Правила для header и footer в <style>',()=>hasRule(/\bheader\b/i,/^background(-color)?$/i)&&hasRule(/\bheader\b/i,/^color$/i)&&hasRule(/\bheader\b/i,/^text-align$/i)&&hasRule(/\bfooter\b/i,/^text-align$/i)],['Шапка: тёмный фон',()=>{var c=col($('header'),'backgroundColor');return c[3]!==0&&c[0]+c[1]+c[2]<300}],['Шапка: белый текст',()=>{var c=col($('header'),'color');return c[0]+c[1]+c[2]>650}],['Текст по центру в обоих блоках',()=>css($('header'),'textAlign')=='center'&&css($('footer'),'textAlign')=='center']])
+Tk('Карточка','z','Оформите блок <code>.card</code> через CSS: цветной фон, внутренний отступ от 16px и скругление углов от 8px.',pgHtml('Карточка','  <div class="card">Карточка</div>','    .___ {\n      background: ___;\n      padding: ___;\n      border-radius: ___;\n    }'),'Свойства: <code>background</code>, <code>padding</code>, <code>border-radius</code>.',[['Есть видимый .card с текстом',()=>$('.card')&&vis($('.card'))&&tx($('.card'))!=''],['Правило .card в <style>',()=>hasRule(/\.card\b/i,/^background(-color)?$/i)&&hasRule(/\.card\b/i,/^padding(-top)?$/i)&&hasRule(/\.card\b/i,/^border-(top-left-)?radius$/i)],['Фон задан',()=>{var c=col($('.card'),'backgroundColor');return c.length<4||c[3]>=0.5}],['padding от 16px',()=>px($('.card'),'paddingTop')>=16],['Скругление от 8px',()=>px($('.card'),'borderTopLeftRadius')>=8]]),
+Tk('Шапка и подвал','z','Сделайте блоки <code>header</code> и <code>footer</code> с любым текстом. У шапки тёмный фон и белый текст, а текст в обоих блоках стоит по центру (через CSS).',pgHtml('Шапка и подвал','  <header>Шапка</header>\n  <footer>Подвал</footer>','    header {\n      background: ___;\n      color: ___;\n      text-align: ___;\n    }\n    footer {\n      text-align: ___;\n    }'),'Свойства: <code>background</code>, <code>color</code>, <code>text-align</code>. Селекторы: <code>header</code> и <code>footer</code>.',[['Есть видимые header и footer с текстом',()=>$('header')&&vis($('header'))&&tx($('header'))!=''&&$('footer')&&vis($('footer'))&&tx($('footer'))!=''],['Правила для header и footer в <style>',()=>hasRule(/\bheader\b/i,/^background(-color)?$/i)&&hasRule(/\bheader\b/i,/^color$/i)&&hasRule(/\bheader\b/i,/^text-align$/i)&&hasRule(/\bfooter\b/i,/^text-align$/i)],['Шапка: тёмный фон',()=>{var c=col($('header'),'backgroundColor');return (c.length<4||c[3]>=0.5)&&c[0]+c[1]+c[2]<300}],['Шапка: белый текст',()=>{var c=col($('header'),'color');return c[0]+c[1]+c[2]>650}],['Текст по центру в обоих блоках',()=>css($('header'),'textAlign')=='center'&&css($('footer'),'textAlign')=='center']])
 ]],
 ['Картинки и ссылки',[
 Tk('Картинка','z','Вставьте картинку из файла <code>photo.jpg</code> с альтернативным текстом. Впишите названия атрибутов на месте <b class="bl">___</b>.',pgHtml('Картинка','  <img ___="photo.jpg" ___="Моё фото">'),'Адрес файла — <code>src</code>, альтернативный текст — <code>alt</code>.',[['Есть видимый img с адресом src',()=>$('img')&&vis($('img'))&&attr($('img'),'src')!==''],['Есть непустой alt',()=>$('img')&&attr($('img'),'alt')!=='']]),
@@ -2641,7 +2636,7 @@ Tk('Новая вкладка','z','Сделайте ссылку «Википе
 Tk('Картинка-ссылка','z','Сделайте картинку, при нажатии на которую открывается <code>https://example.com</code>. У картинки должны быть <code>src</code> и <code>alt</code>.',pgHtml('Картинка-ссылка','  <a href="___">\n    <img src="pic.jpg" alt="___">\n  </a>'),'Тег <code>img</code> нужно положить внутрь тега <code>a</code>.',[['Есть видимый img[src] внутри a',()=>$('a img')&&vis($('a img'))&&attr($('a img'),'src')!==''],['Ссылка ведёт на example.com',()=>$('a img')&&/^https?:\/\/(www\.)?example\.com(?:[\/?#]|$)/i.test(attr($('a img').closest('a'),'href'))],['У картинки есть непустой alt',()=>$('a img')&&attr($('a img'),'alt')!=='']]),
 Tk('Страница и почта','z','Сделайте две ссылки с текстом: на страницу своего сайта <code>about.html</code> и на электронную почту.',pgHtml('Страница и почта','  <a href="___">О сайте</a>\n  <a href="___">Написать мне</a>'),'Почта: <code>href="mailto:name@example.com"</code>. Для страницы достаточно имени файла.',[['Ссылка на about.html',()=>$$('a').some(a=>vis(a)&&tx(a)!=''&&/^(?:\.\/)?about\.html(?:[?#].*)?$/i.test(attr(a,'href')))],['Ссылка mailto:',()=>$$('a').some(a=>vis(a)&&tx(a)!=''&&/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(attr(a,'href')))],['У всех ссылок есть текст',()=>{var a=$$('a');return a.length>=2&&a.every(e=>vis(e)&&tx(e)!='')}]]),
 Tk('Ссылка вниз','z','Сделайте ссылку «Вниз» в начале страницы, которая переходит к заголовку <code>h2</code> с идентификатором <code>down</code>. Под заголовком — абзац.',pgHtml('Ссылка вниз','  <a href="___">Вниз</a>\n  <h2 id="___">Нижний раздел</h2>\n  <p>Текст раздела</p>'),'У заголовка: <code>&lt;h2 id="down"&gt;</code>. Ссылка: <code>&lt;a href="#down"&gt;</code>.',[['Есть видимый h2#down с текстом',()=>$('h2#down')&&vis($('h2#down'))&&tx($('h2#down'))!=''],['Есть ссылка #down с текстом выше заголовка',()=>{var a=$('a[href="#down"]'),h=$('h2#down');return a&&vis(a)&&tx(a)!=''&&h&&!!(a.compareDocumentPosition(h)&4)}],['Под заголовком есть непустой абзац',()=>{var h=$('h2#down');return h&&$$('p').some(p=>vis(p)&&tx(p)!=''&&!!(h.compareDocumentPosition(p)&4))}]]),
-Tk('Звук и видео','z','Добавьте на страницу аудиоплеер и видеоплеер с кнопками управления. Файлы: <code>song.mp3</code> и <code>clip.mp4</code>.',pgHtml('Звук и видео','  <audio src="___" ___></audio>\n  <video src="___" ___></video>'),'Теги <code>audio</code> и <code>video</code>, атрибут <code>controls</code>. Файл — через <code>src</code>.',[['Есть audio с controls и файлом',()=>{var a=$('audio[controls]');return a&&vis(a)&&(attr(a,'src')!==''||($('source',a)&&attr($('source',a),'src')!==''))}],['Есть video с controls и файлом',()=>{var v=$('video[controls]');return v&&vis(v)&&(attr(v,'src')!==''||($('source',v)&&attr($('source',v),'src')!==''))}]]),
+Tk('Звук и видео','z','Добавьте на страницу аудиоплеер и видеоплеер с кнопками управления. Файлы: <code>song.mp3</code> и <code>clip.mp4</code>.',pgHtml('Звук и видео','  <audio src="___" ___></audio>\n  <video src="___" ___></video>'),'Теги <code>audio</code> и <code>video</code>, атрибут <code>controls</code>. Файл — через <code>src</code>.',[['Есть audio с controls и файлом song.mp3',()=>{var a=$('audio[controls]'),src=a&&(attr(a,'src')||($('source',a)&&attr($('source',a),'src'))||'');return a&&vis(a)&&/(?:^|\/)song\.mp3(?:[?#].*)?$/i.test(src)}],['Есть video с controls и файлом clip.mp4',()=>{var v=$('video[controls]'),src=v&&(attr(v,'src')||($('source',v)&&attr($('source',v),'src'))||'');return v&&vis(v)&&/(?:^|\/)clip\.mp4(?:[?#].*)?$/i.test(src)}]]),
 Tk('Мини-галерея','z','Сделайте заголовок <code>h1</code> и две картинки с alt-текстом. Каждая картинка — ссылка на свой файл (например <code>1.jpg</code> и <code>2.jpg</code>).',pgHtml('Мини-галерея','  <h1>Галерея</h1>\n  <a href="___"><img src="___" alt="___"></a>\n  <a href="___"><img src="___" alt="___"></a>'),'Каждая картинка: <code>&lt;a href="1.jpg"&gt;&lt;img src="1.jpg" alt="…"&gt;&lt;/a&gt;</code>.',[['Есть видимый h1',()=>$('h1')&&vis($('h1'))&&tx($('h1'))!=''],['Две картинки-ссылки с href и src',()=>$$('a[href] img').filter(i=>vis(i)&&attr(i,'src')!==''&&attr(i.closest('a'),'href')!=='').length>=2],['У всех картинок есть непустой alt',()=>{var imgs=$$('img');return imgs.length>=2&&imgs.every(i=>attr(i,'alt')!=='')}]])
 ]]
 ];
@@ -2652,7 +2647,7 @@ CATS.forEach(function(c,ci){c[1].forEach(function(t,i){t.id=(ci+1)+'.'+(i+1);t.c
 var VOID_TAGS={area:1,base:1,br:1,col:1,embed:1,hr:1,img:1,input:1,link:1,meta:1,param:1,source:1,track:1,wbr:1};
 var RAW_TAGS={style:1,script:1,title:1,textarea:1,xmp:1};
 var HEAD_ONLY_OK={meta:1,title:1,style:1,link:1,base:1,noscript:1,script:1};
-var CHECK_BALANCE={html:1,head:1,body:1,title:1,style:1,script:1,h1:1,h2:1,h3:1,h4:1,h5:1,h6:1,p:1,ul:1,ol:1,li:1,table:1,tr:1,th:1,td:1,b:1,strong:1,i:1,em:1,font:1,div:1,header:1,footer:1,button:1,a:1,figure:1,figcaption:1,audio:1,video:1};
+var CHECK_BALANCE={html:1,head:1,body:1,title:1,style:1,script:1,main:1,section:1,article:1,nav:1,aside:1,span:1,form:1,label:1,select:1,textarea:1,thead:1,tbody:1,tfoot:1,caption:1,pre:1,code:1,svg:1,picture:1,small:1,mark:1,sup:1,sub:1,blockquote:1,dl:1,dt:1,dd:1,h1:1,h2:1,h3:1,h4:1,h5:1,h6:1,p:1,ul:1,ol:1,li:1,table:1,tr:1,th:1,td:1,b:1,strong:1,i:1,em:1,font:1,div:1,header:1,footer:1,button:1,a:1,figure:1,figcaption:1,audio:1,video:1};
 function tokenizeHtml(src){
   var toks=[],i=0,n=src.length,unclosedComment=false,unclosedTag=null;
   while(i<n){
@@ -2808,7 +2803,7 @@ function randHex(len){
   catch(e){return Math.random().toString(36).slice(2)+Date.now().toString(36)}
 }
 function injectCheckCSP(html,nonce){
-  var meta='<meta http-equiv="Content-Security-Policy" content="script-src \'nonce-'+nonce+'\'">';
+  var meta='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'nonce-'+nonce+'\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'">';
   var p=tokenizeHtml(html),T=p.toks;
   for(var i=0;i<T.length;i++){if(T[i].type==='open'&&T[i].tag==='head')return html.slice(0,T[i].end)+meta+html.slice(T[i].end)}
   for(var j=0;j<T.length;j++){if(T[j].type==='doctype')return html.slice(0,T[j].end)+meta+html.slice(T[j].end)}
@@ -2821,7 +2816,7 @@ function injectHarness(html,tok,nonce,fns){
   return html+'\n'+h;
 }
 /* помощники, доступные проверкам внутри страницы ученика */
-var HP='(function(){var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))},css=function(e,p){return e?getComputedStyle(e)[p]:""},px=function(e,p){return parseFloat(css(e,p))||0},col=function(e,p){return(css(e,p).match(/[\\d.]+/g)||[]).map(Number)},tx=function(e){return e?e.textContent.replace(/[\\s\\u200b-\\u200f\\ufeff]+/g," ").trim():""},attr=function(e,n){return e?(e.getAttribute(n)||"").replace(/[\\s\\u200b-\\u200f\\ufeff]+/g," ").trim():""},vis=function(e){if(!e)return false;var c=e;while(c&&c.nodeType===1){var s=getComputedStyle(c);if(s.display==="none"||s.visibility==="hidden"||parseFloat(s.opacity)===0)return false;c=c.parentElement}return true},wait=function(n){return new Promise(function(r){setTimeout(r,n||30)})},RL=function(){var o=[];[].forEach.call(document.styleSheets,function(s){try{[].forEach.call(s.cssRules,function f(r){if(r.selectorText)o.push(r);if(r.cssRules&&r.type!==7)[].forEach.call(r.cssRules,f)})}catch(e){}});return o},hasRule=function(selRe,propRe){return RL().some(function(r){if(!r.selectorText)return false;if(!r.selectorText.split(",").some(function(part){return selRe.test(part.trim())}))return false;if(!propRe)return true;for(var i=0;i<r.style.length;i++){if(propRe.test(r.style[i]))return true}return false})},hveDiff=function(el,prop){if(!el)return false;var base=css(el,prop),kebab=prop.replace(/[A-Z]/g,function(m){return"-"+m.toLowerCase()});var rules=RL().filter(function(r){if(!r.selectorText||!/:hover/.test(r.selectorText))return false;if(!r.style.getPropertyValue(kebab))return false;return r.selectorText.split(",").some(function(s){if(!/:hover/.test(s))return false;var cl=s.replace(/:hover/g,"").trim()||"*";try{return el.matches(cl)}catch(e){return false}})});if(!rules.length)return false;var p=document.createElement("span");p.style.cssText="position:fixed;left:-9999px;visibility:hidden";document.body.appendChild(p);var diff=rules.some(function(r){var v=r.style.getPropertyValue(kebab);if(!v)return false;p.style[prop]="";p.style[prop]=v;var nv=css(p,prop);return !!nv&&nv!==base});p.remove();return diff};';
+var HP='(function(){var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))},css=function(e,p){return e?getComputedStyle(e)[p]:""},px=function(e,p){return parseFloat(css(e,p))||0},col=function(e,p){return(css(e,p).match(/[\\d.]+/g)||[]).map(Number)},tx=function(e){return e?e.textContent.replace(/[\\s\\u200b-\\u200f\\ufeff]+/g," ").trim():""},attr=function(e,n){return e?(e.getAttribute(n)||"").replace(/[\\s\\u200b-\\u200f\\ufeff]+/g," ").trim():""},vis=function(e){if(!e)return false;var c=e;while(c&&c.nodeType===1){var s=getComputedStyle(c);if(s.display==="none"||s.visibility==="hidden"||parseFloat(s.opacity)===0)return false;c=c.parentElement}return true},wait=function(n){return new Promise(function(r){setTimeout(r,n||30)})},RL=function(){var o=[];[].forEach.call(document.styleSheets,function(s){try{[].forEach.call(s.cssRules,function f(r){if(r.selectorText)o.push(r);if(r.cssRules&&r.type!==7)[].forEach.call(r.cssRules,f)})}catch(e){}});return o},hasRule=function(selRe,propRe){return RL().some(function(r){if(!r.selectorText)return false;if(!r.selectorText.split(",").some(function(part){return selRe.test(part.trim())}))return false;if(!propRe)return true;for(var i=0;i<r.style.length;i++){if(propRe.test(r.style[i]))return true}return false})},hveDiff=function(el,prop){if(!el)return false;var base=css(el,prop),kebab=prop.replace(/[A-Z]/g,function(m){return"-"+m.toLowerCase()});var rules=RL().filter(function(r){if(!r.selectorText||!/:hover/.test(r.selectorText))return false;if(!r.style.getPropertyValue(kebab))return false;return r.selectorText.split(",").some(function(s){if(!/:hover/.test(s))return false;var cl=s.replace(/:hover/g,"").trim()||"*";try{return el.matches(cl)}catch(e){return false}})});if(!rules.length)return false;var p=document.createElement("span"),cs=getComputedStyle(el);p.style.cssText="position:fixed;left:-9999px;visibility:hidden;color:"+cs.color;for(var i=0;i<cs.length;i++){var pn=cs[i];if(pn.indexOf("--")===0)p.style.setProperty(pn,cs.getPropertyValue(pn))}(el.parentElement||document.body).appendChild(p);var diff=rules.some(function(r){var v=r.style.getPropertyValue(kebab);if(!v)return false;p.style[prop]="";p.style[prop]=v;var nv=css(p,prop);return !!nv&&nv!==base});p.remove();return diff};';
 function harness(tok,nonce,fns){return '<script nonce="'+nonce+'" id="__h">'+HP+'var K=['+fns+'],TOK='+JSON.stringify(tok)+',PM=parent.postMessage.bind(parent);var go=async function(){if(go.d)return;go.d=1;await wait(80);var R=[];for(var i=0;i<K.length;i++){try{R.push(!!(await K[i]()))}catch(e){R.push(false)}}PM({__t:TOK,r:R},"*")};addEventListener("load",go);if(document.readyState==="complete")go()})()<\/script>'}
 function buildMenu(){
   var m=$('tkmenu');m.innerHTML='';

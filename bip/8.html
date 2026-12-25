@@ -518,9 +518,11 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
 
 /* десктоп: спокойный одноэкранный макет с автоподгонкой */
 @media (min-width:900px){
-  body:has(#lesson:not(.hide)){overflow:hidden}
+  body:has(#lesson:not(.hide):not([data-scroll="1"])){overflow:hidden}
   body:has(#lesson:not(.hide)) main{max-width:1460px;padding:12px 24px}
-  #lesson:not(.hide){display:grid;grid-template-columns:minmax(330px,clamp(330px,29vw,430px)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px;row-gap:16px;height:calc(100dvh - 24px)}
+  #lesson:not(.hide){display:grid;grid-template-columns:minmax(330px,clamp(330px,29vw,430px)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px;row-gap:16px;min-height:calc(100dvh - 24px)}
+  #lesson:not(.hide):not([data-scroll="1"]){height:calc(100dvh - 24px)}
+  #lesson[data-scroll="1"] .side,#lesson[data-scroll="1"] .panel-body,#lesson[data-scroll="1"] .res{overflow:visible;max-height:none}
   #lesson .top{grid-column:1/-1;grid-row:1}
   #lesson .side{--side-k:1;--side-lh:1.54;--side-pad:16px;--side-gap:12px;grid-column:1;grid-row:2;align-self:stretch;min-height:0;max-height:100%;margin:0;overflow-y:auto;overflow-x:hidden;gap:var(--side-gap);scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;padding-right:2px}
   #lesson .side>*{flex:none}
@@ -897,77 +899,20 @@ function expr(e,v,io,ctx){
  function an(){let a=nt();while(T[i]==='and'){i++;const b=nt();a=truthy(a)&&truthy(b)}return a}
  function orx(){let a=an();while(T[i]==='or'){i++;const b=an();a=truthy(a)||truthy(b)}return a}
  const r=orx();if(T[i]==='=')throw codeErr('Один знак = кладёт значение в коробочку. Для сравнения нужно два знака: ==',{line:lineNo,marks:tokMark(i),soft:true,tip:'Замени = на == в условии.',fix:replaceSpanFix(lineNo,raw,pos[i],pos[i]+1,'==')});if(i<T.length)throw bad(i);return r}
-/* ---------- робот на клетчатом поле ---------- */
-const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
-let MAP=null,lastWorld=null,EV=null;
-function makeWorld(map){
- const rows=map.slice(),h=rows.length,w=Math.max(...rows.map(r=>r.length));
- const walls=new Set(),goals=new Set(),filled=new Set(),targets=new Set();let x=1,y=1;
- rows.forEach((row,j)=>[...row].forEach((c,i)=>{const k=i+','+j;
-  if(c==='#')walls.add(k);else if(c==='*'||c==='G')goals.add(k);
-  else if(c==='F'){goals.add(k);filled.add(k)}else if(c==='B')targets.add(k);else if(c==='R'){x=i;y=j}}));
- return{w,h,walls,goals,filled,targets,x,y,trace:[]}}
-function solvedWorld(map){
- const w=makeWorld(map);w.goals.forEach(k=>w.filled.add(k));
- const t=[...w.targets][0];if(t){const p=t.split(',').map(Number);w.x=p[0];w.y=p[1]}
- return w}
-function isWall(w,x,y){return x<0||y<0||x>=w.w||y>=w.h||w.walls.has(x+','+y)}
-/* запоминаем каждый шаг, чтобы потом показать его на поле */
-function snap(w){if(w.trace.length<200)w.trace.push({x:w.x,y:w.y,filled:new Set(w.filled)})}
-function robotCmd(w,name){
- if(name==='fill_cell'){w.filled.add(w.x+','+w.y);snap(w);return}
- const d=DIRS[name.slice(5)],nx=w.x+d[0],ny=w.y+d[1];
- if(isWall(w,nx,ny))throw Error('Стена! Робот не может пройти. Проверь wall_...() перед командой.');
- w.x=nx;w.y=ny;snap(w)}
-function robotAsk(w,name){
- const d=DIRS[name.slice(5)];return isWall(w,w.x+d[0],w.y+d[1])}
-function fieldHTML(w){if(!w)return'';
- let s=`<div class="fw" style="--w:${w.w};--h:${w.h}"><div class="cols">`;
- for(let x=0;x<w.w;x++)s+=`<b>${x+1}</b>`;
- s+='</div><div class="rows">';
- for(let y=0;y<w.h;y++)s+=`<b>${y+1}</b>`;
- s+=`</div><div class="field" style="--w:${w.w}">`;
- for(let y=0;y<w.h;y++)for(let x=0;x<w.w;x++){const k=x+','+y,c=['cell'],sh=[];
-  /* стена — не клетка, а толстая линия на границе «стена / не стена» */
-  if(w.walls.has(k)){
-   if(!isWall(w,x,y-1)&&y>0)sh.push('inset 0 3px 0 #111');
-   if(!isWall(w,x,y+1)&&y<w.h-1)sh.push('inset 0 -3px 0 #111');
-   if(!isWall(w,x-1,y)&&x>0)sh.push('inset 3px 0 0 #111');
-   if(!isWall(w,x+1,y)&&x<w.w-1)sh.push('inset -3px 0 0 #111')}
-  if(w.goals.has(k))c.push('goal');
-  if(w.filled.has(k))c.push('full');if(w.targets.has(k))c.push('target');
-  if(w.x===x&&w.y===y)c.push('bot');
-  s+=`<i class="${c.join(' ')}"${sh.length?` style="box-shadow:${sh.join(',')}"`:''}></i>`}
- return s+'</div></div>'}
-function allFilled(w){return w&&[...w.goals].every(k=>w.filled.has(k))}
-function noExtra(w){return w&&[...w.filled].every(k=>w.goals.has(k))}
-function at(w,x,y){return w&&w.x===x&&w.y===y}
-function cellName(k){const [x,y]=k.split(',').map(Number);return `строка ${y+1}, столбец ${x+1}`}
-function diagnose(w){if(!w)return'';
- const miss=[...w.goals].filter(k=>!w.filled.has(k));
- const extra=[...w.filled].filter(k=>!w.goals.has(k));
- const p=[];
- if(miss.length)p.push(`Не закрашено клеток: ${miss.length} (${miss.slice(0,3).map(cellName).join('; ')}${miss.length>3?' и ещё…':''}).`);
- if(extra.length)p.push(`Лишних закрашенных клеток: ${extra.length}.`);
- if(w.targets.size&&!w.targets.has(w.x+','+w.y))p.push('Робот не доехал до чёрного квадрата.');
- return p.join(' ')}
+/* ---------- трассировка примеров ---------- */
+let EV=null;
 let lastRunMeta={segs:[],pureOut:'',hasInput:false,inVals:[]};
 const showDots=n=>n>0?`«${'·'.repeat(Math.min(n,8))}» (${n} ${n===1?'пробел':n<5?'пробела':'пробелов'})`:'нет пробелов';
 function run(code,inputs){
  code=code.replace(/[“”„«»]/g,'"').replace(/[‘’]/g,"'");
- const rw=MAP?makeWorld(MAP):null;
- const v={},io={out:'',k:0,inp:inputs,rw,segs:[],hasInput:false,inVals:[]};lastWorld=rw;
+ const v={},io={out:'',k:0,inp:inputs,segs:[],hasInput:false,inVals:[]};
  const L=code.replace(/\r/g,'').split('\n').map((raw,n)=>({n:n+1,raw,ind:raw.match(/^ */)[0].length,t:raw.trim()})).filter(x=>x.t&&x.t[0]!=='#');let p=0;
  /* что произошло на какой строке (только когда показываем пример) */
- const ev=(n,note)=>{if(EV&&EV.length<300)EV.push({n,note,out:io.out,x:rw&&rw.x,y:rw&&rw.y,filled:rw&&new Set(rw.filled)})};
- const SAY={'move_up()':'Робот перемещается вверх','move_down()':'Робот перемещается вниз','move_left()':'Робот перемещается влево','move_right()':'Робот перемещается вправо','fill_cell()':'Робот закрашивает клетку'};
- const done=t=>{if(SAY[t])return SAY[t];const a=t.match(/^([A-Za-zА-Яа-я_]\w*)\s*(=|\+=|-=|\*=)/);if(a)return'Переменная получает значение: '+a[1]+' = '+fmt(v[a[1]]);return/^print/.test(t)?'Вывод на экран':''};
+ const ev=(n,note)=>{if(EV&&EV.length<300)EV.push({n,note,out:io.out})};
+ const done=t=>{const a=t.match(/^([A-Za-zА-Яа-я_]\w*)\s*(=|\+=|-=|\*=)/);if(a)return'Переменная получает значение: '+a[1]+' = '+fmt(v[a[1]]);return/^print/.test(t)?'Вывод на экран':''};
  function stmt(l){const n=l.n,t=l.t,raw=l.raw;let m;
   try{
-   if((m=t.match(/^(move_up|move_down|move_left|move_right|fill_cell)\s*\(\s*\)$/))){
-    if(!io.rw)throw codeErr('Робот не подключён к этому заданию.',{line:n,marks:mk(n,l.ind,l.ind+t.length)});
-    robotCmd(io.rw,m[1]);
-   }else if((m=t.match(/^print\s*\((.*)\)$/))){
+   if((m=t.match(/^print\s*\((.*)\)$/))){
     let sep=' ',end='\n';const args=[];
     const pCol=l.ind+t.indexOf('(')+1;
     if(m[1].trim()!==''){
@@ -1152,28 +1097,12 @@ function scanCode(code){
  return{hints:out,marks};
 }
 
-/* ---------- анимация движения робота ---------- */
-let anim=null;
-function stopAnim(finishNow){if(!anim)return;const a=anim;anim=null;clearTimeout(a.timer);if(finishNow)a.done()}
-function animate(world,map,done){
- const first=makeWorld(map),frames=[first,...world.trace];
- const ms=Math.max(45,Math.min(160,2400/frames.length));
- const a=anim={done,timer:0};let i=0;
- const draw=()=>{const box=$('#field');if(anim!==a||!box)return;
-  const f=frames[i],prev=frames[i-1]||f;
-  box.innerHTML=fieldHTML({...first,x:f.x,y:f.y,filled:f.filled});
-  const bot=box.querySelector('.bot');
-  if(bot){bot.style.setProperty('--dx',(prev.x-f.x)*35+'px');bot.style.setProperty('--dy',(prev.y-f.y)*35+'px');bot.style.setProperty('--ms',ms*.8+'ms')}
-  if(++i<frames.length)a.timer=setTimeout(draw,ms);else a.timer=setTimeout(()=>stopAnim(true),ms)};
- draw();$('#field').scrollIntoView({block:'nearest',behavior:'smooth'})}
-
 /* ---------- пример: выполняем по строкам, чтобы было видно связь с кодом ---------- */
 let demo=null;
 function stopDemo(){if(demo){clearInterval(demo);demo=null}}
 function demoScreen(s,p){
  let ev=[];
  if(s.code){EV=[];try{run(s.code,s.inp||[])}catch(e){}ev=EV;EV=null}
- const first=s.map?makeWorld(s.map):null,moves=!!(first&&ev.some(e=>e.x!==first.x||e.y!==first.y||e.filled.size!==first.filled.size));
  const prints=ev.some(e=>e.out);
  let hl='',hr='';
  if(s.code){
@@ -1181,21 +1110,17 @@ function demoScreen(s,p){
   <div class="why" id="why" aria-live="polite">Предположи, каким будет результат, а затем проверь по шагам.</div>
   <div class="ctl demo-ctl"><button class="btn demo-btn demo-step" id="one" type="button"><span class="demo-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h12M13 7l5 5-5 5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="demo-label">Следующий шаг</span></button><button class="btn demo-btn demo-run" id="play" type="button" data-state="run" title="Выполнить программу (F9)" aria-keyshortcuts="F9"><span class="demo-ico" aria-hidden="true"><svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5.3v13.4a.7.7 0 0 0 1.07.6l10.1-6.7a.7.7 0 0 0 0-1.2L9.07 4.7A.7.7 0 0 0 8 5.3z" fill="currentColor"/></svg><svg class="ico-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/></svg><svg class="ico-replay" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4.5V9h-4.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="demo-label">Выполнить программу</span></button></div>`;
   if(prints)hl+='<div class="lab">Что печатается</div><div class="out"><pre id="dout"> </pre></div>'}
-  if(moves)hr+=`<div class="ba"><div><div class="lab">Было</div>${fieldHTML(first)}</div><div><div class="lab">Сейчас</div><div id="field">${fieldHTML(first)}</div></div></div>`;
-  else if(s.map)hr+='<div class="lab">Поле</div>'+fieldHTML(first);
-  if(s.notes)hr+='<div class="lab">Разбираем по частям</div><ul class="notes">'+s.notes.map(n=>`<li><code>${esc(n[0])}</code> — ${esc(n[1])}</li>`).join('')+'</ul>';
-  if(!hl&&!hr){const info=CATS[LV-1]||['Python'];hr=`<div class="welcome-stage"><div class="robot idle">${ROBOT}</div><span class="welcome-cap">Python · Урок ${LV} · ${esc(info[0])}</span></div>`}
-  const stage=!hl&&hr;
-  p.innerHTML=`<div class="panel-body"><div class="work demo${hl&&hr?'':' one'}${stage?' field-stage':''}">${hl?`<div class="work-col">${hl}</div>`:''}${hr?`<div class="work-col">${hr}</div>`:''}</div></div>`+'<div class="row"><button class="btn" id="next">Понятно, дальше</button></div>';
-  $('#next').onclick=()=>{step++;show()};
-  if(!s.code)return;
-  let i=-1;const play=$('#play'),lines=p.querySelectorAll('.ln');
-  const draw=()=>{const e=ev[i],prev=ev[i-1]||first;
-   lines.forEach((x,k)=>x.classList.toggle('now',!!e&&k===e.n-1));
-   $('#why').textContent=e?`Строка ${e.n}. ${e.note}`:'Начало программы.';
-   if(prints)$('#dout').textContent=e&&e.out?e.out:' ';
-   if(moves){const box=$('#field');box.innerHTML=fieldHTML(e?{...first,x:e.x,y:e.y,filled:e.filled}:first);
-    const bot=box.querySelector('.bot');if(bot&&e){bot.style.setProperty('--dx',(prev.x-e.x)*35+'px');bot.style.setProperty('--dy',(prev.y-e.y)*35+'px');bot.style.setProperty('--ms','.25s')}}};
+ if(s.notes)hr+='<div class="lab">Разбираем по частям</div><ul class="notes">'+s.notes.map(n=>`<li><code>${esc(n[0])}</code> — ${esc(n[1])}</li>`).join('')+'</ul>';
+ if(!hl&&!hr){const info=CATS[LV-1]||['Python'];hr=`<div class="welcome-stage"><div class="robot idle">${ROBOT}</div><span class="welcome-cap">Python · Урок ${LV} · ${esc(info[0])}</span></div>`}
+ const stage=!hl&&hr;
+ p.innerHTML=`<div class="panel-body"><div class="work demo${hl&&hr?'':' one'}${stage?' field-stage':''}">${hl?`<div class="work-col">${hl}</div>`:''}${hr?`<div class="work-col">${hr}</div>`:''}</div></div>`+'<div class="row"><button class="btn" id="next">Понятно, дальше</button></div>';
+ $('#next').onclick=()=>{step++;show()};
+ if(!s.code)return;
+ let i=-1;const play=$('#play'),lines=p.querySelectorAll('.ln');
+ const draw=()=>{const e=ev[i];
+  lines.forEach((x,k)=>x.classList.toggle('now',!!e&&k===e.n-1));
+  $('#why').textContent=e?`Строка ${e.n}. ${e.note}`:'Начало программы.';
+  if(prints)$('#dout').textContent=e&&e.out?e.out:' ';};
    const setPlay=(state,label)=>{play.dataset.state=state;play.querySelector('.demo-label').textContent=label};
    const pause=()=>{stopDemo();const ended=i>=ev.length-1;setPlay(ended?'replay':'continue',ended?'Выполнить заново':'Продолжить')};
    const next=()=>{if(i>=ev.length-1)i=-1;i++;draw();if(i>=ev.length-1){pause();$('#why').textContent+=' Программа завершена.'}};
@@ -1786,7 +1711,7 @@ function record(){const n=STEPS.length-1,pct=Math.min(100,Math.round(step/n*100)
  const done=STEPS.slice(0,Math.min(step,n)).map((t,i)=>t.task?(log[i]||0):null).filter(x=>x!==null),clean=done.filter(x=>!x).length,err=done.reduce((a,b)=>a+b,0);
  let q='ещё без заданий';if(done.length){const a=err/done.length;q=err===0?'🏆 Идеально':a<=.5?'🌟 Отлично':a<=1.5?'👍 Хорошо':a<=3?'🙂 Неплохо':'💪 Нужна тренировка';q+=`<br>С первого раза: ${clean} из ${done.length}`}
  const old=P[LV];if(!old||pct>=old.pct)P[LV]={pct,t:`${pct}% · ${q}`}}
-function toMenu(){stopAnim(true);stopDemo();stopPreview();clearInterval(typer);record();saveState();$('#lesson').classList.add('hide');$('#menu').classList.remove('hide');drawCats()}
+function toMenu(){stopDemo();stopPreview();clearInterval(typer);record();saveState();$('#lesson').classList.add('hide');$('#menu').classList.remove('hide');drawCats()}
 $('#back').onclick=()=>{
  if(location.hash==="#lesson"){try{history.replaceState(history.state,'',location.href.split('#')[0])}catch(e){try{location.hash=''}catch(e2){}}}
  toMenu();};
@@ -1850,7 +1775,7 @@ function finish(){const gi=GR.findIndex(x=>total<=x[0]),g=GR[gi];
  const sendBlock=SENT[LV]
  ?`<section class="send send-done" id="send"><div class="send-head"><span class="send-icon">${sendIcon}</span><div><div class="send-title">Результат отправлен</div><div class="smsg ok">${esc(SENT[LV].surname)}, ${esc(SENT[LV].cls)} — учитель уже видит результат.</div></div></div></section>`
  :`<section class="send" id="send"><div class="send-head"><span class="send-icon">${sendIcon}</span><div><div class="send-title">Отправить результат учителю</div><p class="send-desc">Впиши фамилию и класс — результат уйдёт учителю.</p></div></div>
- <div class="sf"><label class="sf-field"><span>Фамилия</span><input id="sSur" type="text" placeholder="Иванов" maxlength="40" autocomplete="off"></label><label class="sf-field"><span>Класс</span><input id="sCls" type="text" placeholder="Например, 7А" maxlength="8" autocomplete="off"></label></div>
+ <div class="sf"><label class="sf-field"><span>Фамилия</span><input id="sSur" type="text" placeholder="Иванов" maxlength="40" autocomplete="off"></label><label class="sf-field"><span>Класс</span><input id="sCls" type="text" placeholder="Например, 8А" maxlength="8" autocomplete="off"></label></div>
  <button class="btn good" id="sBtn" type="button">Отправить результат</button><div class="smsg" id="sMsg" role="status" aria-live="polite"></div></section>`;
  const tbl=GR.map((x,i)=>`<div class="tbl-row${i===gi?' me':''}"><span class="tbl-range">${x[2]}</span><span class="tbl-stars">${stars(x[1])}</span><span class="tbl-name">${x[3]}</span><span class="tbl-mark">${i===gi?'Твой результат':''}</span></div>`).join('');
  $('#panel').innerHTML=`<div class="res"><div class="result-hero"><div class="stars" aria-label="Оценка: ${g[1]} из 5">${stars(g[1])}</div><span class="result-kicker">Урок ${LV} пройден</span><h2>${g[3]}</h2></div>
@@ -1972,7 +1897,7 @@ function syncLessonChrome(){
  $('#lessonDesc').textContent=info[1];
  $('#stepCount').textContent=`${Math.min(step+1,STEPS.length-1)} / ${STEPS.length-1}`;
 }
-function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const s=STEPS[step];MAP=s.map||null;lastWorld=null;saveState();persist();fails=0;runs=0;lastRunCode='';lastTry='';typoHint='';okHint='';mood('idle');meter(0);
+function show(){sayFullFrag=null;scheduleFit();stopDemo();const s=STEPS[step];saveState();persist();fails=0;runs=0;lastRunCode='';lastTry='';typoHint='';okHint='';mood('idle');meter(0);
  $('#dots').innerHTML=STEPS.slice(0,-1).map((_,i)=>`<i class="${i<step?'on':i===step?'now':''}"></i>`).join('');
  syncLessonChrome();
  nav();
@@ -1984,8 +1909,7 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
  const isFinal=step===lastTask;
  if(s.say)say(s.say);
  p.innerHTML=`<div class="panel-body"><div class="task">${rich(s.task)}</div>
- <div class="work task-work${s.map?'':' one'}">
- ${s.map?`<div class="work-col"><div class="ba"><div><div class="lab">Что надо сделать</div>${fieldHTML(solvedWorld(s.map))}</div><div><div class="lab">Робот</div><div id="field">${fieldHTML(makeWorld(s.map))}</div></div></div></div>`:''}
+ <div class="work task-work one">
  <div class="work-col">
  ${isFinal?'':'<div class="keys">'+keyList().map(k=>`<button type="button" data-k="${esc(k)}">${esc(k==='TAB'?'⇥ отступ':k)}</button>`).join('')+'</div>'}
  <div class="ed-wrap" id="edWrap"><pre class="ed-hl" id="edHl" aria-hidden="true"></pre><textarea id="ed" class="ed-ta" rows="3" placeholder="${esc(isFinal?'':s.ph)}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></div>
@@ -2047,7 +1971,6 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
  renderHl();
  grow();fitPh();
  if(show._rs)removeEventListener('resize',show._rs);show._rs=fitPh;addEventListener('resize',fitPh);
- if(s.map)$('#field').innerHTML=fieldHTML(makeWorld(s.map));
  if(passed[step]&&DR[dk]){
   let stillOk=false,o='',meta=null;
   try{
@@ -2057,10 +1980,8 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
   if(stillOk){
    $('#rerun').classList.remove('hide');const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');
    $('#con').innerHTML=`<pre>${outHTML(o,s,meta)}</pre>`;
-   if(s.map&&lastWorld)$('#field').innerHTML=fieldHTML(lastWorld);
   }else{
-   passed[step]=false;nav();lastWorld=null;
-   if(s.map)$('#field').innerHTML=fieldHTML(makeWorld(s.map));
+   passed[step]=false;nav();
   }
  }
  const keysBox=p.querySelector('.keys');
@@ -2175,29 +2096,22 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
  const isOnlyComments=code=>code.split('\n').every(l=>!l.trim()||l.trim().startsWith('#'));
  /* повторный запуск после выполнения: ошибки не считаются, «Дальше» остаётся */
  $('#rerun').onclick=()=>{
-  stopAnim(false);
   const code=ed.value,con=$('#con'),btn=$('#rerun');
   const sc=scanCode(code);
   let o='',err=null,meta=null;
   try{o=run(code,s.inp||[]);meta=lastRunMeta}catch(e){err=e}
-  const world=s.map?lastWorld:null;
-  const done=()=>{
-   btn.disabled=false;
-   if(world)$('#field').innerHTML=fieldHTML(world);
-   let ok=false,bad='';
-   if(!err)try{bad=s.check(code,i=>run(code,i));ok=!bad}catch(e){err=e}
-   if(err){
-    setMarks([...sc.marks,...(err.marks||[])]);
-    renderOut(con,{kind:err.soft?'warn':'err',title:err.line?`Ошибка в строке ${err.line}`:'Ошибка в коде',hintsHtml:outHints(sc.hints,err.message),why:err.message,tip:err.tip||'',fix:err.fix||null});
-   }else if(ok){
-    setMarks([]);
-    renderOut(con,{kind:'yes',title:'Работает! Задание выполнено',pre:s.map?'':outHTML(o,s,meta)});
-   }else{
-    setMarks(sc.marks);
-    renderOut(con,{kind:'err',title:'Этот код задание не решает',hintsHtml:outHints(sc.hints),why:bad,pre:s.map?'':outHTML(o,s,meta)});
-   }
-  };
-  if(world&&world.trace.length){btn.disabled=true;con.className='out';con.innerHTML='<pre>Робот едет…</pre>';animate(world,s.map,done)}else done()};
+  let ok=false,bad='';
+  if(!err)try{bad=s.check(code,i=>run(code,i));ok=!bad}catch(e){err=e}
+  if(err){
+   setMarks([...sc.marks,...(err.marks||[])]);
+   renderOut(con,{kind:err.soft?'warn':'err',title:err.line?`Ошибка в строке ${err.line}`:'Ошибка в коде',hintsHtml:outHints(sc.hints,err.message),why:err.message,tip:err.tip||'',fix:err.fix||null});
+  }else if(ok){
+   setMarks([]);
+   renderOut(con,{kind:'yes',title:'Работает! Задание выполнено',pre:outHTML(o,s,meta)});
+  }else{
+   setMarks(sc.marks);
+   renderOut(con,{kind:'err',title:'Этот код задание не решает',hintsHtml:outHints(sc.hints),why:bad,pre:outHTML(o,s,meta)});
+  }};
  $('#go').onclick=()=>{if($('#go').dataset.ok){step++;show();return}
   const code=ed.value,con=$('#con');
   const normCode=code.replace(/\r/g,'').trim();
@@ -2207,59 +2121,49 @@ function show(){sayFullFrag=null;scheduleFit();stopAnim(false);stopDemo();const 
   const sc=scanCode(code);
   let o='',err=null,meta=null;
   try{o=run(code,s.inp||[]);meta=lastRunMeta}catch(e){err=e}
-  const world=s.map?lastWorld:null;
   const syncAutoHint=()=>{
    if(!hintBtn)return;
    const cap=hintCap();
    if(cap.lvl>=1&&hintLevel<1)hintLevel=1;
    renderHint();
   };
-  const verdict=()=>{
-   $('#go').disabled=false;ed.readOnly=false;
-   if(world)$('#field').innerHTML=fieldHTML(world);
-   const showErr=e=>{
-    setMarks([...sc.marks,...(e.marks||[])]);
-    const kind=e.soft?'warn':'err';
-    const title=e.soft?(e.line?`Проверь строку ${e.line}`:'Проверь написание'):(e.line?`Ошибка в строке ${e.line}`:'Ошибка в коде');
-    renderOut(con,{kind,title,hintsHtml:outHints(sc.hints,e.message),why:e.message,tip:e.tip||'',fix:e.fix||null});
-    const fullMsg=e.tip?`${e.message}\n\n${e.tip}`:e.message;
-    lastRunCode=normCode;
-    fail(fullMsg,s,!!e.soft,'',isRepeat);syncAutoHint();
-   };
-   if(err){showErr(err);return}
-   try{
-    typoHint='';okHint='';
-    const bad=s.check(code,i=>run(code,i));
-    if(bad){
-     let exp='',expMeta=null;try{if(s.sol&&!s.map){exp=run(s.sol,s.inp||[]);expMeta=lastRunMeta}}catch(e){}
-     const gotCmp=(meta&&meta.hasInput)?meta.pureOut:o;
-     const expCmp=(expMeta&&expMeta.hasInput)?expMeta.pureOut:exp;
-     const softOut=exp!==''&&!eq(gotCmp,expCmp);
-     if(softOut){
-      const smartTip=analyzeMismatch(gotCmp,expCmp,code,s.inp);
-      const diffHtml=buildOutDiff(gotCmp,expCmp);
-      setMarks(sc.marks);
-      renderOut(con,{kind:'warn',title:'Вывод не совпал с ожидаемым',hintsHtml:outHints(sc.hints),why:bad,tip:smartTip,diffHtml});
-      lastRunCode=normCode;
-      const sayMsg=smartTip?`Код запустился, но вывод не совпал.\n\n${smartTip}\n\n${bad}`:`Код запустился, но вывод не совпал.\n\n${bad}`;
-      fail(sayMsg,s,true,'',isRepeat);syncAutoHint();return;
-     }
+  const showErr=e=>{
+   setMarks([...sc.marks,...(e.marks||[])]);
+   const kind=e.soft?'warn':'err';
+   const title=e.soft?(e.line?`Проверь строку ${e.line}`:'Проверь написание'):(e.line?`Ошибка в строке ${e.line}`:'Ошибка в коде');
+   renderOut(con,{kind,title,hintsHtml:outHints(sc.hints,e.message),why:e.message,tip:e.tip||'',fix:e.fix||null});
+   const fullMsg=e.tip?`${e.message}\n\n${e.tip}`:e.message;
+   lastRunCode=normCode;
+   fail(fullMsg,s,!!e.soft,'',isRepeat);syncAutoHint();
+  };
+  if(err){showErr(err);return}
+  try{
+   typoHint='';okHint='';
+   const bad=s.check(code,i=>run(code,i));
+   if(bad){
+    let exp='',expMeta=null;try{if(s.sol){exp=run(s.sol,s.inp||[]);expMeta=lastRunMeta}}catch(e){}
+    const gotCmp=(meta&&meta.hasInput)?meta.pureOut:o;
+    const expCmp=(expMeta&&expMeta.hasInput)?expMeta.pureOut:exp;
+    const softOut=exp!==''&&!eq(gotCmp,expCmp);
+    if(softOut){
+     const smartTip=analyzeMismatch(gotCmp,expCmp,code,s.inp);
+     const diffHtml=buildOutDiff(gotCmp,expCmp);
      setMarks(sc.marks);
-     const dg=diagnose(world||lastWorld);
-     renderOut(con,{kind:'err',title:'Код запустился, но задание не выполнено',hintsHtml:outHints(sc.hints),why:bad,pre:s.map?'':outHTML(o,s,meta)});
+     renderOut(con,{kind:'warn',title:'Вывод не совпал с ожидаемым',hintsHtml:outHints(sc.hints),why:bad,tip:smartTip,diffHtml});
      lastRunCode=normCode;
-     fail(bad,s,false,dg,isRepeat);syncAutoHint();return;
+     const sayMsg=smartTip?`Код запустился, но вывод не совпал.\n\n${smartTip}\n\n${bad}`:`Код запустился, но вывод не совпал.\n\n${bad}`;
+     fail(sayMsg,s,true,'',isRepeat);syncAutoHint();return;
     }
-    setMarks([]);lastRunCode=normCode;
-    renderOut(con,{kind:'yes',title:'Работает! Задание выполнено',pre:s.map?'':outHTML(o,s,meta)});
-    passed[step]=true;nav();mood('happy');meter(0);say(okHint?'Принято! '+okHint+'\n'+(fails>=3?pick(CALM):pick(OK)):(fails>=3?pick(CALM):pick(OK)),'ok');typoHint='';okHint='';
-    const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');$('#rerun').classList.remove('hide');
-   }catch(e){showErr(e)}};
-  if(world&&world.trace.length){
-   $('#go').disabled=true;ed.readOnly=true;setMarks([]);con.className='out';con.innerHTML='<pre>Робот едет…</pre>';
-   mood('idle');say('Поехали! Смотри на поле.');
-   animate(world,s.map,verdict)
-  }else verdict()};
+    setMarks(sc.marks);
+    renderOut(con,{kind:'err',title:'Код запустился, но задание не выполнено',hintsHtml:outHints(sc.hints),why:bad,pre:outHTML(o,s,meta)});
+    lastRunCode=normCode;
+    fail(bad,s,false,'',isRepeat);syncAutoHint();return;
+   }
+   setMarks([]);lastRunCode=normCode;
+   renderOut(con,{kind:'yes',title:'Работает! Задание выполнено',pre:outHTML(o,s,meta)});
+   passed[step]=true;nav();mood('happy');meter(0);say(okHint?'Принято! '+okHint+'\n'+(fails>=3?pick(CALM):pick(OK)):(fails>=3?pick(CALM):pick(OK)),'ok');typoHint='';okHint='';
+   const g=$('#go');g.dataset.ok=1;g.textContent='Дальше';g.classList.add('good');$('#rerun').classList.remove('hide');
+  }catch(e){showErr(e)}};
 }
 function fail(msg,s,soft,diag,repeat){
  const dg=diag?'**Что не так:** '+diag:'';
@@ -2312,11 +2216,22 @@ function clearFitVars(side,panel){
  }
 }
 function fitLesson(){
- const side=document.querySelector('#lesson .side'),panel=$('#panel');
- if(!side||!panel)return;
+ const lesson=$('#lesson'),side=document.querySelector('#lesson .side'),panel=$('#panel');
+ if(!lesson||!side||!panel)return;
+ delete lesson.dataset.scroll;
  if(!isOneScreen()){clearFitVars(side,panel);return}
  fitSide();
  fitPanel();
+ const scroller=panel.querySelector('.res')||panel.querySelector('.panel-body');
+ const sideOver=side.scrollHeight>side.clientHeight+2;
+ const panelOver=!!scroller&&scroller.scrollHeight>scroller.clientHeight+2;
+ if(sideOver||panelOver){
+  lesson.dataset.scroll='1';
+  side.style.setProperty('--side-k','0.92');
+  side.style.setProperty('--side-lh','1.45');
+  delete side.dataset.dense;
+  delete panel.dataset.dense;
+ }
 }
 function fitSide(){
  const side=document.querySelector('#lesson .side'),bubble=$('#bubble');

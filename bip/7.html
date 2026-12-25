@@ -583,9 +583,11 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
 
 /* десктоп: спокойный одноэкранный макет с автоподгонкой без scroll и zoom */
 @media (min-width:900px){
-  body:has(#lesson:not(.hide)){overflow:hidden}
+  body:has(#lesson:not(.hide):not([data-scroll="1"])){overflow:hidden}
   body:has(#lesson:not(.hide)) main{max-width:1460px;padding:12px 24px}
-  #lesson:not(.hide){display:grid;grid-template-columns:minmax(330px,clamp(330px,29vw,430px)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px;row-gap:16px;height:calc(100dvh - 24px)}
+  #lesson:not(.hide){display:grid;grid-template-columns:minmax(330px,clamp(330px,29vw,430px)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px;row-gap:16px;min-height:calc(100dvh - 24px)}
+  #lesson:not(.hide):not([data-scroll="1"]){height:calc(100dvh - 24px)}
+  #lesson[data-scroll="1"] .side,#lesson[data-scroll="1"] .panel-body,#lesson[data-scroll="1"] .res{overflow:visible;max-height:none}
   #lesson .top{grid-column:1/-1;grid-row:1}
   #lesson .side{--side-k:1;--side-lh:1.54;--side-pad:16px;--side-gap:12px;grid-column:1;grid-row:2;align-self:stretch;min-height:0;max-height:100%;margin:0;overflow-y:auto;overflow-x:hidden;gap:var(--side-gap);scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;padding-right:2px}
   #lesson .side>*{flex:none}
@@ -3244,11 +3246,20 @@ function clearFitVars(side,panel){
  }
 }
 function fitLesson(){
- const side=document.querySelector('#lesson .side'),panel=$('#panel');
- if(!side||!panel)return;
+ const lesson=$('#lesson'),side=document.querySelector('#lesson .side'),panel=$('#panel');
+ if(!lesson||!side||!panel)return;
+ delete lesson.dataset.scroll;
  if(!isOneScreen()){clearFitVars(side,panel);return}
  fitSide();
  fitPanel();
+ const scroller=panel.querySelector('.res')||panel.querySelector('.panel-body');
+ if(side.scrollHeight>side.clientHeight+2||(scroller&&scroller.scrollHeight>scroller.clientHeight+2)){
+  lesson.dataset.scroll='1';
+  side.style.setProperty('--side-k','0.92');
+  side.style.setProperty('--side-lh','1.45');
+  delete side.dataset.dense;
+  delete panel.dataset.dense;
+ }
 }
 function fitSide(){
  const side=document.querySelector('#lesson .side'),bubble=$('#bubble');

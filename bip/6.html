@@ -540,9 +540,11 @@ textarea:not(.ed-ta){background:var(--code);color:var(--code-t)}
 
 /* десктоп: спокойный одноэкранный макет с автоподгонкой без scroll и zoom */
 @media (min-width:900px){
-  body:has(#lesson:not(.hide)){overflow:hidden}
+  body:has(#lesson:not(.hide):not([data-scroll="1"])){overflow:hidden}
   body:has(#lesson:not(.hide)) main{max-width:1460px;padding:12px 24px}
-  #lesson:not(.hide){display:grid;grid-template-columns:minmax(330px,clamp(330px,29vw,430px)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px;row-gap:16px;height:calc(100dvh - 24px)}
+  #lesson:not(.hide){display:grid;grid-template-columns:minmax(330px,clamp(330px,29vw,430px)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px;row-gap:16px;min-height:calc(100dvh - 24px)}
+  #lesson:not(.hide):not([data-scroll="1"]){height:calc(100dvh - 24px)}
+  #lesson[data-scroll="1"] .side,#lesson[data-scroll="1"] .panel-body,#lesson[data-scroll="1"] .res{overflow:visible;max-height:none}
   #lesson .top{grid-column:1/-1;grid-row:1}
   #lesson .side{--side-k:1;--side-lh:1.54;--side-pad:16px;--side-gap:12px;grid-column:1;grid-row:2;align-self:stretch;min-height:0;max-height:100%;margin:0;overflow-y:auto;overflow-x:hidden;gap:var(--side-gap);scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;padding-right:2px}
   #lesson .side>*{flex:none}
@@ -1502,7 +1504,7 @@ function finish(){const gi=GR.findIndex(x=>total<=x[0]),g=GR[gi];
  const sendBlock=SENT[LV]
  ?`<section class="send send-done" id="send"><div class="send-head"><span class="send-icon">${sendIcon}</span><div><div class="send-title">Результат отправлен</div><div class="smsg ok">${esc(SENT[LV].surname)}, ${esc(SENT[LV].cls)} — учитель уже видит результат.</div></div></div></section>`
  :`<section class="send" id="send"><div class="send-head"><span class="send-icon">${sendIcon}</span><div><div class="send-title">Отправить результат учителю</div><p class="send-desc">Впиши фамилию и класс — результат уйдёт учителю.</p></div></div>
- <div class="sf"><label class="sf-field"><span>Фамилия</span><input id="sSur" type="text" placeholder="Иванов" maxlength="40" autocomplete="off"></label><label class="sf-field"><span>Класс</span><input id="sCls" type="text" placeholder="Например, 7А" maxlength="8" autocomplete="off"></label></div>
+ <div class="sf"><label class="sf-field"><span>Фамилия</span><input id="sSur" type="text" placeholder="Иванов" maxlength="40" autocomplete="off"></label><label class="sf-field"><span>Класс</span><input id="sCls" type="text" placeholder="Например, 6А" maxlength="8" autocomplete="off"></label></div>
  <button class="btn good" id="sBtn" type="button">Отправить результат</button><div class="smsg" id="sMsg" role="status" aria-live="polite"></div></section>`;
  const tbl=GR.map((x,i)=>`<div class="tbl-row${i===gi?' me':''}"><span class="tbl-range">${x[2]}</span><span class="tbl-stars">${stars(x[1])}</span><span class="tbl-name">${x[3]}</span><span class="tbl-mark">${i===gi?'Твой результат':''}</span></div>`).join('');
  $('#panel').innerHTML=`<div class="res"><div class="result-hero"><div class="stars" aria-label="Оценка: ${g[1]} из 5">${stars(g[1])}</div><span class="result-kicker">Урок ${LV} пройден</span><h2>${g[3]}</h2></div>
@@ -1959,10 +1961,19 @@ function clearFitVars(side,panel){
  if(panel){panel.style.removeProperty('--panel-k');panel.style.removeProperty('--svg-max');panel.style.removeProperty('--ta-max');delete panel.dataset.dense}
 }
 function fitLesson(){
- const side=document.querySelector('#lesson .side'),panel=$('#panel');
- if(!side||!panel)return;
+ const lesson=$('#lesson'),side=document.querySelector('#lesson .side'),panel=$('#panel');
+ if(!lesson||!side||!panel)return;
+ delete lesson.dataset.scroll;
  if(!isOneScreen()){clearFitVars(side,panel);return}
  fitSide();fitPanel();
+ const scroller=panel.querySelector('.res')||panel.querySelector('.panel-body');
+ if(side.scrollHeight>side.clientHeight+2||(scroller&&scroller.scrollHeight>scroller.clientHeight+2)){
+  lesson.dataset.scroll='1';
+  side.style.setProperty('--side-k','0.92');
+  side.style.setProperty('--side-lh','1.45');
+  delete side.dataset.dense;
+  delete panel.dataset.dense;
+ }
 }
 function fitSide(){
  const side=document.querySelector('#lesson .side'),bubble=$('#bubble');
