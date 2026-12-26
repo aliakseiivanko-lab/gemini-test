@@ -272,10 +272,25 @@ main#main{
 .tk-sec-lbl{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
 #tk-b{font-size:14px;line-height:1.68;color:var(--text)}
 #task code{
-  display:inline-block;max-width:100%;overflow-wrap:anywhere;
-  font:12.5px/1.35 var(--mono);background:var(--accent-soft);color:var(--accent);
-  border:0;border-radius:5px;padding:1px 6px;vertical-align:baseline;
+  display:inline;overflow-wrap:anywhere;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  font:12.5px/1.4 var(--mono);background:var(--accent-soft);color:var(--accent);
+  border:0;border-radius:5px;padding:1px 5px;vertical-align:baseline;
 }
+#task .tk-q{
+  display:inline;overflow-wrap:anywhere;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  font-weight:600;color:var(--text);
+  background:var(--surface-soft);border:1px solid var(--line);
+  border-radius:5px;padding:0 5px;
+}
+#task .tk-q::before{content:"«";color:var(--muted);font-weight:500}
+#task .tk-q::after{content:"»";color:var(--muted);font-weight:500}
+#task .tk-list{
+  margin:7px 0 0;padding:0 0 0 18px;
+  display:flex;flex-direction:column;gap:6px;
+}
+#task .tk-list li{line-height:1.52}
 #task pre{
   margin:6px 0 0;padding:9px 11px;background:var(--editor-bg);
   border:1px solid var(--line);border-radius:8px;
@@ -669,14 +684,16 @@ iframe{border:0;background:#fff;color-scheme:light}
   #main[data-mob="task"] #taskPane.collapsed{display:flex}
   #main[data-mob="code"] .ed{display:flex}
   #main[data-mob="out"] .pv{display:flex}
-  #task .tk-scroll{flex:1 1 0;min-height:0}
+  #task,#taskNone{flex:1 1 0;min-height:0;max-height:none}
+  #task .tk-scroll{flex:1 1 0;min-height:0;padding:12px;gap:11px}
+  #tk-bar{padding:9px 10px;gap:6px}
+  #tk-bar button,#tk-bar #tk-chk{height:38px}
   #ln{width:32px;font-size:16px!important;padding:9px 0}
   #hl,textarea#t-html{font-size:16px!important;padding:9px 10px}
   #refq{font-size:16px}
   .hint{font-size:11.5px;padding:6px 10px;margin-top:6px;min-height:0}
   .con-card{flex:0 0 128px;max-height:45%}
   #bar{margin-top:6px;min-height:32px;padding:5px 10px;font-size:12px}
-  #tk-bar #tk-chk{height:40px}
   .ph small{display:none}
 }
 @media(max-width:520px){
@@ -698,13 +715,15 @@ iframe{border:0;background:#fff;color-scheme:light}
   #tb button,#tb .btn,#fn{height:30px}
   #tb button,#tb .btn{min-width:30px}
   .hint{display:none}
+  .con-card{flex:0 0 92px;min-height:58px}
+  #bar{margin-top:5px;min-height:28px;padding:4px 9px;font-size:11.5px}
+  .ph,.bar{min-height:30px;padding:4px 10px}
+}
+@media(max-height:500px) and (max-width:960px) and (min-width:761px){
   main#main{padding:6px;gap:8px}
   #taskPane{min-height:170px;max-height:74dvh}
   .ed,.pv{height:calc(100dvh - 102px);min-height:210px}
   #taskPane.collapsed ~ .ed,#taskPane.collapsed ~ .pv{height:calc(100dvh - 102px);min-height:210px}
-  .con-card{flex:0 0 92px;min-height:58px}
-  #bar{margin-top:5px;min-height:28px;padding:4px 9px;font-size:11.5px}
-  .ph,.bar{min-height:30px;padding:4px 10px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
@@ -718,7 +737,7 @@ iframe{border:0;background:#fff;color-scheme:light}
       <div class="dd" role="menu">
         <button class="it" type="button" id="mnNew" role="menuitem"><span>Новая вкладка</span></button>
         <label class="it" for="file" role="menuitem"><span>Открыть файл…</span></label>
-        <button class="it" type="button" id="mnDir" role="menuitem"><span>Открыть папку сайта…</span></button>
+        <label class="it" for="dfile" id="mnDir" role="menuitem"><span>Открыть папку сайта…</span></label>
         <button class="it" type="button" id="mnSave" role="menuitem"><span>Сохранить</span><kbd>Ctrl+S</kbd></button>
         <div class="dd-sep"></div>
         <button class="it danger" type="button" id="mnClr" role="menuitem"><span>Очистить вкладку</span></button>
@@ -756,12 +775,12 @@ iframe{border:0;background:#fff;color-scheme:light}
   <div id="set" hidden>
     <div class="row"><span>Размер текста</span><span class="st"><button id="fm">A−</button><b id="fv">15</b><button id="fp">A+</button></span></div>
     <input type="range" id="fr" min="10" max="28" step="1" aria-label="Размер текста">
-    <div class="row"><span>Папка сайта</span><button id="opd">Выбрать</button></div>
-    <div class="row"><span>Не выбирается?</span><label class="btn" id="opd2" for="dfile">Через список</label></div>
+    <div class="row"><span>Домашняя папка</span><label class="btn" id="opd" for="dfile">Выбрать любую</label></div>
+    <div class="row" id="opdRwRow"><span>Автозапись в папку</span><button id="opdRw" type="button">Подключить</button></div>
     <small id="fstat">Папка не выбрана</small>
     <div id="alist"></div>
     <div class="row"><span>Картинки и файлы</span><label class="btn" id="addm" for="mfile">Добавить</label></div>
-    <small>Пути пишутся как в обычном HTML — относительно файла: <code>img/cat.png</code>, <code>../style.css</code>, <code>/logo.svg</code> (от корня папки). Если «Выбрать» не даёт выбрать папку (например, «Загрузки»), нажмите «Через список» или перетащите папку на страницу. Картинки, CSS и JS подтягиваются из папки сами, даже если путь написан не точно: ищется файл с таким именем. После выбора папки редактор берёт картинки, CSS и JS оттуда, а «Сохранить» записывает файл в эту же папку. Без папки (новый сайт) относительные пути работать не будут.</small>
+    <small>Пути пишутся как в обычном HTML — относительно файла: <code>img/cat.png</code>, <code>../style.css</code>, <code>/logo.svg</code> (от корня папки). «Выбрать любую» работает с <b>любой</b> папкой, включая «Загрузки», «Рабочий стол» и «Документы» (папку можно и просто перетащить на страницу). «Автозапись» перезаписывает файлы на месте, но в системные папки вроде «Загрузок» браузер прямую запись не пускает — туда файл сохраняется обычным скачиванием.</small>
     <button id="clrall">Очистить редактор</button>
   </div>
 </header>
@@ -1780,13 +1799,67 @@ T.html.addEventListener('input',function(){
   snip.len=ta.value.length;
   if(q>=snip.s&&q<=snip.e+d)snip.e+=d;else snip=null;
 });
+function wrapLineInfo(v,p,tn){
+  var le=v.indexOf('\n',p);if(le<0)le=v.length;
+  var rest=v.slice(p,le),st=[],end=rest.length,hasClose=false,i=0;
+  if(!/\S/.test(rest))return{wrapLen:0,hasClose:false};
+  while(i<rest.length){
+    if(rest[i]==='<'){
+      if(rest.slice(i,i+4)==='<!--'){
+        var ce=rest.indexOf('-->',i+4);
+        if(ce<0){end=i;break}
+        i=ce+3;continue;
+      }
+      var m=/^<(\/?)([a-zA-Z][\w:-]*)(?=[\s\/>])(?:[^>"']|"[^"]*"|'[^']*')*>/.exec(rest.slice(i));
+      if(m){
+        var isCl=m[1]==='/',tag=m[2].toLowerCase(),isSelf=/\/\s*>$/.test(m[0])||!!VOID[tag];
+        if(isCl){
+          var idx=st.lastIndexOf(tag);
+          if(idx>=0){st.length=idx}
+          else{
+            if(tag===tn&&!st.length)hasClose=true;
+            end=i;break;
+          }
+        }else if(!isSelf){
+          st.push(tag);
+        }
+        i+=m[0].length;continue;
+      }
+      if(/^<[a-zA-Z\/!]/.test(rest.slice(i))){end=i;break}
+    }
+    i++;
+  }
+  if(st.length)return{wrapLen:0,hasClose:false};
+  var tm=/^([\s\S]*?\S)\s*$/.exec(rest.slice(0,end));
+  return{wrapLen:tm?tm[1].length:0,hasClose:hasClose};
+}
+function applyTagInsert(ta,from,p,t,i,useSnip){
+  var v=ta.value,end=p;
+  if(t.indexOf('\n')<0){
+    var cm=/>(<\/([a-z][\w:-]*)>)$/i.exec(t);
+    if(cm){
+      var closeTag=cm[1],tn=cm[2].toLowerCase(),closePos=t.length-closeTag.length;
+      var w=wrapLineInfo(v,p,tn);
+      if(w.hasClose){
+        t=t.slice(0,closePos);
+        if(i>t.length)i=t.length;
+      }else if(w.wrapLen>0){
+        t=t.slice(0,closePos)+v.slice(p,p+w.wrapLen)+closeTag;
+        end=p+w.wrapLen;
+      }
+    }
+  }
+  ta.setSelectionRange(from,end);ins(ta,t);
+  ta.setSelectionRange(from+i,from+i);
+  if(useSnip)setSnip(from,t);
+}
 function acceptSg(){
   var it=sg.items[sg.sel],ta=T.html,p=ta.selectionStart,i=it.t.indexOf(MARK),t=it.t.replace(MARK,''),from=sg.from,hm=sg.html;
   if(i<0)i=t.length;
   hideSg();
-  ta.setSelectionRange(from,p);ins(ta,t);
-  ta.setSelectionRange(from+i,from+i);hideSg();
-  if(hm)setSnip(from,t);
+  if(hm)applyTagInsert(ta,from,p,t,i,true);
+  else{ta.setSelectionRange(from,p);ins(ta,t);ta.setSelectionRange(from+i,from+i)}
+  hideSg();
 }
 T.html.addEventListener('input',suggest);
 T.html.addEventListener('blur',function(){setTimeout(hideSg,150)});
@@ -1803,9 +1876,14 @@ T.html.addEventListener('keydown',function(e){
 /* ---------- Папка сайта ---------- */
 var CAP=['png','jpg','jpeg','gif','webp','svg','mp3','mp4','webm','wav','ogg'];
 function renderF(){
-  var ks=Object.keys(F).sort(),l=$('alist');l.innerHTML='';
-  $('fstat').textContent=ks.length?(root?'Папка «'+root+'» · ':'')+ks.length+' файлов':'Папка не выбрана';
-  ks.sort(function(a,b){return (/\.html?$/i.test(b)?1:0)-(/\.html?$/i.test(a)?1:0)});
+  var ks=Object.keys(F),l=$('alist');l.innerHTML='';
+  $('fstat').textContent=(root?'Папка «'+root+'» · '+ks.length+' файлов':(ks.length?ks.length+' файлов':'Папка не выбрана'));
+  var rank=function(p){
+    if(/\.html?$/i.test(p))return p.indexOf('/')<0?0:1;
+    if(/\.(css|js|png|jpe?g|gif|webp|svg|avif|ico|mp3|mp4|webm|wav|ogg)$/i.test(p))return p.indexOf('/')<0?2:3;
+    return p.indexOf('/')<0?4:5;
+  };
+  ks.sort(function(a,b){return rank(a)-rank(b)||a.localeCompare(b)});
   ks.slice(0,150).forEach(function(p){
     var b=document.createElement('button'),r=document.createElement('div');
     r.className='it';b.textContent=p;
@@ -1830,7 +1908,10 @@ function openPath(p){
   });
 }
 function pickHtml(){
-  var h=Object.keys(F).filter(function(k){return /\.html?$/i.test(k)}).sort(function(a,b){return a.length-b.length});
+  if(TB[act]&&TB[act].task&&TB[act].html.trim())return;
+  var h=Object.keys(F).filter(function(k){return /\.html?$/i.test(k)}).sort(function(a,b){
+    return (a.indexOf('/')<0?0:1)-(b.indexOf('/')<0?0:1)||a.length-b.length;
+  });
   var i=F['index.html']?'index.html':h[0];if(i)openPath(i);
 }
 async function scan(h,pre,st){
@@ -1844,18 +1925,22 @@ async function rescan(){
   try{F={};cache={};await scan(FH,'',{n:0})}catch(e){}
   renderF();runAll();
 }
-async function openDir(){
-  if(window.showDirectoryPicker){
-    try{FH=await showDirectoryPicker({mode:'readwrite'});root=FH.name;saveSH(FH);await rescan();pickHtml();return}
-    catch(e){FH=null;if(e&&e.name==='AbortError')return;toast('Браузер не пустил в эту папку — выберите через список')}
+async function openDirRw(){
+  if(!window.showDirectoryPicker){toast('Этот браузер не поддерживает автозапись — пользуйтесь «Выбрать любую»');return}
+  try{
+    FH=await showDirectoryPicker({mode:'readwrite'});root=FH.name;saveSH(FH);
+    await rescan();pickHtml();toast('Подключена автозапись: «'+root+'»');
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    FH=null;toast('Системную папку (Загрузки и т.п.) браузер сюда не пускает — выберите её через «Выбрать любую»');
   }
-  $('dfile').click();
 }
-$('opd').onclick=openDir;
-$('opd2').addEventListener('click',function(){if(!('webkitdirectory' in $('dfile')))toast('Этот браузер не выбирает папки — выберите сразу все файлы проекта: html, картинки, css')});
+if($('opdRwRow'))$('opdRwRow').hidden=!window.showDirectoryPicker;
+if($('opdRw'))$('opdRw').onclick=openDirRw;
+$('opd').addEventListener('click',function(){if(!('webkitdirectory' in $('dfile')))toast('Этот браузер не выбирает папки — выберите сразу все файлы проекта: html, картинки, css')});
 $('dfile').onchange=function(){
   var fs=[].slice.call(this.files);this.value='';if(!fs.length)return;
-  FH=null;F={};cache={};
+  FH=null;F={};cache={};root='';
   if(!fs[0].webkitRelativePath)toast('Выбраны отдельные файлы (папки этот браузер не отдаёт) — добавил их в проект');
   fs.forEach(function(f){
     var p=(f.webkitRelativePath||f.name).split('/');
@@ -1863,7 +1948,8 @@ $('dfile').onchange=function(){
     var pp=p.join('/');
     if(p[0]&&!/(^|\/)(\.|node_modules\/)/.test(pp))F[pp]=f;
   });
-  renderF();pickHtml();runAll();toast('Файлов в папке: '+Object.keys(F).length);
+  renderF();pickHtml();runAll();
+  toast(root?'Домашняя папка: «'+root+'» ('+Object.keys(F).length+' файлов)':'Файлов в папке: '+Object.keys(F).length);
 };
 $('mfile').onchange=function(){
   [].forEach.call(this.files,function(f){F[f.name]=f});
@@ -2003,8 +2089,7 @@ function tabAction(ta,back){
     if(res!==null){
       var st=p-ab.length,i=res.indexOf(MARK);
       var clean=res.replace(MARK,'');if(i<0)i=clean.length;
-      ta.setSelectionRange(st,p);ins(ta,clean);
-      var np=st+i;ta.setSelectionRange(np,np);setSnip(st,clean);
+      applyTagInsert(ta,st,p,clean,i,true);
       return true;
     }
   }
@@ -2059,7 +2144,16 @@ Object.keys(T).forEach(function(k){
           if(tm){
             var tn=tm[1].toLowerCase();
             if(!VOID[tn]&&!(v.slice(p).toLowerCase().indexOf('</'+tn)===0)){
-              e.preventDefault();ins(ta,'></'+tm[1]+'>');ta.setSelectionRange(p+1,p+1);return;
+              var w=wrapLineInfo(v,p,tn);
+              if(w.hasClose)return;
+              e.preventDefault();
+              if(w.wrapLen>0){
+                var wt=v.slice(p,p+w.wrapLen);
+                ta.setSelectionRange(p,p+w.wrapLen);ins(ta,'>'+wt+'</'+tm[1]+'>');
+              }else{
+                ins(ta,'></'+tm[1]+'>');
+              }
+              ta.setSelectionRange(p+1,p+1);return;
             }
           }
         }
@@ -2475,7 +2569,17 @@ function insRef(x,kind){
   var i=r.indexOf(MARK),t=r.replace(MARK,'');if(i<0)i=t.length;
   setMobTab('code',true);
   ta.focus();
-  var st=ta.selectionStart;ins(ta,t);ta.setSelectionRange(st+i,st+i);
+  var st=ta.selectionStart,en=ta.selectionEnd;
+  if(kind==='tag'&&st!==en&&t.indexOf('\n')<0){
+    var cm=/>(<\/[a-z][\w:-]*>)$/i.exec(t);
+    if(cm){
+      var sel=ta.value.slice(st,en),closePos=t.length-cm[1].length;
+      t=t.slice(0,closePos)+sel+cm[1];
+      ins(ta,t);ta.setSelectionRange(st+i,st+i);setSnip(st,t);return;
+    }
+  }
+  if(kind==='tag'&&st===en){applyTagInsert(ta,st,st,t,i,true);return}
+  ins(ta,t);ta.setSelectionRange(st+i,st+i);
   if(kind==='tag')setSnip(st,t);
 }
 $('refx').onclick=closeRef;
@@ -2531,8 +2635,8 @@ function idb(mode,fn){return new Promise(function(ok,no){
 function saveSH(h){SH=h;idb('readwrite',function(o){o.put(h,'dir')}).catch(function(){})}
 idb('readonly',function(o){return o.get('dir')}).then(function(h){if(h&&!SH)SH=h}).catch(function(){});
 $('open').addEventListener('click',async function(e){
-  var h=FH||SH;
-  if(!h||!window.showOpenFilePicker)return;           // нет папки — обычный диалог
+  var h=FH;
+  if(!h||!window.showOpenFilePicker)return;           // нет папки с прямым доступом — обычный диалог
   e.preventDefault();
   var fs;
   try{
@@ -2577,10 +2681,6 @@ $('save').onclick=async function(){
   var name=$('fn').value.trim()||'index.html';
   if(!/\.(html?|txt|md)$/i.test(name))name+='.html';
   var txt=T.html.value;
-  if(!FH&&window.showDirectoryPicker){
-    try{FH=await showDirectoryPicker({mode:'readwrite'});root=FH.name;saveSH(FH)}
-    catch(e){FH=null;if(e&&e.name==='AbortError')return}
-  }
   if(FH){
     try{
       name=norm(name);await writeTo(name,txt);
@@ -2588,7 +2688,9 @@ $('save').onclick=async function(){
     }catch(e){toast('Нет доступа к папке — скачиваю файл')}
   }
   try{
-    var fn=name.split('/').pop(),blob=new Blob([txt],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    var normName=norm(name),fn=normName.split('/').pop()||'index.html';
+    try{F[normName]=new File([txt],fn,{type:'text/html;charset=utf-8'});cache={};renderF()}catch(e){}
+    var blob=new Blob([txt],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(url)},1000);
     setStat('Скачано: '+fn,'green');toast('Скачано: '+fn);return;
@@ -2600,44 +2702,45 @@ $('save').onclick=async function(){
 /* ---------- Задания: проверка в скрытой копии страницы ---------- */
 function Tk(n,m,x,s,h,k,w){return{n:n,m:m,x:x,s:s,h:h,k:k,w:w}}
 function pgHtml(title,body,css){
-  return '<!DOCTYPE html>\n<html lang="ru">\n<head>\n  <meta charset="UTF-8">\n  <title>'+title+'</title>'+(css?'\n  <style>\n'+css+'\n  </style>':'')+'\n</head>\n<body>\n'+body+'\n</body>\n</html>';
+  var st=css!==undefined&&css!==null?'\n  <style>\n'+(css?css+'\n':'\n')+'  </style>':'';
+  return '<!DOCTYPE html>\n<html lang="ru">\n<head>\n  <meta charset="UTF-8">\n  <title>'+title+'</title>'+st+'\n</head>\n<body>\n'+body+'\n</body>\n</html>';
 }
 var CATS=[
 ['База: HTML без CSS',[
-Tk('Заголовок и абзац','z','Сделайте страницу с заголовком первого уровня <code>Мой сайт</code> и под ним абзацем с любым текстом. Впишите названия тегов на месте <b class="bl">___</b>.',pgHtml('Мой сайт','  <___>Мой сайт</___>\n  <___>Здесь ваш текст</___>'),'Заголовок первого уровня — <code>h1</code>, абзац — <code>p</code>. Каркас страницы создаётся по <code>!</code> + <kbd>Tab</kbd>.',[['Есть видимый h1 с текстом «Мой сайт»',()=>$('h1')&&vis($('h1'))&&tx($('h1'))=='Мой сайт'],['Есть видимый непустой абзац p',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Абзац стоит под заголовком',()=>$('h1')&&$('p')&&!!($('h1').compareDocumentPosition($('p'))&4)]]),
-Tk('Два заголовка','z','Сделайте страницу: заголовок <code>h1</code>, под ним абзац, затем заголовок поменьше <code>h2</code> и ещё один абзац. Тексты любые.',pgHtml('Два заголовка','  <___>Главный заголовок</___>\n  <___>Первый абзац</___>\n  <___>Подзаголовок</___>\n  <___>Второй абзац</___>'),'Заголовок поменьше — <code>h2</code>. Порядок: h1, p, h2, p.',[['Порядок: h1, p, h2, p',()=>$$('h1,h2,p').map(e=>e.tagName).join()=='H1,P,H2,P'],['Все тексты видимы и не пустые',()=>{var a=$$('h1,h2,p');return a.length===4&&a.every(e=>vis(e)&&tx(e)!='')}]]),
-Tk('Жирный и курсив','z','В абзаце слова «очень важный» должны быть жирными, а слово «обычный» — курсивом. Впишите теги на месте <b class="bl">___</b>.',pgHtml('Жирный и курсив','  <p>Сегодня <___>очень важный</___> день, а завтра будет <___>обычный</___>.</p>'),'Жирный — <code>b</code>, курсив — <code>i</code>. Закрывающий тег такой же, но со слэшем.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['«очень важный» — жирным внутри абзаца',()=>$$('p b,p strong').some(e=>vis(e)&&tx(e)=='очень важный')],['«обычный» — курсивом внутри абзаца',()=>$$('p i,p em').some(e=>vis(e)&&tx(e)=='обычный')],['Оба выделения в одном абзаце',()=>$$('p').some(p=>vis(p)&&$$('b,strong',p).some(e=>vis(e)&&tx(e)=='очень важный')&&$$('i,em',p).some(e=>vis(e)&&tx(e)=='обычный'))]]),
-Tk('Перенос строки и линия','z','Сделайте один абзац из двух строк (текст любой). Строки разделите тегом переноса <code>br</code>. После абзаца поставьте горизонтальную линию.',pgHtml('Перенос строки','  <p>Первая строка<___>Вторая строка</p>\n  <___>'),'Перенос строки — <code>&lt;br&gt;</code>, линия — <code>&lt;hr&gt;</code>. Закрывающего тега у них нет.',[['Есть абзац с текстом до и после br',()=>$$('p').some(p=>{if(!vis(p))return false;var br=p.querySelector('br');if(!br)return false;var bef='',aft='',seen=false,w=document.createTreeWalker(p,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){if(n===br){seen=true;continue}if(n.nodeType===3){if(seen)aft+=n.nodeValue;else bef+=n.nodeValue}}return bef.replace(/[\s\u200b-\u200f\ufeff]+/g,'')!==''&&aft.replace(/[\s\u200b-\u200f\ufeff]+/g,'')!==''})],['Есть линия hr после абзаца',()=>$('hr')&&vis($('hr'))&&$('p')&&!!($('p').compareDocumentPosition($('hr'))&4)]]),
-Tk('Цветной текст','z','Сделайте абзац, в котором одно слово написано красным цветом. Используйте тег <code>font</code> с атрибутом <code>color</code>.',pgHtml('Цветной текст','  <p>Здесь <font ___="___">важное</font> слово.</p>'),'Пример: <code>&lt;font color="red"&gt;слово&lt;/font&gt;</code>.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Красный текст через font[color] внутри абзаца',()=>$$('p font').some(f=>{var c=col(f,'color');return vis(f)&&attr(f,'color')!==''&&tx(f)!=''&&c[0]>180&&c[1]<90&&c[2]<90})]]),
-Tk('Крупный текст','z','Сделайте абзац, в котором одно слово написано крупно. Используйте тег <code>font</code> с атрибутом <code>size</code>, например 6.',pgHtml('Крупный текст','  <p>Здесь <font ___="___">большое</font> слово.</p>'),'Пример: <code>&lt;font size="6"&gt;слово&lt;/font&gt;</code>.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Крупный текст через font[size] внутри абзаца',()=>$$('p font').some(f=>vis(f)&&attr(f,'size')!==''&&tx(f)!=''&&px(f,'fontSize')>=24)]]),
-Tk('Выравнивание','z','Сделайте заголовок <code>h1</code> по центру страницы, а под ним абзац, прижатый к правому краю. Используйте атрибут <code>align</code>.',pgHtml('Выравнивание','  <h1 ___="___">Заголовок</h1>\n  <p ___="___">Текст справа</p>'),'Пример: <code>&lt;h1 align="center"&gt;</code>. Правый край — <code>right</code>.',[['h1 по центру через атрибут align',()=>$('h1')&&vis($('h1'))&&tx($('h1'))!=''&&attr($('h1'),'align').toLowerCase()==='center'&&/center/.test(css($('h1'),'textAlign'))],['Абзац справа через атрибут align',()=>$('p')&&vis($('p'))&&tx($('p'))!=''&&attr($('p'),'align').toLowerCase()==='right'&&/right|end/.test(css($('p'),'textAlign'))],['Абзац стоит под заголовком',()=>$('h1')&&$('p')&&!!($('h1').compareDocumentPosition($('p'))&4)]]),
-Tk('Два списка','z','Сделайте маркированный список из трёх пунктов и нумерованный список из трёх пунктов. Пункты любые.',pgHtml('Два списка','  <___>\n    <li>Пункт 1</li>\n    <li>Пункт 2</li>\n    <li>___</li>\n  </___>\n  <___>\n    <li>Шаг 1</li>\n    <li>Шаг 2</li>\n    <li>___</li>\n  </___>'),'Маркированный — <code>ul</code>, нумерованный — <code>ol</code>, пункты — <code>li</code>.',[['ul с тремя пунктами',()=>$$('ul').some(u=>vis(u)&&$$(':scope>li',u).length===3)],['ol с тремя пунктами',()=>$$('ol').some(o=>vis(o)&&$$(':scope>li',o).length===3)],['Пункты видимы и не пустые',()=>{var a=$$('li');return a.length>=6&&a.every(e=>vis(e)&&tx(e)!='')}]]),
-Tk('Таблица','z','Сделайте таблицу с рамкой из двух строк и двух столбцов. Ячейки первой строки — заголовочные (<code>th</code>), второй — обычные (<code>td</code>).',pgHtml('Таблица','  <table ___="1">\n    <tr>\n      <___>Имя</___>\n      <___>Возраст</___>\n    </tr>\n    <tr>\n      <___>Аня</___>\n      <___>17</___>\n    </tr>\n  </table>'),'<code>&lt;table border="1"&gt;</code>. Строка — <code>tr</code>.',[['Есть таблица с рамкой',()=>{var tb=$('table');return tb&&vis(tb)&&(px(tb,'borderTopWidth')>0||$$('td,th',tb).some(c=>px(c,'borderTopWidth')>0))}],['В первой строке две непустые ячейки th',()=>{var tb=$('table'),rs=tb?$$('tr',tb):[];return rs.length===2&&rs[0].children.length===2&&$$(':scope>th',rs[0]).length===2&&$$(':scope>th',rs[0]).every(c=>vis(c)&&tx(c)!='')}],['Во второй строке две непустые ячейки td',()=>{var tb=$('table'),rs=tb?$$('tr',tb):[];return rs.length===2&&rs[1].children.length===2&&$$(':scope>td',rs[1]).length===2&&$$(':scope>td',rs[1]).every(c=>vis(c)&&tx(c)!='')}]]),
-Tk('Страница «Обо мне»','z','Соберите маленькую страницу: заголовок <code>h1</code>, абзац, в котором одно слово жирное, список <code>ul</code> из трёх пунктов и горизонтальная линия.',pgHtml('Обо мне','  <h1>___</h1>\n  <p>Я люблю <___>программирование</___>.</p>\n  <ul>\n    <li>___</li>\n    <li>___</li>\n    <li>___</li>\n  </ul>\n  <___>'),'Всё это уже было в предыдущих заданиях.',[['Есть видимые h1 и абзац',()=>$('h1')&&vis($('h1'))&&tx($('h1'))!=''&&$('p')&&vis($('p'))&&tx($('p'))!=''],['В абзаце есть жирное слово',()=>$$('p b,p strong').some(e=>vis(e)&&tx(e)!='')],['Список ul из трёх непустых пунктов',()=>$$('ul').some(u=>vis(u)&&$$(':scope>li',u).length>=3&&$$(':scope>li',u).every(li=>vis(li)&&tx(li)!=''))],['Есть видимая линия hr',()=>$('hr')&&vis($('hr'))]])
-]],
-['CSS: оформление',[
-Tk('Цвет и выравнивание','z','Сделайте заголовок <code>h1</code> красным и выровняйте его по центру через CSS в <code>&lt;style&gt;</code>. Впишите значения на месте <b class="bl">___</b>.',pgHtml('Цвет и выравнивание','  <h1>Привет!</h1>','    h1 { color: ___; text-align: ___; }'),'Цвет — <code>red</code>, выравнивание по центру — <code>center</code>.',[['Есть видимый h1',()=>$('h1')&&vis($('h1'))&&tx($('h1'))!=''],['Правило в <style> для h1',()=>hasRule(/\bh1\b/i,/^color$/i)&&hasRule(/\bh1\b/i,/^text-align$/i)],['Цвет красный',()=>{var c=col($('h1'),'color');return c[0]>180&&c[1]<90&&c[2]<90}],['Выровнен по центру',()=>css($('h1'),'textAlign')=='center']]),
-Tk('Размер и курсив','z','Абзацу задайте размер шрифта <code>20px</code> и курсив через CSS в <code>&lt;style&gt;</code>.',pgHtml('Размер и курсив','  <p>Пример текста</p>','    p {\n      ___: 20px;\n      ___: italic;\n    }'),'Свойства: <code>font-size</code> и <code>font-style: italic</code>.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Правило в <style> для p',()=>hasRule(/\bp\b/i,/^font-size$/i)&&hasRule(/\bp\b/i,/^font-style$/i)],['Размер 20px',()=>px($('p'),'fontSize')==20],['Курсив',()=>css($('p'),'fontStyle')=='italic']]),
-Tk('Цвет фона','z','Сделайте фон страницы светло-жёлтым, а цвет текста синим через CSS в <code>&lt;style&gt;</code>. Впишите значения на месте <b class="bl">___</b>.',pgHtml('Цвет фона','  <p>Привет!</p>','    body { background: ___; color: ___; }'),'Цвета: <code>lightyellow</code> и <code>blue</code>.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&tx($('p'))!=''],['Правило в <style> для body',()=>hasRule(/\bbody\b/i,/^background(-color)?$/i)&&hasRule(/\b(body|p)\b/i,/^color$/i)],['Фон светло-жёлтый',()=>{var c=col(document.body,'backgroundColor');return (c.length<4||c[3]>=0.5)&&c[0]>200&&c[1]>200&&c[2]<235}],['Текст синий',()=>{var c=col($('p'),'color');return c[2]>150&&c[0]<100&&c[1]<100}]]),
-Tk('Класс','z','Сделайте три абзаца. Абзац(ы) с классом <code>hot</code> сделайте красными через CSS. Остальные должны остаться чёрными.',pgHtml('Класс','  <p>Обычный</p>\n  <p class="___">Важный</p>\n  <p>Ещё обычный</p>','    ___ { color: ___; }'),'Селектор класса пишется с точкой: <code>.hot { color: red; }</code>. В HTML: <code>&lt;p class="hot"&gt;</code>.',[['Не меньше трёх видимых абзацев',()=>{var a=$$('p');return a.length>=3&&a.every(e=>vis(e)&&tx(e)!='')}],['Есть абзац с классом hot',()=>$('p.hot')&&vis($('p.hot'))],['Правило .hot в <style>',()=>hasRule(/\.hot\b/i,/^color$/i)],['hot — красные',()=>{var a=$$('p.hot');return a.length>0&&a.every(e=>{var c=col(e,'color');return c[0]>180&&c[1]<90&&c[2]<90})}],['Остальные абзацы чёрные',()=>{var a=$$('p:not(.hot)');return a.length>0&&a.every(e=>{var c=col(e,'color');return c[0]<60&&c[1]<60&&c[2]<60})}]]),
-Tk('Блок с рамкой','z','Сделайте блок <code>div</code> с идентификатором <code>box</code>: ширина <code>300px</code>, сплошная рамка толщиной 2px и внутренний отступ 10px (через CSS).',pgHtml('Блок с рамкой','  <div id="___">Блок</div>','    #___ {\n      width: ___;\n      border: ___;\n      padding: ___;\n    }'),'Селектор по id пишется с решёткой: <code>#box { … }</code>. Свойства: <code>width</code>, <code>border</code>, <code>padding</code>.',[['Есть видимый div#box с текстом',()=>$('div#box')&&vis($('div#box'))&&tx($('#box'))!=''],['Правило #box в <style>',()=>hasRule(/#box\b/i,/^width$/i)&&hasRule(/#box\b/i,/^border(-top)?-width$/i)&&hasRule(/#box\b/i,/^padding(-top)?$/i)],['Ширина 300px',()=>px($('#box'),'width')==300],['Сплошная рамка от 2px',()=>px($('#box'),'borderTopWidth')>=2&&css($('#box'),'borderTopStyle')=='solid'],['padding 10px и больше',()=>px($('#box'),'paddingTop')>=10]]),
-Tk('Цветная кнопка','z','Сделайте кнопку <code>button</code> с синим фоном и белым текстом через CSS.',pgHtml('Цветная кнопка','  <button>Нажми меня</button>','    button {\n      background: ___;\n      color: ___;\n    }'),'Свойства: <code>background</code> и <code>color</code>.',[['Есть видимая кнопка с текстом',()=>$('button')&&vis($('button'))&&tx($('button'))!=''],['Правило button в <style>',()=>hasRule(/\bbutton\b/i,/^background(-color)?$/i)&&hasRule(/\bbutton\b/i,/^color$/i)],['Фон синий',()=>{var c=col($('button'),'backgroundColor');return (c.length<4||c[3]>=0.5)&&c[2]>150&&c[0]<100}],['Текст белый',()=>{var c=col($('button'),'color');return c[0]>230&&c[1]>230&&c[2]>230}]]),
-Tk('Оформление ссылки','z','Сделайте ссылку <code>a</code> зелёного цвета без подчёркивания через CSS.',pgHtml('Оформление ссылки','  <a href="https://example.com">Ссылка</a>','    a {\n      color: ___;\n      text-decoration: ___;\n    }'),'Свойства: <code>color</code> и <code>text-decoration: none</code>.',[['Есть видимая ссылка с href и текстом',()=>$('a[href]')&&vis($('a[href]'))&&attr($('a[href]'),'href')!==''&&tx($('a[href]'))!=''],['Правило a в <style>',()=>hasRule(/\ba\b/i,/^color$/i)&&hasRule(/\ba\b/i,/^text-decoration(-line)?$/i)],['Цвет зелёный',()=>{var c=col($('a[href]'),'color');return c[1]>c[0]+40&&c[1]>c[2]+40}],['Без подчёркивания',()=>!/underline/.test(css($('a[href]'),'textDecorationLine'))]]),
-Tk('Наведение на кнопку','z','Сделайте кнопку <code>button</code>. При наведении курсора её фон должен меняться (на другой цвет).',pgHtml('Наведение на кнопку','  <button>Наведи на меня</button>','    button { background: #2563eb; color: white; }\n    button:___ { background: ___; }'),'Правило с псевдоклассом: <code>button:hover { background: … }</code>. Цвет при наведении должен отличаться от обычного.',[['Есть видимая кнопка с текстом',()=>$('button')&&vis($('button'))&&tx($('button'))!=''],['Есть правило :hover, меняющее фон кнопки',()=>hveDiff($('button'),'backgroundColor')||hveDiff($('button'),'backgroundImage')]]),
-Tk('Карточка','z','Оформите блок <code>.card</code> через CSS: цветной фон, внутренний отступ от 16px и скругление углов от 8px.',pgHtml('Карточка','  <div class="card">Карточка</div>','    .___ {\n      background: ___;\n      padding: ___;\n      border-radius: ___;\n    }'),'Свойства: <code>background</code>, <code>padding</code>, <code>border-radius</code>.',[['Есть видимый .card с текстом',()=>$('.card')&&vis($('.card'))&&tx($('.card'))!=''],['Правило .card в <style>',()=>hasRule(/\.card\b/i,/^background(-color)?$/i)&&hasRule(/\.card\b/i,/^padding(-top)?$/i)&&hasRule(/\.card\b/i,/^border-(top-left-)?radius$/i)],['Фон задан',()=>{var c=col($('.card'),'backgroundColor');return c.length<4||c[3]>=0.5}],['padding от 16px',()=>px($('.card'),'paddingTop')>=16],['Скругление от 8px',()=>px($('.card'),'borderTopLeftRadius')>=8]]),
-Tk('Шапка и подвал','z','Сделайте блоки <code>header</code> и <code>footer</code> с любым текстом. У шапки тёмный фон и белый текст, а текст в обоих блоках стоит по центру (через CSS).',pgHtml('Шапка и подвал','  <header>Шапка</header>\n  <footer>Подвал</footer>','    header {\n      background: ___;\n      color: ___;\n      text-align: ___;\n    }\n    footer {\n      text-align: ___;\n    }'),'Свойства: <code>background</code>, <code>color</code>, <code>text-align</code>. Селекторы: <code>header</code> и <code>footer</code>.',[['Есть видимые header и footer с текстом',()=>$('header')&&vis($('header'))&&tx($('header'))!=''&&$('footer')&&vis($('footer'))&&tx($('footer'))!=''],['Правила для header и footer в <style>',()=>hasRule(/\bheader\b/i,/^background(-color)?$/i)&&hasRule(/\bheader\b/i,/^color$/i)&&hasRule(/\bheader\b/i,/^text-align$/i)&&hasRule(/\bfooter\b/i,/^text-align$/i)],['Шапка: тёмный фон',()=>{var c=col($('header'),'backgroundColor');return (c.length<4||c[3]>=0.5)&&c[0]+c[1]+c[2]<300}],['Шапка: белый текст',()=>{var c=col($('header'),'color');return c[0]+c[1]+c[2]>650}],['Текст по центру в обоих блоках',()=>css($('header'),'textAlign')=='center'&&css($('footer'),'textAlign')=='center']])
+Tk('Заголовок и абзац','z','Сделайте страницу с заголовком <code>h1</code> <span class="tk-q">Мой сайт</span> и абзацем под ним <span class="tk-q">Добро пожаловать на мою страницу!</span>.',pgHtml('Мой сайт','  Мой сайт\n  Здесь ваш текст'),'Заголовок первого уровня — <code>h1</code>, абзац — <code>p</code>. Текст абзаца из заготовки замените на <span class="tk-q">Добро пожаловать на мою страницу!</span>. Каркас создаётся по <code>!</code> + <kbd>Tab</kbd>.',[['Есть видимый h1 с текстом «Мой сайт»',()=>$('h1')&&vis($('h1'))&&eqTx(tx($('h1')),'Мой сайт')],['Есть видимый абзац p с текстом «Добро пожаловать на мою страницу!»',()=>$('p')&&vis($('p'))&&eqTx(tx($('p')),'Добро пожаловать на мою страницу!')],['Абзац стоит под заголовком',()=>$('h1')&&$('p')&&!!($('h1').compareDocumentPosition($('p'))&4)]]),
+Tk('Два заголовка','z','Сделайте страницу по порядку:<ul class="tk-list"><li>заголовок <code>h1</code> — <span class="tk-q">Космос</span></li><li>абзац <code>p</code> — <span class="tk-q">Люди всегда мечтали о звёздах.</span></li><li>заголовок <code>h2</code> — <span class="tk-q">Планеты</span></li><li>абзац <code>p</code> — <span class="tk-q">В Солнечной системе восемь планет.</span></li></ul>',pgHtml('Два заголовка','  Главный заголовок\n  Первый абзац\n  Подзаголовок\n  Второй абзац'),'Заголовок поменьше — <code>h2</code>. Порядок тегов: <code>h1</code>, <code>p</code>, <code>h2</code>, <code>p</code>. Замените строки заготовки на указанные тексты.',[['Порядок: h1, p, h2, p',()=>$$('h1,h2,p').map(e=>e.tagName).join()=='H1,P,H2,P'],['Тексты совпадают с заданием',()=>{var a=$$('h1,h2,p');return a.length===4&&a.every(vis)&&eqTx(tx(a[0]),'Космос')&&eqTx(tx(a[1]),'Люди всегда мечтали о звёздах.')&&eqTx(tx(a[2]),'Планеты')&&eqTx(tx(a[3]),'В Солнечной системе восемь планет.')}]]),
+Tk('Жирный и курсив','z','В данном абзаце выделите слова <span class="tk-q">очень важный</span> жирным начертанием, а слово <span class="tk-q">обычный</span> — курсивом.',pgHtml('Жирный и курсив','  <p>Сегодня очень важный день, а завтра будет обычный.</p>'),'Жирный — <code>b</code>, курсив — <code>i</code>. Закрывающий тег такой же, но со слэшем.',[['Есть видимый абзац',()=>$('p')&&vis($('p'))&&okTx(tx($('p')))],['«очень важный» — жирным внутри абзаца',()=>$$('p b,p strong').some(e=>vis(e)&&tx(e)=='очень важный')],['«обычный» — курсивом внутри абзаца',()=>$$('p i,p em').some(e=>vis(e)&&tx(e)=='обычный')],['Оба выделения в одном абзаце',()=>$$('p').some(p=>vis(p)&&$$('b,strong',p).some(e=>vis(e)&&tx(e)=='очень важный')&&$$('i,em',p).some(e=>vis(e)&&tx(e)=='обычный'))]]),
+Tk('Перенос строки и линия','z','Сделайте один абзац из двух строк, разделив их тегом <code>br</code>, а после абзаца поставьте горизонтальную линию <code>hr</code>:<ul class="tk-list"><li>первая строка — <span class="tk-q">Улица Пушкина</span></li><li>вторая строка — <span class="tk-q">Дом десять</span></li></ul>',pgHtml('Перенос строки','  Первая строка\n  Вторая строка'),'Перенос строки — <code>&lt;br&gt;</code>, линия — <code>&lt;hr&gt;</code>. Закрывающего тега у них нет. Замените строки заготовки на указанные.',[['Есть абзац со строками «Улица Пушкина» и «Дом десять» через br',()=>$$('p').some(p=>{if(!vis(p))return false;var br=p.querySelector('br');if(!br)return false;var bef='',aft='',seen=false,w=document.createTreeWalker(p,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){if(n===br){seen=true;continue}if(n.nodeType===3){if(seen)aft+=n.nodeValue;else bef+=n.nodeValue}}return eqTx(bef,'Улица Пушкина')&&eqTx(aft,'Дом десять')})],['Есть линия hr после абзаца',()=>$('hr')&&vis($('hr'))&&$('p')&&!!($('p').compareDocumentPosition($('hr'))&4)]]),
+Tk('Цветной текст','z','Сделайте абзац <span class="tk-q">Берегите природу вокруг нас.</span>, в котором слово <span class="tk-q">природу</span> написано красным цветом через тег <code>font</code> с атрибутом <code>color</code>.',pgHtml('Цветной текст','  Здесь важное слово.'),'Замените текст заготовки на указанный. Пример тега: <code>&lt;font color="red"&gt;слово&lt;/font&gt;</code>.',[['Есть видимый абзац с текстом «Берегите природу вокруг нас.»',()=>$('p')&&vis($('p'))&&eqTx(tx($('p')),'Берегите природу вокруг нас.')],['Слово «природу» красным через font[color]',()=>$$('p font').some(f=>{var c=col(f,'color');return vis(f)&&attr(f,'color')!==''&&eqTx(tx(f),'природу')&&c[0]>180&&c[1]<90&&c[2]<90})]]),
+Tk('Крупный и синий текст','z','Сделайте абзац <span class="tk-q">Сегодня хорошая погода.</span>, в котором слово <span class="tk-q">хорошая</span> написано крупно и синим цветом через тег <code>font</code> с атрибутами <code>size</code> (например 6) и <code>color</code>.',pgHtml('Крупный текст','  Здесь большое слово.'),'Замените текст заготовки на указанный. Пример тега: <code>&lt;font size="6" color="blue"&gt;слово&lt;/font&gt;</code>.',[['Есть видимый абзац с текстом «Сегодня хорошая погода.»',()=>$('p')&&vis($('p'))&&eqTx(tx($('p')),'Сегодня хорошая погода.')],['Слово «хорошая» крупное и синее через font[size][color]',()=>$$('p font').some(f=>{var c=col(f,'color');return vis(f)&&attr(f,'size')!==''&&attr(f,'color')!==''&&eqTx(tx(f),'хорошая')&&px(f,'fontSize')>=24&&c[2]>150&&c[0]<100&&c[1]<100})]]),
+Tk('Выравнивание','z','Выровняйте элементы с помощью атрибута <code>align</code>:<ul class="tk-list"><li>заголовок <code>h1</code> по центру — <span class="tk-q">Расписание уроков</span></li><li>абзац <code>p</code> по правому краю под ним — <span class="tk-q">Утверждено директором</span></li></ul>',pgHtml('Выравнивание','  Заголовок\n  Текст справа'),'Замените тексты заготовки на указанные. Пример: <code>&lt;h1 align="center"&gt;</code>. Правый край — <code>right</code>.',[['h1 «Расписание уроков» по центру через align',()=>$('h1')&&vis($('h1'))&&eqTx(tx($('h1')),'Расписание уроков')&&attr($('h1'),'align').toLowerCase()==='center'&&/center/.test(css($('h1'),'textAlign'))],['Абзац «Утверждено директором» справа через align',()=>$('p')&&vis($('p'))&&eqTx(tx($('p')),'Утверждено директором')&&attr($('p'),'align').toLowerCase()==='right'&&/right|end/.test(css($('p'),'textAlign'))],['Абзац стоит под заголовком',()=>$('h1')&&$('p')&&!!($('h1').compareDocumentPosition($('p'))&4)]]),
+Tk('Два списка','z','Сделайте два списка по три пункта:<ul class="tk-list"><li>маркированный (<code>ul</code>): <span class="tk-q">Яблоки</span>, <span class="tk-q">Груши</span>, <span class="tk-q">Бананы</span></li><li>нумерованный (<code>ol</code>): <span class="tk-q">Умыться</span>, <span class="tk-q">Позавтракать</span>, <span class="tk-q">Пойти в школу</span></li></ul>',pgHtml('Два списка','  Пункт 1\n  Пункт 2\n  Пункт 3\n\n  Шаг 1\n  Шаг 2\n  Шаг 3'),'Маркированный — <code>ul</code>, нумерованный — <code>ol</code>, пункты — <code>li</code>. Замените пункты заготовки на указанные в задании.',[['Маркированный список ul: Яблоки, Груши, Бананы',()=>$$('ul').some(u=>{var ls=$$(':scope>li',u);return vis(u)&&ls.length===3&&ls.every(vis)&&eqTx(tx(ls[0]),'Яблоки')&&eqTx(tx(ls[1]),'Груши')&&eqTx(tx(ls[2]),'Бананы')})],['Нумерованный список ol: Умыться, Позавтракать, Пойти в школу',()=>$$('ol').some(o=>{var ls=$$(':scope>li',o);return vis(o)&&ls.length===3&&ls.every(vis)&&eqTx(tx(ls[0]),'Умыться')&&eqTx(tx(ls[1]),'Позавтракать')&&eqTx(tx(ls[2]),'Пойти в школу')})]]),
+Tk('Таблица','z','Сделайте таблицу с рамкой из двух строк и двух столбцов:<ul class="tk-list"><li>первая строка (заголовки <code>th</code>): <span class="tk-q">Товар</span> и <span class="tk-q">Цена</span></li><li>вторая строка (ячейки <code>td</code>): <span class="tk-q">Хлеб</span> и <span class="tk-q">50</span></li></ul>',pgHtml('Таблица','  Имя\n  Возраст\n  Аня\n  17'),'<code>&lt;table border="1"&gt;</code>, строка — <code>tr</code>. Замените слова из заготовки на указанные.',[['Есть таблица с рамкой',()=>{var tb=$('table');return tb&&vis(tb)&&(px(tb,'borderTopWidth')>0||$$('td,th',tb).some(c=>px(c,'borderTopWidth')>0))}],['В первой строке заголовки th: «Товар» и «Цена»',()=>{var tb=$('table'),rs=tb?$$('tr',tb):[],cs=rs[0]?$$(':scope>th',rs[0]):[];return rs.length===2&&rs[0].children.length===2&&cs.length===2&&cs.every(vis)&&eqTx(tx(cs[0]),'Товар')&&eqTx(tx(cs[1]),'Цена')}],['Во второй строке ячейки td: «Хлеб» и «50»',()=>{var tb=$('table'),rs=tb?$$('tr',tb):[],cs=rs[1]?$$(':scope>td',rs[1]):[];return rs.length===2&&rs[1].children.length===2&&cs.length===2&&cs.every(vis)&&eqTx(tx(cs[0]),'Хлеб')&&eqTx(tx(cs[1]),'50')}]]),
+Tk('Страница «Обо мне»','z','Соберите страницу из четырёх элементов:<ul class="tk-list"><li>заголовок <code>h1</code> — <span class="tk-q">Мои интересы</span></li><li>абзац <code>p</code> — <span class="tk-q">Я увлекаюсь спортом.</span> (слово <span class="tk-q">спортом</span> выделите жирным)</li><li>список <code>ul</code> — <span class="tk-q">Футбол</span>, <span class="tk-q">Плавание</span>, <span class="tk-q">Бег</span></li><li>горизонтальная линия <code>hr</code></li></ul>',pgHtml('Обо мне','  Обо мне\n  Я люблю программирование.\n  Пункт 1\n  Пункт 2\n  Пункт 3'),'Замените тексты заготовки на указанные в задании.',[['Есть видимые h1 «Мои интересы» и абзац «Я увлекаюсь спортом.»',()=>$('h1')&&vis($('h1'))&&eqTx(tx($('h1')),'Мои интересы')&&$('p')&&vis($('p'))&&eqTx(tx($('p')),'Я увлекаюсь спортом.')],['В абзаце слово «спортом» выделено жирным',()=>$$('p b,p strong').some(e=>vis(e)&&eqTx(tx(e),'спортом'))],['Список ul: Футбол, Плавание, Бег',()=>$$('ul').some(u=>{var ls=$$(':scope>li',u);return vis(u)&&ls.length===3&&ls.every(vis)&&eqTx(tx(ls[0]),'Футбол')&&eqTx(tx(ls[1]),'Плавание')&&eqTx(tx(ls[2]),'Бег')})],['Есть видимая линия hr',()=>$('hr')&&vis($('hr'))]])
 ]],
 ['Картинки и ссылки',[
-Tk('Картинка','z','Вставьте картинку из файла <code>photo.jpg</code> с альтернативным текстом. Впишите названия атрибутов на месте <b class="bl">___</b>.',pgHtml('Картинка','  <img ___="photo.jpg" ___="Моё фото">'),'Адрес файла — <code>src</code>, альтернативный текст — <code>alt</code>.',[['Есть видимый img с адресом src',()=>$('img')&&vis($('img'))&&attr($('img'),'src')!==''],['Есть непустой alt',()=>$('img')&&attr($('img'),'alt')!=='']]),
-Tk('Ширина картинки','z','Вставьте картинку (адрес любой, например <code>cat.jpg</code>) с alt-текстом. Задайте ей ширину <code>200</code> атрибутом.',pgHtml('Ширина картинки','  <img src="___" alt="___" ___="___">'),'Атрибут <code>width</code> задаётся без единиц измерения.',[['Есть видимый img с src и alt',()=>$('img')&&vis($('img'))&&attr($('img'),'src')!==''&&attr($('img'),'alt')!==''],['width равен 200',()=>$('img')&&attr($('img'),'width')==='200']]),
-Tk('Картинка с подписью','z','Оформите картинку с подписью: внутри тега <code>figure</code> поместите <code>img</code> (с src и alt) и подпись <code>figcaption</code>.',pgHtml('Картинка с подписью','  <___>\n    <img src="cat.jpg" alt="___">\n    <___>Подпись к картинке</___>\n  </___>'),'Структура: <code>figure</code> → <code>img</code> и <code>figcaption</code>.',[['Есть figure с видимым img[src] внутри',()=>$('figure img')&&vis($('figure img'))&&attr($('figure img'),'src')!==''],['У картинки есть непустой alt',()=>$('figure img')&&attr($('figure img'),'alt')!==''],['Есть непустая подпись figcaption',()=>$('figure figcaption')&&vis($('figure figcaption'))&&tx($('figure figcaption'))!='']]),
-Tk('Первая ссылка','z','Сделайте ссылку с текстом «Мой сайт», ведущую на <code>https://example.com</code>. Впишите название атрибута на месте <b class="bl">___</b>.',pgHtml('Первая ссылка','  <a ___="https://example.com">Мой сайт</a>'),'Адрес ссылки задаёт атрибут <code>href</code>.',[['Есть видимая ссылка a',()=>$('a')&&vis($('a'))],['Адрес ведёт на example.com',()=>$('a')&&/^https?:\/\/(www\.)?example\.com(?:[\/?#]|$)/i.test(attr($('a'),'href'))],['Текст «Мой сайт»',()=>$('a')&&tx($('a'))=='Мой сайт']]),
-Tk('Новая вкладка','z','Сделайте ссылку «Википедия» на <code>https://wikipedia.org</code>, которая открывается в новой вкладке.',pgHtml('Новая вкладка','  <a href="___" ___="___">Википедия</a>'),'Атрибут <code>target="_blank"</code>.',[['Есть ссылка «Википедия» на wikipedia.org',()=>$$('a').some(a=>vis(a)&&tx(a)=='Википедия'&&/^https?:\/\/(?:[a-z-]+\.)?wikipedia\.org(?:[\/?#]|$)/i.test(attr(a,'href')))],['Открывается в новой вкладке',()=>$$('a').some(a=>vis(a)&&tx(a)=='Википедия'&&/^https?:\/\/(?:[a-z-]+\.)?wikipedia\.org(?:[\/?#]|$)/i.test(attr(a,'href'))&&attr(a,'target')==='_blank')]]),
-Tk('Картинка-ссылка','z','Сделайте картинку, при нажатии на которую открывается <code>https://example.com</code>. У картинки должны быть <code>src</code> и <code>alt</code>.',pgHtml('Картинка-ссылка','  <a href="___">\n    <img src="pic.jpg" alt="___">\n  </a>'),'Тег <code>img</code> нужно положить внутрь тега <code>a</code>.',[['Есть видимый img[src] внутри a',()=>$('a img')&&vis($('a img'))&&attr($('a img'),'src')!==''],['Ссылка ведёт на example.com',()=>$('a img')&&/^https?:\/\/(www\.)?example\.com(?:[\/?#]|$)/i.test(attr($('a img').closest('a'),'href'))],['У картинки есть непустой alt',()=>$('a img')&&attr($('a img'),'alt')!=='']]),
-Tk('Страница и почта','z','Сделайте две ссылки с текстом: на страницу своего сайта <code>about.html</code> и на электронную почту.',pgHtml('Страница и почта','  <a href="___">О сайте</a>\n  <a href="___">Написать мне</a>'),'Почта: <code>href="mailto:name@example.com"</code>. Для страницы достаточно имени файла.',[['Ссылка на about.html',()=>$$('a').some(a=>vis(a)&&tx(a)!=''&&/^(?:\.\/)?about\.html(?:[?#].*)?$/i.test(attr(a,'href')))],['Ссылка mailto:',()=>$$('a').some(a=>vis(a)&&tx(a)!=''&&/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(attr(a,'href')))],['У всех ссылок есть текст',()=>{var a=$$('a');return a.length>=2&&a.every(e=>vis(e)&&tx(e)!='')}]]),
-Tk('Ссылка вниз','z','Сделайте ссылку «Вниз» в начале страницы, которая переходит к заголовку <code>h2</code> с идентификатором <code>down</code>. Под заголовком — абзац.',pgHtml('Ссылка вниз','  <a href="___">Вниз</a>\n  <h2 id="___">Нижний раздел</h2>\n  <p>Текст раздела</p>'),'У заголовка: <code>&lt;h2 id="down"&gt;</code>. Ссылка: <code>&lt;a href="#down"&gt;</code>.',[['Есть видимый h2#down с текстом',()=>$('h2#down')&&vis($('h2#down'))&&tx($('h2#down'))!=''],['Есть ссылка #down с текстом выше заголовка',()=>{var a=$('a[href="#down"]'),h=$('h2#down');return a&&vis(a)&&tx(a)!=''&&h&&!!(a.compareDocumentPosition(h)&4)}],['Под заголовком есть непустой абзац',()=>{var h=$('h2#down');return h&&$$('p').some(p=>vis(p)&&tx(p)!=''&&!!(h.compareDocumentPosition(p)&4))}]]),
-Tk('Звук и видео','z','Добавьте на страницу аудиоплеер и видеоплеер с кнопками управления. Файлы: <code>song.mp3</code> и <code>clip.mp4</code>.',pgHtml('Звук и видео','  <audio src="___" ___></audio>\n  <video src="___" ___></video>'),'Теги <code>audio</code> и <code>video</code>, атрибут <code>controls</code>. Файл — через <code>src</code>.',[['Есть audio с controls и файлом song.mp3',()=>{var a=$('audio[controls]'),src=a&&(attr(a,'src')||($('source',a)&&attr($('source',a),'src'))||'');return a&&vis(a)&&/(?:^|\/)song\.mp3(?:[?#].*)?$/i.test(src)}],['Есть video с controls и файлом clip.mp4',()=>{var v=$('video[controls]'),src=v&&(attr(v,'src')||($('source',v)&&attr($('source',v),'src'))||'');return v&&vis(v)&&/(?:^|\/)clip\.mp4(?:[?#].*)?$/i.test(src)}]]),
-Tk('Мини-галерея','z','Сделайте заголовок <code>h1</code> и две картинки с alt-текстом. Каждая картинка — ссылка на свой файл (например <code>1.jpg</code> и <code>2.jpg</code>).',pgHtml('Мини-галерея','  <h1>Галерея</h1>\n  <a href="___"><img src="___" alt="___"></a>\n  <a href="___"><img src="___" alt="___"></a>'),'Каждая картинка: <code>&lt;a href="1.jpg"&gt;&lt;img src="1.jpg" alt="…"&gt;&lt;/a&gt;</code>.',[['Есть видимый h1',()=>$('h1')&&vis($('h1'))&&tx($('h1'))!=''],['Две картинки-ссылки с href и src',()=>$$('a[href] img').filter(i=>vis(i)&&attr(i,'src')!==''&&attr(i.closest('a'),'href')!=='').length>=2],['У всех картинок есть непустой alt',()=>{var imgs=$$('img');return imgs.length>=2&&imgs.every(i=>attr(i,'alt')!=='')}]])
+Tk('Картинка','z','Вставьте картинку из файла <code>photo.jpg</code> с альтернативным текстом <code>alt</code> — <span class="tk-q">Моё фото</span>.',pgHtml('Картинка','  '),'Адрес файла — <code>src</code>, альтернативный текст — <code>alt</code>.',[['Есть видимый img с адресом src',()=>$('img')&&vis($('img'))&&attr($('img'),'src')!==''],['alt равен «Моё фото»',()=>$('img')&&eqTx(attr($('img'),'alt'),'Моё фото')]]),
+Tk('Ширина картинки','z','Вставьте картинку (например <code>cat.jpg</code>) с текстом <code>alt</code> — <span class="tk-q">Рыжий кот</span> и задайте ей ширину <code>200</code> атрибутом.',pgHtml('Ширина картинки','  '),'Атрибут <code>width</code> задаётся без единиц измерения.',[['Есть видимый img с src и alt «Рыжий кот»',()=>$('img')&&vis($('img'))&&attr($('img'),'src')!==''&&eqTx(attr($('img'),'alt'),'Рыжий кот')],['width равен 200',()=>$('img')&&attr($('img'),'width')==='200']]),
+Tk('Первая ссылка','z','Сделайте ссылку с текстом <span class="tk-q">Мой сайт</span>, ведущую на <code>https://example.com</code>.',pgHtml('Первая ссылка','  Мой сайт'),'Адрес ссылки задаёт атрибут <code>href</code>.',[['Есть видимая ссылка a',()=>$('a')&&vis($('a'))],['Адрес ведёт на example.com',()=>$('a')&&/^https?:\/\/(www\.)?example\.com(?:[\/?#]|$)/i.test(attr($('a'),'href'))],['Текст «Мой сайт»',()=>$('a')&&tx($('a'))=='Мой сайт']]),
+Tk('Новая вкладка','z','Сделайте ссылку <span class="tk-q">Википедия</span> на <code>https://wikipedia.org</code>, которая открывается в новой вкладке.',pgHtml('Новая вкладка','  Википедия'),'Атрибут <code>target="_blank"</code>.',[['Есть ссылка «Википедия» на wikipedia.org',()=>$$('a').some(a=>vis(a)&&tx(a)=='Википедия'&&/^https?:\/\/(?:[a-z-]+\.)?wikipedia\.org(?:[\/?#]|$)/i.test(attr(a,'href')))],['Открывается в новой вкладке',()=>$$('a').some(a=>vis(a)&&tx(a)=='Википедия'&&/^https?:\/\/(?:[a-z-]+\.)?wikipedia\.org(?:[\/?#]|$)/i.test(attr(a,'href'))&&attr(a,'target')==='_blank')]]),
+Tk('Картинка с подписью','z','Оформите картинку в теге <code>figure</code>:<ul class="tk-list"><li>картинка <code>img</code> с <code>src</code> и <code>alt</code> — <span class="tk-q">Морской берег</span></li><li>подпись <code>figcaption</code> — <span class="tk-q">Закат на море</span></li></ul>',pgHtml('Картинка с подписью','  Подпись к картинке'),'Структура: <code>figure</code> → <code>img</code> и <code>figcaption</code>. Текст заготовки замените на <span class="tk-q">Закат на море</span>.',[['Есть figure с видимым img[src] внутри',()=>$('figure img')&&vis($('figure img'))&&attr($('figure img'),'src')!==''],['alt картинки равен «Морской берег»',()=>$('figure img')&&eqTx(attr($('figure img'),'alt'),'Морской берег')],['Подпись figcaption равна «Закат на море»',()=>$('figure figcaption')&&vis($('figure figcaption'))&&eqTx(tx($('figure figcaption')),'Закат на море')]]),
+Tk('Картинка-ссылка','z','Сделайте картинку-ссылку на <code>https://example.com</code>. Задайте картинке <code>src</code> и <code>alt</code> — <span class="tk-q">Перейти на сайт</span>.',pgHtml('Картинка-ссылка','  '),'Тег <code>img</code> нужно положить внутрь тега <code>a</code>.',[['Есть видимый img[src] внутри a',()=>$('a img')&&vis($('a img'))&&attr($('a img'),'src')!==''],['Ссылка ведёт на example.com',()=>$('a img')&&/^https?:\/\/(www\.)?example\.com(?:[\/?#]|$)/i.test(attr($('a img').closest('a'),'href'))],['alt картинки равен «Перейти на сайт»',()=>$('a img')&&eqTx(attr($('a img'),'alt'),'Перейти на сайт')]]),
+Tk('Страница и почта','z','Сделайте две ссылки:<ul class="tk-list"><li>с текстом <span class="tk-q">О проекте</span> на страницу <code>about.html</code></li><li>с текстом <span class="tk-q">Связаться с автором</span> на электронную почту</li></ul>',pgHtml('Страница и почта','  О сайте\n  Написать мне'),'Почта: <code>href="mailto:name@example.com"</code>. Замените тексты заготовки на указанные.',[['Ссылка «О проекте» на about.html',()=>$$('a').some(a=>vis(a)&&eqTx(tx(a),'О проекте')&&/^(?:\.\/)?about\.html(?:[?#].*)?$/i.test(attr(a,'href')))],['Ссылка «Связаться с автором» с mailto:',()=>$$('a').some(a=>vis(a)&&eqTx(tx(a),'Связаться с автором')&&/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(attr(a,'href')))]]),
+Tk('Звук и видео','z','Добавьте на страницу аудиоплеер и видеоплеер с кнопками управления. Файлы: <code>song.mp3</code> и <code>clip.mp4</code>.',pgHtml('Звук и видео','  '),'Теги <code>audio</code> и <code>video</code>, атрибут <code>controls</code>. Файл — через <code>src</code>.',[['Есть audio с controls и файлом song.mp3',()=>{var a=$('audio[controls]'),src=a&&(attr(a,'src')||($('source',a)&&attr($('source',a),'src'))||'');return a&&vis(a)&&/(?:^|\/)song\.mp3(?:[?#].*)?$/i.test(src)}],['Есть video с controls и файлом clip.mp4',()=>{var v=$('video[controls]'),src=v&&(attr(v,'src')||($('source',v)&&attr($('source',v),'src'))||'');return v&&vis(v)&&/(?:^|\/)clip\.mp4(?:[?#].*)?$/i.test(src)}]]),
+Tk('Ссылка вниз','z','Сделайте переход внутри страницы:<ul class="tk-list"><li>ссылка в начале — <span class="tk-q">Вниз</span></li><li>заголовок <code>h2</code> с <code>id="down"</code> — <span class="tk-q">Контакты</span></li><li>абзац под заголовком — <span class="tk-q">Наш адрес в сети</span></li></ul>',pgHtml('Ссылка вниз','  Вниз\n  Нижний раздел\n  Текст раздела'),'У заголовка: <code>&lt;h2 id="down"&gt;</code>. Ссылка: <code>&lt;a href="#down"&gt;Вниз&lt;/a&gt;</code>. Замените <span class="tk-q">Нижний раздел</span> и <span class="tk-q">Текст раздела</span> на указанные тексты.',[['Есть видимый h2#down с текстом «Контакты»',()=>$('h2#down')&&vis($('h2#down'))&&eqTx(tx($('h2#down')),'Контакты')],['Есть ссылка #down с текстом «Вниз» выше заголовка',()=>{var a=$('a[href="#down"]'),h=$('h2#down');return a&&vis(a)&&eqTx(tx(a),'Вниз')&&h&&!!(a.compareDocumentPosition(h)&4)}],['Под заголовком есть абзац «Наш адрес в сети»',()=>{var h=$('h2#down');return h&&$$('p').some(p=>vis(p)&&eqTx(tx(p),'Наш адрес в сети')&&!!(h.compareDocumentPosition(p)&4))}]]),
+Tk('Мини-галерея','z','Соберите мини-галерею:<ul class="tk-list"><li>заголовок <code>h1</code> — <span class="tk-q">Мои фотографии</span></li><li>две картинки-ссылки на свои файлы (например <code>1.jpg</code> и <code>2.jpg</code>)</li><li>значения <code>alt</code>: <span class="tk-q">Первое фото</span> и <span class="tk-q">Второе фото</span></li></ul>',pgHtml('Мини-галерея','  Галерея'),'Каждая картинка: <code>&lt;a href="1.jpg"&gt;&lt;img src="1.jpg" alt="Первое фото"&gt;&lt;/a&gt;</code>. Слово <span class="tk-q">Галерея</span> замените на <span class="tk-q">Мои фотографии</span>.',[['Есть видимый h1 «Мои фотографии»',()=>$('h1')&&vis($('h1'))&&eqTx(tx($('h1')),'Мои фотографии')],['Две картинки-ссылки с href и src',()=>$$('a[href] img').filter(i=>vis(i)&&attr(i,'src')!==''&&attr(i.closest('a'),'href')!=='').length>=2],['У картинок alt «Первое фото» и «Второе фото»',()=>{var alts=$$('a[href] img').map(i=>attr(i,'alt'));return alts.length>=2&&eqTx(alts[0],'Первое фото')&&eqTx(alts[1],'Второе фото')}]])
+]],
+['CSS: оформление',[
+Tk('Цвет и выравнивание','z','Сделайте заголовок <code>h1</code> красным и выровняйте его по центру через CSS в <code>&lt;style&gt;</code>.',pgHtml('Цвет и выравнивание','  <h1>Привет!</h1>',''),'Цвет — <code>red</code>, выравнивание по центру — <code>center</code>.',[['Есть видимый h1 с осмысленным текстом',()=>$('h1')&&vis($('h1'))&&okTx(tx($('h1')))],['Правило в <style> для h1',()=>hasRule(/\bh1\b/i,/^color$/i)&&hasRule(/\bh1\b/i,/^text-align$/i)],['Цвет красный',()=>{var c=col($('h1'),'color');return c[0]>180&&c[1]<90&&c[2]<90}],['Выровнен по центру',()=>css($('h1'),'textAlign')=='center']]),
+Tk('Размер и курсив','z','Абзацу задайте размер шрифта <code>20px</code> и курсив через CSS в <code>&lt;style&gt;</code>.',pgHtml('Размер и курсив','  <p>Пример текста</p>',''),'Свойства: <code>font-size</code> и <code>font-style: italic</code>.',[['Есть видимый абзац с осмысленным текстом',()=>$('p')&&vis($('p'))&&okTx(tx($('p')))],['Правило в <style> для p',()=>hasRule(/\bp\b/i,/^font-size$/i)&&hasRule(/\bp\b/i,/^font-style$/i)],['Размер 20px',()=>px($('p'),'fontSize')==20],['Курсив',()=>css($('p'),'fontStyle')=='italic']]),
+Tk('Цвет фона','z','Сделайте фон страницы светло-жёлтым, а цвет текста синим через CSS в <code>&lt;style&gt;</code>.',pgHtml('Цвет фона','  <p>Привет!</p>',''),'Цвета: <code>lightyellow</code> и <code>blue</code>.',[['Есть видимый абзац с осмысленным текстом',()=>$('p')&&vis($('p'))&&okTx(tx($('p')))],['Правило в <style> для body',()=>hasRule(/\bbody\b/i,/^background(-color)?$/i)&&hasRule(/\b(body|p)\b/i,/^color$/i)],['Фон светло-жёлтый',()=>{var c=col(document.body,'backgroundColor');return (c.length<4||c[3]>=0.5)&&c[0]>200&&c[1]>200&&c[2]<235}],['Текст синий',()=>{var c=col($('p'),'color');return c[2]>150&&c[0]<100&&c[1]<100}]]),
+Tk('Карточка','z','Оформите блок <code>.card</code> через CSS: цветной фон, внутренний отступ от 16px и скругление углов от 8px.',pgHtml('Карточка','  <div class="card">Карточка</div>',''),'Свойства: <code>background</code>, <code>padding</code>, <code>border-radius</code>.',[['Есть видимый .card с осмысленным текстом',()=>$('.card')&&vis($('.card'))&&okTx(tx($('.card')))],['Правило .card в <style>',()=>hasRule(/\.card\b/i,/^background(-color)?$/i)&&hasRule(/\.card\b/i,/^padding(-top)?$/i)&&hasRule(/\.card\b/i,/^border-(top-left-)?radius$/i)],['Фон задан',()=>{var c=col($('.card'),'backgroundColor');return c.length<4||c[3]>=0.5}],['padding от 16px',()=>px($('.card'),'paddingTop')>=16],['Скругление от 8px',()=>px($('.card'),'borderTopLeftRadius')>=8]]),
+Tk('Цветная кнопка','z','Сделайте кнопку <code>button</code> с синим фоном и белым текстом через CSS.',pgHtml('Цветная кнопка','  Нажми меня',''),'Свойства: <code>background</code> и <code>color</code>.',[['Есть видимая кнопка с осмысленным текстом',()=>$('button')&&vis($('button'))&&okTx(tx($('button')))],['Правило button в <style>',()=>hasRule(/\bbutton\b/i,/^background(-color)?$/i)&&hasRule(/\bbutton\b/i,/^color$/i)],['Фон синий',()=>{var c=col($('button'),'backgroundColor');return (c.length<4||c[3]>=0.5)&&c[2]>150&&c[0]<100}],['Текст белый',()=>{var c=col($('button'),'color');return c[0]>230&&c[1]>230&&c[2]>230}]]),
+Tk('Оформление ссылки','z','Сделайте ссылку <code>a</code> зелёного цвета без подчёркивания через CSS.',pgHtml('Оформление ссылки','  Ссылка',''),'Свойства: <code>color</code> и <code>text-decoration: none</code>.',[['Есть видимая ссылка с href и осмысленным текстом',()=>$('a[href]')&&vis($('a[href]'))&&attr($('a[href]'),'href')!==''&&okTx(tx($('a[href]')))],['Правило a в <style>',()=>hasRule(/\ba\b/i,/^color$/i)&&hasRule(/\ba\b/i,/^text-decoration(-line)?$/i)],['Цвет зелёный',()=>{var c=col($('a[href]'),'color');return c[1]>c[0]+40&&c[1]>c[2]+40}],['Без подчёркивания',()=>!/underline/.test(css($('a[href]'),'textDecorationLine'))]]),
+Tk('Наведение на кнопку','z','Сделайте кнопку <code>button</code>. При наведении курсора её фон должен меняться (на другой цвет).',pgHtml('Наведение на кнопку','  Наведи на меня',''),'Правило с псевдоклассом: <code>button:hover { background: … }</code>. Цвет при наведении должен отличаться от обычного.',[['Есть видимая кнопка с осмысленным текстом',()=>$('button')&&vis($('button'))&&okTx(tx($('button')))],['Есть правило :hover, меняющее фон кнопки',()=>hveDiff($('button'),'backgroundColor')||hveDiff($('button'),'backgroundImage')]]),
+Tk('Класс','z','Сделайте три абзаца. Абзац(ы) с классом <code>hot</code> сделайте красными через CSS. Остальные должны остаться чёрными.',pgHtml('Класс','  Обычный\n  Важный\n  Ещё обычный',''),'Селектор класса пишется с точкой: <code>.hot { color: red; }</code>. В HTML: <code>&lt;p class="hot"&gt;</code>.',[['Не меньше трёх видимых осмысленных абзацев',()=>{var a=$$('p');return a.length>=3&&a.every(e=>vis(e)&&okTx(tx(e)))}],['Есть абзац с классом hot',()=>$('p.hot')&&vis($('p.hot'))],['Правило .hot в <style>',()=>hasRule(/\.hot\b/i,/^color$/i)],['hot — красные',()=>{var a=$$('p.hot');return a.length>0&&a.every(e=>{var c=col(e,'color');return c[0]>180&&c[1]<90&&c[2]<90})}],['Остальные абзацы чёрные',()=>{var a=$$('p:not(.hot)');return a.length>0&&a.every(e=>{var c=col(e,'color');return c[0]<60&&c[1]<60&&c[2]<60})}]]),
+Tk('Блок с рамкой','z','Сделайте блок <code>div</code> с идентификатором <code>box</code>: ширина <code>300px</code>, сплошная рамка толщиной 2px и внутренний отступ 10px (через CSS).',pgHtml('Блок с рамкой','  Блок',''),'Селектор по id пишется с решёткой: <code>#box { … }</code>. Свойства: <code>width</code>, <code>border</code>, <code>padding</code>.',[['Есть видимый div#box с осмысленным текстом',()=>$('div#box')&&vis($('div#box'))&&okTx(tx($('#box')))],['Правило #box в <style>',()=>hasRule(/#box\b/i,/^width$/i)&&hasRule(/#box\b/i,/^border(-top)?-width$/i)&&hasRule(/#box\b/i,/^padding(-top)?$/i)],['Ширина 300px',()=>px($('#box'),'width')==300],['Сплошная рамка от 2px',()=>px($('#box'),'borderTopWidth')>=2&&css($('#box'),'borderTopStyle')=='solid'],['padding 10px и больше',()=>px($('#box'),'paddingTop')>=10]]),
+Tk('Шапка и подвал','z','Сделайте блоки <code>header</code> и <code>footer</code> с любым текстом. У шапки тёмный фон и белый текст, а текст в обоих блоках стоит по центру (через CSS).',pgHtml('Шапка и подвал','  Шапка\n  Подвал',''),'Свойства: <code>background</code>, <code>color</code>, <code>text-align</code>. Селекторы: <code>header</code> и <code>footer</code>.',[['Есть видимые header и footer с осмысленным текстом',()=>$('header')&&vis($('header'))&&okTx(tx($('header')))&&$('footer')&&vis($('footer'))&&okTx(tx($('footer')))],['Правила для header и footer в <style>',()=>hasRule(/\bheader\b/i,/^background(-color)?$/i)&&hasRule(/\bheader\b/i,/^color$/i)&&hasRule(/\bheader\b/i,/^text-align$/i)&&hasRule(/\bfooter\b/i,/^text-align$/i)],['Шапка: тёмный фон',()=>{var c=col($('header'),'backgroundColor');return (c.length<4||c[3]>=0.5)&&c[0]+c[1]+c[2]<300}],['Шапка: белый текст',()=>{var c=col($('header'),'color');return c[0]+c[1]+c[2]>650}],['Текст по центру в обоих блоках',()=>css($('header'),'textAlign')=='center'&&css($('footer'),'textAlign')=='center']])
 ]]
 ];
 var TASKS={},TK=null;
@@ -2816,7 +2919,72 @@ function injectHarness(html,tok,nonce,fns){
   return html+'\n'+h;
 }
 /* помощники, доступные проверкам внутри страницы ученика */
-var HP='(function(){var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))},css=function(e,p){return e?getComputedStyle(e)[p]:""},px=function(e,p){return parseFloat(css(e,p))||0},col=function(e,p){return(css(e,p).match(/[\\d.]+/g)||[]).map(Number)},tx=function(e){return e?e.textContent.replace(/[\\s\\u200b-\\u200f\\ufeff]+/g," ").trim():""},attr=function(e,n){return e?(e.getAttribute(n)||"").replace(/[\\s\\u200b-\\u200f\\ufeff]+/g," ").trim():""},vis=function(e){if(!e)return false;var c=e;while(c&&c.nodeType===1){var s=getComputedStyle(c);if(s.display==="none"||s.visibility==="hidden"||parseFloat(s.opacity)===0)return false;c=c.parentElement}return true},wait=function(n){return new Promise(function(r){setTimeout(r,n||30)})},RL=function(){var o=[];[].forEach.call(document.styleSheets,function(s){try{[].forEach.call(s.cssRules,function f(r){if(r.selectorText)o.push(r);if(r.cssRules&&r.type!==7)[].forEach.call(r.cssRules,f)})}catch(e){}});return o},hasRule=function(selRe,propRe){return RL().some(function(r){if(!r.selectorText)return false;if(!r.selectorText.split(",").some(function(part){return selRe.test(part.trim())}))return false;if(!propRe)return true;for(var i=0;i<r.style.length;i++){if(propRe.test(r.style[i]))return true}return false})},hveDiff=function(el,prop){if(!el)return false;var base=css(el,prop),kebab=prop.replace(/[A-Z]/g,function(m){return"-"+m.toLowerCase()});var rules=RL().filter(function(r){if(!r.selectorText||!/:hover/.test(r.selectorText))return false;if(!r.style.getPropertyValue(kebab))return false;return r.selectorText.split(",").some(function(s){if(!/:hover/.test(s))return false;var cl=s.replace(/:hover/g,"").trim()||"*";try{return el.matches(cl)}catch(e){return false}})});if(!rules.length)return false;var p=document.createElement("span"),cs=getComputedStyle(el);p.style.cssText="position:fixed;left:-9999px;visibility:hidden;color:"+cs.color;for(var i=0;i<cs.length;i++){var pn=cs[i];if(pn.indexOf("--")===0)p.style.setProperty(pn,cs.getPropertyValue(pn))}(el.parentElement||document.body).appendChild(p);var diff=rules.some(function(r){var v=r.style.getPropertyValue(kebab);if(!v)return false;p.style[prop]="";p.style[prop]=v;var nv=css(p,prop);return !!nv&&nv!==base});p.remove();return diff};';
+function okTx(s,opts){
+  opts=opts||{};
+  s=String(s||'').replace(/[\s\u200b-\u200f\ufeff]+/g,' ').trim();
+  if(!s)return false;
+  var nrm=s.toLowerCase().replace(/^[^a-zа-яё0-9]+|[^a-zа-яё0-9]+$/gi,'').trim();
+  if(opts.ban&&opts.ban.indexOf(nrm)>=0)return false;
+  if(opts.noStub&&/^(пункт|шаг|строка|абзац|заголовок|подзаголовок|раздел|ячейка|элемент|тест|бла(\s+бла)*|ля(\s+ля)*|первый\s+абзац|второй\s+абзац|первая\s+строка|вторая\s+строка|главный\s+заголовок|здесь\s+ваш\s+текст|текст\s+справа|текст\s+раздела|нижний\s+раздел|подпись\s+к\s+картинке)(\s*\d+)?$/i.test(nrm))return false;
+  if(/^\d+$/.test(s))return !!opts.num&&s.length<=6;
+  var raw=s.split(/[\s-]+/).filter(Boolean),tokens=[];
+  for(var i=0;i<raw.length;i++){
+    var t=raw[i];
+    if(/^(c\+\+|c#)$/i.test(t)){tokens.push(t);continue}
+    t=t.replace(/^[^a-zA-Zа-яА-ЯёЁ0-9]+|[^a-zA-Zа-яА-ЯёЁ0-9]+$/g,'');
+    if(t)tokens.push(t);
+  }
+  if(!tokens.length)return false;
+  var OK_SHORT=/^(html|css|js|ts|php|sql|xml|svg|png|jpg|gif|mp3|mp4|pdf|url|dom|api|rgb|vk|tg|ok|pc|tv|hr|br|li|ul|ol|h[1-6]|div|img|id|it|ui|ux|ai|2d|3d|c\+\+|c#|hi|no|go|up|my|me|we|he|it|is|by|do|to|in|on|at|of|or|an|as|so|us|да|но|не|на|по|за|от|до|из|ко|во|со|об|уж|ли|бы|же|он|мы|вы|ты|её|их|им|ум|ад|ёж|яд|юг|як|ус|ил|щи|ай|ой|эй|ох|ах|ух|ас)$/i;
+  var ROWS=['йцукенгшщзхъ','ъхзщшгнекуцй','фывапролджэ','эждлорпавыф','ячсмитьбю','юбьтимсчя','qwertyuiop','poiuytrewq','asdfghjkl','lkjhgfdsa','zxcvbnm','mnbvcxz','йфяцычувскамепинртгоьшлбщдюзжэ','qazwsxedcrfvtgbyhnujmikolp'];
+  var hasWord=false;
+  for(var i=0;i<tokens.length;i++){
+    var w=tokens[i];
+    if(/^\d+$/.test(w))continue;
+    if(/[а-яА-ЯёЁ]/.test(w)&&/[a-zA-Z]/.test(w))return false;
+    if(OK_SHORT.test(w)){hasWord=true;continue}
+    var lets=w.replace(/[^a-zA-Zа-яА-ЯёЁ]/g,'');
+    if(!lets)continue;
+    var lo=lets.toLowerCase();
+    if(OK_SHORT.test(lo)){hasWord=true;continue}
+    if(lo.length===1){
+      if(tokens.length>1&&/^[аиоуявксaI]$/i.test(lo))continue;
+      return false;
+    }
+    if(lo.length===2){
+      if(!/[аеёиоуыэюяaeiouy]/.test(lo)||!/[бвгджзйклмнпрстфхцчшщbcdfghjklmnpqrstvwxz]/.test(lo))return false;
+      if(tokens.length===1||/^[ъь]/.test(lo))return false;
+      hasWord=true;continue;
+    }
+    if(!/[аеёиоуыэюяaeiouy]/.test(lo))return false;
+    if(/^[ъьы]/.test(lo)||/ъ$/.test(lo))return false;
+    if(/(.)\1\1/.test(lo))return false;
+    for(var r=0;r<ROWS.length;r++){
+      var row=ROWS[r];
+      for(var k=0;k<=lo.length-4;k++){
+        var sub=lo.slice(k,k+4);
+        if(row.indexOf(sub)>=0&&!/^(прол|мить|кенг)$/.test(sub))return false;
+      }
+    }
+    if(/(йцу|цук|нгш|гшщ|шщз|щзх|зхъ|фыв|олж|лдж|джэ|ячс|чсм|тьб|ьбю|выа|выф|уцй|эжд|счя|йфя|цыч|увс|абвг|бвгд|гдеё|qwe|tyu|yui|iop|asd|sdf|dfg|fgh|ghj|hjk|jkl|zxc|xcv|cvb|vbn|bnm|qaz|wsx|rfv|tgb|yhn|ujm|ewq|dsa|cxz|abcd|bcde|cdef)/.test(lo))return false;
+    if(/[бвгджзйклмнпрстфхцчшщ]{5,}/.test(lo)&&!/(вств|нстр|ртст|нтрпр|здрав|кстр|вспл)/.test(lo))return false;
+    if(/[bcdfghjklmnpqrstvwxz]{5,}/.test(lo)&&!/(ngths|tch|sch)/.test(lo))return false;
+    if(/[аеёиоуыэюя]{4,}/.test(lo)||(/[aeiouy]{4,}/.test(lo)&&!/queue/.test(lo)))return false;
+    if(/(.{2})\1\1/.test(lo))return false;
+    if(lo.length>=5){
+      var u={};
+      for(var c=0;c<lo.length;c++)u[lo[c]]=1;
+      if(Object.keys(u).length<=2)return false;
+    }
+    hasWord=true;
+  }
+  return hasWord;
+}
+function eqTx(a,b){
+  var n=function(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[—–]/g,'-').replace(/[\s\u200b-\u200f\ufeff]+/g,' ').replace(/^[.,!?:;«»"'()\s]+|[.,!?:;«»"'()\s]+$/g,'').trim()};
+  return n(a)===n(b);
+}
+var HP='(function(){var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))},css=function(e,p){return e?getComputedStyle(e)[p]:""},px=function(e,p){return parseFloat(css(e,p))||0},col=function(e,p){return(css(e,p).match(/[\\d.]+/g)||[]).map(Number)},tx=function(e){return e?e.textContent.replace(/[\\s\\u200b-\\u200f\\ufeff]+/g," ").trim():""},attr=function(e,n){return e?(e.getAttribute(n)||"").replace(/[\\s\\u200b-\\u200f\\ufeff]+/g," ").trim():""},vis=function(e){if(!e)return false;var c=e;while(c&&c.nodeType===1){var s=getComputedStyle(c);if(s.display==="none"||s.visibility==="hidden"||parseFloat(s.opacity)===0)return false;c=c.parentElement}return true},wait=function(n){return new Promise(function(r){setTimeout(r,n||30)})},RL=function(){var o=[];[].forEach.call(document.styleSheets,function(s){try{[].forEach.call(s.cssRules,function f(r){if(r.selectorText)o.push(r);if(r.cssRules&&r.type!==7)[].forEach.call(r.cssRules,f)})}catch(e){}});return o},hasRule=function(selRe,propRe){return RL().some(function(r){if(!r.selectorText)return false;if(!r.selectorText.split(",").some(function(part){return selRe.test(part.trim())}))return false;if(!propRe)return true;for(var i=0;i<r.style.length;i++){if(propRe.test(r.style[i]))return true}return false})},hveDiff=function(el,prop){if(!el)return false;var base=css(el,prop),kebab=prop.replace(/[A-Z]/g,function(m){return"-"+m.toLowerCase()});var rules=RL().filter(function(r){if(!r.selectorText||!/:hover/.test(r.selectorText))return false;if(!r.style.getPropertyValue(kebab))return false;return r.selectorText.split(",").some(function(s){if(!/:hover/.test(s))return false;var cl=s.replace(/:hover/g,"").trim()||"*";try{return el.matches(cl)}catch(e){return false}})});if(!rules.length)return false;var p=document.createElement("span"),cs=getComputedStyle(el);p.style.cssText="position:fixed;left:-9999px;visibility:hidden;color:"+cs.color;for(var i=0;i<cs.length;i++){var pn=cs[i];if(pn.indexOf("--")===0)p.style.setProperty(pn,cs.getPropertyValue(pn))}(el.parentElement||document.body).appendChild(p);var diff=rules.some(function(r){var v=r.style.getPropertyValue(kebab);if(!v)return false;p.style[prop]="";p.style[prop]=v;var nv=css(p,prop);return !!nv&&nv!==base});p.remove();return diff},okTx='+okTx.toString()+',eqTx='+eqTx.toString()+';';
 function harness(tok,nonce,fns){return '<script nonce="'+nonce+'" id="__h">'+HP+'var K=['+fns+'],TOK='+JSON.stringify(tok)+',PM=parent.postMessage.bind(parent);var go=async function(){if(go.d)return;go.d=1;await wait(80);var R=[];for(var i=0;i<K.length;i++){try{R.push(!!(await K[i]()))}catch(e){R.push(false)}}PM({__t:TOK,r:R},"*")};addEventListener("load",go);if(document.readyState==="complete")go()})()<\/script>'}
 function buildMenu(){
   var m=$('tkmenu');m.innerHTML='';
@@ -2931,6 +3099,7 @@ async function check(){
   if(n===total){t.done=true;t.doneNorm=normDone(t.html);sum='<div class="tk-sum ok">✔ Задание выполнено!</div>';setStat('Задание выполнено ('+n+'/'+total+')','green');toast('Задание выполнено!')}
   else{t.done=false;t.doneNorm='';sum='<div class="tk-sum bad">Пройдено проверок: '+n+' из '+total+'</div>';setStat('Пройдено проверок: '+n+' из '+total,'red')}
   $('tk-res').innerHTML=sum+tbl;updProg();persist();
+  if(innerWidth<=760)try{$('tk-res').scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
 }
 $('tk-chk').onclick=check;
 if($('tbChk'))$('tbChk').onclick=check;
@@ -2969,7 +3138,7 @@ $('tk-rs').onclick=function(){
   };
 });
 if($('mnNew'))$('mnNew').onclick=function(){closeMenus();addTab()};
-if($('mnDir'))$('mnDir').onclick=function(){closeMenus();$('opd').click()};
+if($('mnDir'))$('mnDir').addEventListener('click',function(){closeMenus()});
 if($('mnSave'))$('mnSave').onclick=function(){closeMenus();$('save').click()};
 var fileLbl=document.querySelector('#mb label[for="file"]');
 if(fileLbl)fileLbl.addEventListener('click',function(){closeMenus()});
