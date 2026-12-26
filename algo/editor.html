@@ -18,6 +18,14 @@ header{display:flex;flex-direction:column;gap:8px;padding:10px 14px;border-botto
 button.ghost{background:transparent;border-color:var(--e2);color:var(--m)}
 button.ghost:hover{color:var(--i);border-color:var(--e)}
 .empty-gate{max-width:620px;margin:24px auto;padding:20px 22px;background:var(--p);border:1px solid var(--e2);border-radius:10px}
+dialog.gh-dlg{border:1px solid var(--e);border-radius:10px;padding:18px 20px;max-width:440px;width:92vw;background:var(--p);color:var(--i);box-shadow:0 12px 36px rgba(0,0,0,.28)}
+dialog.gh-dlg::backdrop{background:rgba(15,20,35,.45)}
+dialog.gh-dlg h3{margin:0 0 6px;font-size:17px}
+dialog.gh-dlg p{margin:0 0 12px;font-size:13.5px;color:var(--m)}
+dialog.gh-dlg .chk{display:flex;align-items:center;gap:8px;font-weight:400;margin:4px 0 12px;cursor:pointer}
+dialog.gh-dlg .chk input{width:auto;margin:0}
+dialog.gh-dlg .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+dialog.gh-dlg .gh-err{color:var(--bad);font-size:13.5px;min-height:1.2em;margin-top:8px}
 .empty-gate h2{margin:0 0 8px;font-size:19px}
 .empty-gate p{margin:0 0 14px;color:var(--m)}
 .empty-gate .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -126,11 +134,13 @@ textarea{font:14px/1.42 Consolas,'JetBrains Mono',monospace;resize:vertical;tab-
   <div id="grades" class="grades" role="tablist" aria-label="Выбор класса"></div>
   <div class="hdr-files">
    <button id="dirBtn" title="Выбрать папку с уроками, чтобы переключаться между классами и сохранять в файлы">Папка</button>
+   <button id="ghBtn" class="ghost" title="Настроить репозиторий и токен GitHub (общий с админкой тестов)">GitHub…</button>
    <button id="open" class="ghost" title="Открыть произвольный файл вручную">Другой файл…</button>
   </div>
  </div>
  <div class="hdr-row">
   <button id="save" class="pri" disabled>Сохранить</button>
+  <button id="saveGh" disabled title="Сохранить прямо в GitHub (использует тот же токен, что и админка тестов)">Сохранить на GitHub</button>
   <button id="bak" disabled>Скачать оригинал</button>
   <select id="addSec" hidden title="Раздел для нового задания">
    <option value="algo">Алгоритмы (algo)</option>
@@ -148,6 +158,19 @@ textarea{font:14px/1.42 Consolas,'JetBrains Mono',monospace;resize:vertical;tab-
  <input type="file" id="dirInp" webkitdirectory hidden>
  <input type="file" id="file" accept=".html,.js" hidden>
 </header>
+<dialog id="ghDlg" class="gh-dlg">
+ <h3>Сохранение в GitHub</h3>
+ <p>Используется тот же один токен (<b>Contents: Read and write</b>), что и в админке тестов. Он хранится только в этом браузере.</p>
+ <label>Репозиторий (логин/имя)<input type="text" id="ghRepo" placeholder="ivanov/site" autocomplete="off"></label>
+ <label>Токен GitHub<input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off"></label>
+ <label class="chk"><input type="checkbox" id="ghRemember" checked> Запомнить на этом компьютере</label>
+ <div class="acts">
+  <button type="button" id="ghSaveCfg" class="pri">Сохранить</button>
+  <button type="button" id="ghClearCfg" class="ghost">Забыть токен</button>
+  <button type="button" id="ghCancel" class="ghost">Закрыть</button>
+ </div>
+ <div id="ghErr" class="gh-err"></div>
+</dialog>
 <main><nav id="list"></nav><section id="form"></section></main>
 <script>
 /*core*/
@@ -1809,7 +1832,7 @@ function renderGrades(){
 function showEmptyGate(reason){
  D=null;cur=null;activeGrade=null;fname='';orig='';dirty=false;
  $('list').textContent='';
- $('save').disabled=$('bak').disabled=$('add').disabled=$('del').disabled=true;
+ $('save').disabled=$('saveGh').disabled=$('bak').disabled=$('add').disabled=$('del').disabled=true;
  if($('addSec'))$('addSec').hidden=true;
  if($('dup'))$('dup').hidden=true;
  renderGrades();
@@ -1829,7 +1852,7 @@ function load(text,name,gradeId=null,fileHandle=null){
  if(D.type==='py'&&cur&&$('addSec'))$('addSec').value=cur.g;
  PV.variant=-1;PV.seed=null;
  refresh();renderGrades();list();form();
- $('save').disabled=$('bak').disabled=$('add').disabled=false;
+ $('save').disabled=$('saveGh').disabled=$('bak').disabled=$('add').disabled=false;
  say((activeGrade?gradeLabel(activeGrade):name)+': заданий '+items().length);
 }
 function download(text,name){
@@ -1946,6 +1969,98 @@ $('save').onclick=async()=>{
 async function saveLocal(text,name){
  try{const r=await fetch('__save?name='+encodeURIComponent(name),{method:'POST',body:text});return r.ok}catch{return false}
 }
+/* ---------- сохранение напрямую в GitHub (общий токен qa с docs/admin/index.html) ---------- */
+function ghLoadCreds(){
+ try{return JSON.parse(sessionStorage.getItem('qa')||localStorage.getItem('qa')||'null')}catch{return null}
+}
+function ghSaveCreds(repo,token,remember){
+ const v=JSON.stringify({repo,token});
+ try{sessionStorage.removeItem('qa');localStorage.removeItem('qa');(remember?localStorage:sessionStorage).setItem('qa',v)}catch{}
+}
+function ghB64(str){
+ const bytes=new TextEncoder().encode(str);let bin='';
+ for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ return btoa(bin);
+}
+function ghCleanRepo(s){
+ return String(s||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');
+}
+function ghDefaultRepo(){
+ const h=location.hostname;
+ return h.endsWith('.github.io')?(h.split('.')[0]+'/'+(location.pathname.split('/')[1]||'')):'';
+}
+let ghPendingPush=false;
+function openGhDlg(pushAfter){
+ ghPendingPush=!!pushAfter;
+ const c=ghLoadCreds();
+ $('ghRepo').value=(c&&c.repo)||ghDefaultRepo();
+ $('ghToken').value=(c&&c.token)||'';
+ $('ghRemember').checked=c?!!localStorage.getItem('qa'):true;
+ $('ghErr').textContent='';
+ $('ghSaveCfg').textContent=pushAfter?'Подключить и сохранить':'Сохранить';
+ $('ghDlg').showModal();
+}
+async function pushToGithub(repo,token){
+ if(!D||!fname)throw Error('Сначала откройте файл заданий');
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo))throw Error('Укажите репозиторий в виде «логин/имя».');
+ if(!token)throw Error('Вставьте токен GitHub (Contents: Read and write).');
+ if(!/^[\w.-]+\.(html|js)$/i.test(fname))throw Error('Недопустимое имя файла: '+fname);
+ const path='algo/'+fname;
+ const out=build(D);
+ const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
+ const rInfo=await fetch('https://api.github.com/repos/'+repo,{cache:'no-store',headers});
+ if(!rInfo.ok){
+  let gm='';try{gm=(await rInfo.json()).message||''}catch{}
+  if(rInfo.status===401)throw Error('Токен не принят (401). Проверьте, что он не истёк и скопирован полностью.');
+  if(rInfo.status===404||rInfo.status===403)throw Error('Нет доступа к репозиторию «'+repo+'». Проверьте имя и права токена (Contents: Read and write). ('+rInfo.status+(gm?': '+gm:'')+')');
+  throw Error('GitHub вернул ошибку '+rInfo.status+(gm?': '+gm:''));
+ }
+ const info=await rInfo.json();
+ const branch=info.default_branch||'main';
+ let sha=null;
+ const rCur=await fetch('https://api.github.com/repos/'+repo+'/contents/'+path+'?ref='+encodeURIComponent(branch)+'&t='+Date.now(),{cache:'no-store',headers});
+ if(rCur.ok){const curFile=await rCur.json();sha=curFile.sha||null}
+ else if(rCur.status!==404)throw Error('Не удалось прочитать '+path+' (код '+rCur.status+').');
+ const body={message:'Обновление '+path+' через редактор',content:ghB64(out),branch};
+ if(sha)body.sha=sha;
+ const rPut=await fetch('https://api.github.com/repos/'+repo+'/contents/'+path,{method:'PUT',headers,body:JSON.stringify(body)});
+ if(!rPut.ok){
+  let pm='';try{pm=(await rPut.json()).message||''}catch{}
+  if(rPut.status===409||rPut.status===422)throw Error('Файл изменился на GitHub. Обновите страницу и повторите.');
+  if(rPut.status===403)throw Error('У токена нет права записи (нужно Contents: Read and write). ('+(pm||'403')+')');
+  throw Error('Ошибка записи в GitHub: '+rPut.status+(pm?': '+pm:''));
+ }
+ if(dirFiles.has(fname))dirFiles.set(fname,{...dirFiles.get(fname),text:out,file:null});
+ orig=out;dirty=false;
+ say('✔ '+path+' сохранён в GitHub ('+new Date().toLocaleTimeString()+'). Сайт обновится через 1–2 мин.');
+}
+$('ghBtn').onclick=()=>openGhDlg(false);
+$('ghCancel').onclick=()=>$('ghDlg').close();
+$('ghClearCfg').onclick=()=>{
+ try{sessionStorage.removeItem('qa');localStorage.removeItem('qa')}catch{}
+ $('ghToken').value='';$('ghErr').textContent='Токен удалён из этого браузера.';
+};
+$('ghSaveCfg').onclick=async()=>{
+ const repo=ghCleanRepo($('ghRepo').value),token=$('ghToken').value.trim(),rem=$('ghRemember').checked;
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){$('ghErr').textContent='Укажите репозиторий в виде «логин/имя».';return}
+ if(!token){$('ghErr').textContent='Вставьте токен GitHub.';return}
+ ghSaveCreds(repo,token,rem);
+ if(!ghPendingPush){$('ghDlg').close();say('GitHub подключён: '+repo);return}
+ $('ghSaveCfg').disabled=true;$('ghErr').textContent='Отправляем в GitHub…';
+ try{
+  await pushToGithub(repo,token);
+  $('ghDlg').close();
+ }catch(e){$('ghErr').textContent=e.message||String(e)}
+ finally{$('ghSaveCfg').disabled=false}
+};
+$('saveGh').onclick=async()=>{
+ const c=ghLoadCreds();
+ if(!c||!c.repo||!c.token)return openGhDlg(true);
+ $('saveGh').disabled=true;say('Сохраняем algo/'+fname+' в GitHub…');
+ try{await pushToGithub(c.repo,c.token)}
+ catch(e){openGhDlg(true);$('ghErr').textContent=e.message||String(e);say('Ошибка сохранения в GitHub')}
+ finally{$('saveGh').disabled=!D}
+};
 $('bak').onclick=()=>download(orig,'original-'+fname);
 function splice(change){
  try{

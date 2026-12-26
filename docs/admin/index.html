@@ -415,7 +415,7 @@ async function gh(path, opt = {}) {
     let m = ''; try { m = (await r.json()).message || ''; } catch (e) {}
     let text = `GitHub: ${r.status} ${m}`;
     if (r.status === 401) text = 'Токен недействителен или истёк. Выйдите и введите новый токен.';
-    else if (r.status === 403 || r.status === 404) text = 'Нет доступа: проверьте имя репозитория и что у токена есть «Contents: Read and write» именно для этого репозитория. (' + r.status + ')';
+    else if (r.status === 403 || r.status === 404) text = 'Нет доступа: проверьте имя репозитория и что у токена есть «Contents: Read and write» именно для этого репозитория. (' + r.status + (m ? ': ' + m : '') + ')';
     const err = new Error(text); err.status = r.status; throw err;
   }
   return r;
