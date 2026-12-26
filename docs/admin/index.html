@@ -98,6 +98,11 @@
   .rtbl th { color:var(--muted); font-weight:bold; font-size:13px; }
   .rtbl tr:hover td { background:var(--bg); }
   .rmsg { margin-top:10px; white-space:pre-wrap; }
+  /* верхние вкладки */
+  .tabs { display:flex; gap:8px; margin-bottom:16px; }
+  .tabs button { flex:1; margin:0; padding:11px 16px; font-size:15px; font-weight:bold; border-radius:10px;
+    background:var(--card); color:var(--text); border:1px solid var(--line); }
+  .tabs button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -135,6 +140,11 @@
     <div id="status" class="msg hidden"></div>
 
     <div id="home">
+      <div class="tabs" role="tablist" aria-label="Разделы админки">
+        <button type="button" class="on" role="tab" aria-selected="true" id="tabTests">Тесты</button>
+        <button type="button" role="tab" aria-selected="false" id="tabResults">Результаты Бипа</button>
+      </div>
+      <div id="testsPane">
       <div class="card">
         <h2>Загрузить тесты</h2>
         <div class="muted">Файл Excel (.xlsx), ZIP (Excel + картинки) или целая папка. Можно выбрать много файлов сразу или один ZIP с несколькими тестами
@@ -164,10 +174,12 @@
         <label for="perTest" style="margin-top:0">Вопросов у ученика в каждом тесте</label>
         <div class="inline"><input type="number" id="perTest" min="1" max="100" value="5"><button class="sec" id="btnPer">Применить</button></div>
       </div>
+      </div>
 
+      <div id="resPane" class="hidden">
       <div class="card" id="resCard">
         <h2>Результаты Бипа (Google Таблица)</h2>
-        <div class="muted">Результаты учеников автоматически сохраняются в вашу Google Таблицу и загружаются прямо сюда — без Cloudflare и без второго репозитория GitHub.</div>
+        <div class="muted">Google Таблица наполняется сама сразу, как только ученик отправляет результат. Смотреть можно и прямо в Google Таблице, и здесь (с фильтрами и выгрузкой CSV) — без Cloudflare и второго репозитория.</div>
         <label for="gsUrl">URL Google Apps Script</label>
         <input type="text" id="gsUrl" value="https://script.google.com/macros/s/AKfycbzrqK5-lCrPvhxB_ozDKKJkKgx4wVdbbkZs8UIN7aH6iK8OkqEdJD4w4G-D-aufx0YH7w/exec" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
         <label for="gsKey">Ключ учителя (ADMIN_KEY)</label>
@@ -196,6 +208,10 @@
         </details>
         <div id="resMsg" class="rmsg muted"></div>
         <div class="tbar" id="resBar" style="margin-top:14px">
+          <select id="resMode" aria-label="Режим отображения">
+            <option value="best">Сводка (лучший)</option>
+            <option value="all">Все попытки</option>
+          </select>
           <select id="resClass"></select>
           <select id="resLesson"></select>
           <input type="text" id="resText" placeholder="Поиск по фамилии…">
@@ -204,6 +220,7 @@
           <button class="sec small" id="btnResCsv">Скачать CSV</button>
         </div>
         <div id="resList" style="overflow-x:auto"></div>
+      </div>
       </div>
     </div>
 
@@ -1170,32 +1187,115 @@ async function fetchGsRows(url, key) {
   return Array.isArray(j.rows) ? j.rows : [];
 }
 function resMsg(t, cls) { const m = $('#resMsg'); m.textContent = t; m.className = 'rmsg ' + (cls || 'muted'); }
-function renderResults() {
+function resLessonKey(r) { return r.page + ':' + r.level + ':' + (r.levelName || ''); }
+function resFullLesson(r) { return appName(r.page) + ' — ' + r.level + '. ' + lessonName(r.page, r.level, r.levelName); }
+function resShortLesson(r) {
+  const shortApp = { tr:'Чер.', turtle:'Чер.', robot:'Роб.', py:'Py', python:'Py', strings:'Стр.', arrays:'Мас.' }[r.page] || r.page;
+  return shortApp + ' ' + r.level;
+}
+function isBetterAttempt(a, b) {
+  if (!b) return true;
+  if (a.stars !== b.stars) return a.stars > b.stars;
+  if (a.errors !== b.errors) return a.errors < b.errors;
+  return String(a.ts || '') > String(b.ts || '');
+}
+function buildStudentSummary(view) {
+  const lessonMap = new Map();
+  const studentMap = new Map();
+  view.forEach(r => {
+    const lk = resLessonKey(r);
+    if (!lessonMap.has(lk)) {
+      lessonMap.set(lk, { key:lk, short:resShortLesson(r), full:resFullLesson(r), page:r.page, level:r.level });
+    }
+    const cls = String(r.cls || '').trim().toUpperCase();
+    const sur = String(r.surname || '').trim();
+    const sk = norm(cls) + '|' + norm(sur);
+    let st = studentMap.get(sk);
+    if (!st) { st = { cls, surname:sur, lessons:new Map() }; studentMap.set(sk, st); }
+    const cur = st.lessons.get(lk);
+    if (!cur) st.lessons.set(lk, { best:r, count:1 });
+    else {
+      cur.count++;
+      if (isBetterAttempt(r, cur.best)) cur.best = r;
+    }
+  });
+  const cols = [...lessonMap.values()].sort((a, b) =>
+    a.full.localeCompare(b.full, 'ru', { numeric:true }));
+  const students = [...studentMap.values()].sort((a, b) =>
+    a.cls.localeCompare(b.cls, 'ru', { numeric:true }) ||
+    a.surname.localeCompare(b.surname, 'ru', { numeric:true }));
+  return { cols, students };
+}
+function getFilteredResults() {
   const rows = RES.rows.slice().sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
   const keep = (id, vals, all) => { const s = $(id), cur = s.value; s.innerHTML = ''; s.appendChild(new Option(all, '')); vals.forEach(v => s.appendChild(new Option(v[1], v[0]))); if ([...s.options].some(o => o.value === cur)) s.value = cur; };
   keep('#resClass', [...new Set(rows.map(r => r.cls))].sort((a, b) => a.localeCompare(b, 'ru', { numeric:true })).map(c => [c, c]), 'Все классы');
   const lessons = new Map();
-  rows.forEach(r => {
-    const k = r.page + ':' + r.level + ':' + (r.levelName || '');
-    lessons.set(k, appName(r.page) + ' — ' + r.level + '. ' + lessonName(r.page, r.level, r.levelName));
-  });
+  rows.forEach(r => lessons.set(resLessonKey(r), resFullLesson(r)));
   keep('#resLesson', [...lessons].sort((a, b) => a[1].localeCompare(b[1], 'ru', { numeric:true })), 'Все уроки');
   const fc = $('#resClass').value, fl = $('#resLesson').value, ft = $('#resText').value.trim().toLowerCase();
-  const view = rows.filter(r => {
-    const lk = r.page + ':' + r.level + ':' + (r.levelName || '');
-    return (!fc || r.cls === fc) && (!fl || lk === fl) && (!ft || String(r.surname || '').toLowerCase().includes(ft));
-  });
-  $('#resInfo').textContent = rows.length ? 'Показано ' + view.length + ' из ' + rows.length : '';
+  const view = rows.filter(r => (!fc || r.cls === fc) && (!fl || resLessonKey(r) === fl) && (!ft || String(r.surname || '').toLowerCase().includes(ft)));
+  return { rows, view };
+}
+function updateResTabLabel() {
+  $('#tabResults').textContent = RES.rows.length ? 'Результаты Бипа (' + RES.rows.length + ')' : 'Результаты Бипа';
+}
+function renderResults() {
+  const { rows, view } = getFilteredResults();
+  updateResTabLabel();
+  const mode = $('#resMode') ? $('#resMode').value : 'best';
   const box = $('#resList'); box.innerHTML = '';
-  if (!rows.length) { box.appendChild(el('div', 'muted', 'Таблица пока пуста или не загружена.')); return; }
-  const t = el('table', 'rtbl'), hr = el('tr'); ['Дата', 'Класс', 'Фамилия', 'Урок', 'Оценка', 'Ошибок'].forEach(h => hr.appendChild(el('th', '', h))); t.appendChild(hr);
-  view.forEach(r => {
-    const tr = el('tr');
-    const dt = r.ts && !Number.isNaN(Date.parse(r.ts)) ? new Date(r.ts).toLocaleString('ru-RU', { dateStyle:'short', timeStyle:'short' }) : '—';
-    [dt, r.cls, r.surname, appName(r.page) + ' — ' + r.level + '. ' + lessonName(r.page, r.level, r.levelName), '⭐'.repeat(r.stars) || '—', String(r.errors)]
-      .forEach(v => tr.appendChild(el('td', '', v)));
-    t.appendChild(tr);
-  });
+  if (!rows.length) {
+    $('#resInfo').textContent = '';
+    box.appendChild(el('div', 'muted', 'Таблица пока пуста или не загружена.'));
+    return;
+  }
+  if (!view.length) {
+    $('#resInfo').textContent = 'Показано 0 из ' + rows.length;
+    box.appendChild(el('div', 'muted', 'По текущим фильтрам ничего не найдено.'));
+    return;
+  }
+  const t = el('table', 'rtbl');
+  if (mode === 'best') {
+    const { cols, students } = buildStudentSummary(view);
+    $('#resInfo').textContent = 'Учеников: ' + students.length + ' · попыток: ' + view.length;
+    const hr = el('tr');
+    ['Класс', 'Фамилия', 'Уроков'].forEach(h => hr.appendChild(el('th', '', h)));
+    cols.forEach(c => {
+      const th = el('th', '', cols.length === 1 ? c.full : c.short);
+      th.title = c.full;
+      hr.appendChild(th);
+    });
+    t.appendChild(hr);
+    students.forEach(st => {
+      const tr = el('tr');
+      tr.appendChild(el('td', '', st.cls));
+      tr.appendChild(el('td', '', st.surname));
+      tr.appendChild(el('td', '', String(st.lessons.size)));
+      cols.forEach(c => {
+        const entry = st.lessons.get(c.key);
+        if (!entry) { tr.appendChild(el('td', 'muted', '—')); return; }
+        const r = entry.best;
+        const td = el('td', '', (r.stars ? '⭐'.repeat(r.stars) : '—') + ' (' + r.errors + ')');
+        const dt = r.ts && !Number.isNaN(Date.parse(r.ts)) ? new Date(r.ts).toLocaleString('ru-RU', { dateStyle:'short', timeStyle:'short' }) : '—';
+        td.title = c.full + '\nЛучший: ' + r.stars + ' зв., ошибок: ' + r.errors + '\nДата: ' + dt + '\nПопыток: ' + entry.count;
+        tr.appendChild(td);
+      });
+      t.appendChild(tr);
+    });
+  } else {
+    $('#resInfo').textContent = 'Показано ' + view.length + ' из ' + rows.length;
+    const hr = el('tr');
+    ['Дата', 'Класс', 'Фамилия', 'Урок', 'Оценка', 'Ошибок'].forEach(h => hr.appendChild(el('th', '', h)));
+    t.appendChild(hr);
+    view.forEach(r => {
+      const tr = el('tr');
+      const dt = r.ts && !Number.isNaN(Date.parse(r.ts)) ? new Date(r.ts).toLocaleString('ru-RU', { dateStyle:'short', timeStyle:'short' }) : '—';
+      [dt, r.cls, r.surname, resFullLesson(r), '⭐'.repeat(r.stars) || '—', String(r.errors)]
+        .forEach(v => tr.appendChild(el('td', '', v)));
+      t.appendChild(tr);
+    });
+  }
   box.appendChild(t);
 }
 $('#btnGsLoad').onclick = async () => {
@@ -1242,16 +1342,47 @@ $('#btnResAdd').onclick = async () => {
   resMsg('Добавлено: ' + added + (dup ? ', уже были: ' + dup : '') + (fail ? ', ошибок отправки: ' + fail : '') + (bad ? ', повреждённых кодов: ' + bad : '') + '.', (bad || fail) ? 'err' : 'ok');
   if (!bad && !fail) $('#resCodes').value = '';
 };
-['#resClass', '#resLesson'].forEach(id => $(id).onchange = renderResults);
+['#resMode', '#resClass', '#resLesson'].forEach(id => $(id).onchange = renderResults);
 $('#resText').oninput = renderResults;
 $('#btnResCsv').onclick = () => {
   if (!RES.rows.length) return;
+  const { view } = getFilteredResults();
+  if (!view.length) return;
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const lines = [['Дата', 'Класс', 'Фамилия', 'Приложение', 'Урок', 'Название урока', 'Звёзды', 'Ошибок'].map(q).join(';')];
-  RES.rows.slice().sort((a, b) => String(a.ts || '').localeCompare(String(b.ts || ''))).forEach(r => lines.push([new Date(r.ts).toLocaleString('ru-RU'), r.cls, r.surname, appName(r.page), r.level, lessonName(r.page, r.level, r.levelName), r.stars, r.errors].map(q).join(';')));
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' })); a.download = 'results.csv'; a.click(); URL.revokeObjectURL(a.href);
+  const mode = $('#resMode') ? $('#resMode').value : 'best';
+  let lines, filename;
+  if (mode === 'best') {
+    const { cols, students } = buildStudentSummary(view);
+    lines = [['Класс', 'Фамилия', 'Уроков пройдено', ...cols.map(c => c.full)].map(q).join(';')];
+    students.forEach(st => {
+      const cells = cols.map(c => {
+        const entry = st.lessons.get(c.key);
+        return entry ? (entry.best.stars + ' зв. (' + entry.best.errors + ' ош.)') : '';
+      });
+      lines.push([st.cls, st.surname, st.lessons.size, ...cells].map(q).join(';'));
+    });
+    filename = 'results-summary.csv';
+  } else {
+    lines = [['Дата', 'Класс', 'Фамилия', 'Приложение', 'Урок', 'Название урока', 'Звёзды', 'Ошибок'].map(q).join(';')];
+    view.slice().sort((a, b) => String(a.ts || '').localeCompare(String(b.ts || ''))).forEach(r => lines.push([new Date(r.ts).toLocaleString('ru-RU'), r.cls, r.surname, appName(r.page), r.level, lessonName(r.page, r.level, r.levelName), r.stars, r.errors].map(q).join(';')));
+    filename = 'results-all.csv';
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' })); a.download = filename; a.click(); URL.revokeObjectURL(a.href);
 };
+function setTab(name) {
+  const isRes = name === 'results';
+  $('#tabTests').classList.toggle('on', !isRes);
+  $('#tabTests').setAttribute('aria-selected', String(!isRes));
+  $('#tabResults').classList.toggle('on', isRes);
+  $('#tabResults').setAttribute('aria-selected', String(isRes));
+  $('#testsPane').classList.toggle('hidden', isRes);
+  $('#resPane').classList.toggle('hidden', !isRes);
+  try { sessionStorage.setItem('qa_tab', isRes ? 'results' : 'tests'); } catch (e) {}
+}
+$('#tabTests').onclick = () => setTab('tests');
+$('#tabResults').onclick = () => setTab('results');
 (() => {
+  try { if (sessionStorage.getItem('qa_tab') === 'results') setTab('results'); } catch (e) {}
   const g = loadGsCreds();
   if (g && g.url) {
     $('#gsUrl').value = g.url;
