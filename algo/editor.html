@@ -2,61 +2,300 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Редактор заданий</title>
 <style>
-:root{color-scheme:light dark;--bg:#f3f6ff;--p:#fff;--i:#1d2233;--e:#aab4d8;--a:#ff7a1a}
-@media(prefers-color-scheme:dark){:root{--bg:#141728;--p:#1d2140;--i:#eef0fa;--e:#464d7a}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--i);font:15px/1.45 system-ui,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--e)}
+:root{color-scheme:light dark;--bg:#f3f6ff;--p:#fff;--p2:#f8faff;--i:#1d2233;--m:#5a6585;--e:#aab4d8;--e2:#dce3f5;--a:#ff7a1a;--ok:#15803d;--bad:#c62828}
+@media(prefers-color-scheme:dark){:root{--bg:#141728;--p:#1d2140;--p2:#181c36;--i:#eef0fa;--m:#9ea8cc;--e:#464d7a;--e2:#2d345c;--ok:#34d399;--bad:#f87171}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--i);font:15px/1.45 system-ui,-apple-system,sans-serif}
+header{display:flex;flex-direction:column;gap:8px;padding:10px 14px;border-bottom:1px solid var(--e);background:var(--p)}
+.hdr-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hdr-grades{justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--e2)}
+.grades{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.grades button{display:inline-flex;align-items:baseline;gap:6px;padding:6px 11px;font-weight:600;border-color:var(--e2);background:var(--p2)}
+.grades button small{font-size:12px;font-weight:400;color:var(--m)}
+.grades button.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 16%,var(--p));color:var(--i)}
+.grades button.on small{color:var(--i);opacity:.85}
+.grades button.miss{opacity:.45}
+.hdr-files{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button.ghost{background:transparent;border-color:var(--e2);color:var(--m)}
+button.ghost:hover{color:var(--i);border-color:var(--e)}
+.empty-gate{max-width:620px;margin:24px auto;padding:20px 22px;background:var(--p);border:1px solid var(--e2);border-radius:10px}
+.empty-gate h2{margin:0 0 8px;font-size:19px}
+.empty-gate p{margin:0 0 14px;color:var(--m)}
+.empty-gate .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button,select,input,textarea{font:inherit;color:inherit;background:var(--p);border:1px solid var(--e);border-radius:6px;padding:7px 10px}
-button{cursor:pointer}:focus-visible{outline:3px solid var(--a)}
-main{display:grid;grid-template-columns:260px 1fr;gap:12px;padding:12px}
-#list{max-height:80vh;overflow:auto}#list h4{margin:12px 0 4px}
-#list button{display:block;width:100%;text-align:left;margin:2px 0}#list .on{border-color:var(--a);border-width:2px}
+button{cursor:pointer;white-space:nowrap}
+button:disabled{opacity:.48;cursor:default}
+button.pri{background:var(--a);border-color:var(--a);color:#111;font-weight:600}
+button.on, .seg button.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 16%,var(--p));font-weight:600}
+:focus-visible{outline:3px solid var(--a);outline-offset:1px}
+main{display:grid;grid-template-columns:270px 1fr;gap:14px;padding:14px;align-items:start}
+#list{max-height:calc(100vh - 82px);overflow:auto;padding-right:4px}
+#list h4{margin:14px 0 6px;font-size:13px;color:var(--m);font-weight:700}
+#list h4:first-child{margin-top:2px}
+#list button{display:block;width:100%;text-align:left;margin:3px 0;padding:7px 10px;white-space:normal}
+#list .on{border-color:var(--a);border-width:2px;background:color-mix(in srgb,var(--a) 10%,var(--p))}
+#list .t-name{display:block;font-weight:600;font-size:14px}
+#list .t-sub{display:block;font-size:12px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 label{display:block;margin-bottom:12px;font-weight:600}
 label>*{display:block;width:100%;margin-top:4px;font-weight:400}
-textarea{font:14px/1.4 Consolas,monospace;resize:vertical;tab-size:4}
-@media(max-width:700px){main{grid-template-columns:1fr}#list{max-height:35vh}}
+textarea{font:14px/1.42 Consolas,'JetBrains Mono',monospace;resize:vertical;tab-size:4}
 .ac{position:absolute;z-index:9;max-height:230px;overflow:auto;width:min(440px,92vw);background:var(--p);border:2px solid var(--a);border-radius:6px}
 .ac div{padding:5px 8px;cursor:pointer}.ac .on{background:var(--a);color:#000}.ac small{display:block}
-#list button.bad{color:#c62828}.err{color:#c62828;white-space:pre-wrap;font:13px/1.35 Consolas,monospace;margin:-6px 0 12px}#er{color:#c62828;font-weight:600}
-</style></head><body>
-<header><button id="open">Открыть файл</button><button id="save" disabled>Сохранить</button>
-<button id="bak" disabled>Скачать оригинал</button><button id="add" disabled>Добавить задание</button><button id="del" disabled>Удалить</button>
-<span id="st">Откройте 6.html, 8–11.html или tasks.js (7 класс)</span><span id="er"></span>
-<input type="file" id="file" accept=".html,.js" hidden></header>
+#list button.bad{color:var(--bad)}
+.err{color:var(--bad);white-space:pre-wrap;font:13px/1.38 Consolas,monospace;padding:8px 10px;border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);border-radius:6px;background:color-mix(in srgb,var(--bad) 8%,var(--p));margin-top:8px}
+#er{color:var(--bad);font-weight:600}
+#st{color:var(--m);font-size:14px}
+/* 7th grade visual studio */
+.py-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.py-title{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+.py-title h2{margin:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.py-mode{font-size:13px;color:var(--m)}
+.py-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.py-meta{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:12px;padding:12px;background:var(--p);border:1px solid var(--e2);border-radius:8px}
+.py-meta label{margin-bottom:0;font-size:13px}
+.py-tpl{display:flex;gap:6px;align-items:center}
+.py-studio{display:grid;grid-template-columns:minmax(360px,1.02fr) minmax(360px,1fr);gap:14px;align-items:start}
+.py-card{background:var(--p);border:1px solid var(--e2);border-radius:8px;padding:12px}
+.py-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.py-bar .lbl{font-size:13px;font-weight:600;color:var(--m);margin-right:2px}
+.py-size{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.py-size input{width:54px;text-align:center;padding:5px 4px}
+.py-size button,.py-bar button.sm{padding:5px 9px;font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.seg button{padding:6px 9px;font-size:13px}
+.py-var{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px;padding:6px 8px;background:var(--p2);border:1px solid var(--e2);border-radius:6px;font-size:13px}
+.py-var button{padding:4px 8px;font-size:12px}
+.py-cv-wrap{position:relative;width:100%;aspect-ratio:1/1;max-height:480px;border:1px solid var(--e2);border-radius:6px;overflow:hidden;background:var(--p2)}
+#pyBoard{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.py-info{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;color:var(--m);font-variant-numeric:tabular-nums}
+.py-proc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;padding:8px 10px;background:var(--p2);border:1px solid var(--e2);border-radius:6px;font-size:13px}
+.py-proc label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;cursor:pointer}
+.py-proc label>*{display:inline;width:auto;margin:0}
+.py-snip{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.py-snip button{padding:4px 8px;font-size:12px;font-family:Consolas,monospace}
+.py-code-lbl{margin-bottom:0}
+.py-code-lbl textarea{min-height:420px;font-size:13.5px}
+.py-help{margin-top:10px;font-size:13px;color:var(--m)}
+.py-help summary{cursor:pointer;font-weight:600;color:var(--i);padding:4px 0}
+.py-help-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-top:6px}
+.py-help-grid div{padding:2px 0;font-size:12.5px}
+.py-help-grid code{font-family:Consolas,monospace;color:var(--i)}
+.py-dyn{margin-top:10px;padding:10px;background:var(--p2);border:1px solid var(--e2);border-radius:8px;font-size:13px}
+.py-dyn-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.py-dyn-head strong{font-size:13.5px}
+.py-dyn-note{font-size:12.5px;color:var(--m);margin-bottom:8px}
+.py-dyn-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.py-dyn-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;background:var(--p);border:1px solid var(--e2);border-radius:6px}
+.py-dyn-row code{font-family:Consolas,monospace;font-size:12.5px;color:var(--i);background:var(--p2);padding:1px 5px;border-radius:4px}
+.py-dyn-row input[type="number"]{width:58px;padding:3px 5px;text-align:center;font-size:13px}
+.py-dyn-row .ln{margin-left:auto;font-size:11.5px;color:var(--m);cursor:pointer;text-decoration:underline dotted;background:none;border:0;padding:0}
+.py-rolled{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px;font-size:12.5px;color:var(--m)}
+.py-rolled .chip{padding:2px 7px;border-radius:4px;background:var(--p);border:1px solid var(--e2);color:var(--i);font-family:Consolas,monospace;font-size:12px}
+.py-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.py-thumb{display:flex;flex-direction:column;gap:4px;padding:5px;background:var(--p);border:1px solid var(--e2);border-radius:6px;cursor:pointer;text-align:center;white-space:normal}
+.py-thumb:hover{border-color:var(--e)}
+.py-thumb.on{border-color:var(--a);border-width:2px;padding:4px}
+.py-thumb canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:4px;background:var(--p2)}
+.py-thumb span{font-size:11.5px;color:var(--m);font-variant-numeric:tabular-nums;line-height:1.25}
+/* Visual constructors for if / cif / while */
+.py-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.py-tabs button{padding:7px 12px;font-size:13.5px;border-color:var(--e2);background:var(--p)}
+.py-tabs button.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 16%,var(--p));font-weight:700}
+.py-tabs .hint{margin-left:auto;font-size:12.5px;color:var(--m)}
+.bld-panel{background:var(--p);border:1px solid var(--e2);border-radius:8px;padding:12px}
+.bld-grid{display:grid;grid-template-columns:minmax(340px,1.02fr) minmax(320px,1fr);gap:14px;align-items:start}
+.bld-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--e2)}
+.bld-foot .ok-msg{font-size:13px;color:var(--ok);font-weight:600}
+.bld-warn{margin:6px 0 8px;padding:7px 10px;border-radius:6px;background:color-mix(in srgb,var(--w) 14%,transparent);border:1px solid color-mix(in srgb,var(--w) 45%,transparent);color:var(--t);font-size:12.5px}
+.bld-code{margin-top:10px;font-size:12.5px}
+.bld-code summary{cursor:pointer;font-weight:600;color:var(--m);padding:3px 0}
+.bld-code pre{margin:6px 0 0;padding:9px;border-radius:6px;background:var(--p2);border:1px solid var(--e2);overflow:auto;max-height:240px;font:12.5px/1.38 Consolas,monospace}
+.bld-vars{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px}
+.bld-vars button{padding:5px 10px;font-size:13px}
+.bld-vars button.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 18%,var(--p));font-weight:700}
+.bld-vars .sep{width:1px;height:18px;background:var(--e2);margin:0 2px}
+.bld-cv-wrap{position:relative;width:100%;aspect-ratio:1/1;max-height:430px;border:1px solid var(--e2);border-radius:6px;overflow:hidden;background:var(--p2)}
+.bld-cv-wrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+@media(max-width:1120px){.py-studio,.bld-grid{grid-template-columns:1fr}.py-meta{grid-template-columns:1fr}.py-tabs .hint{margin-left:0;width:100%}}
+@media(max-width:760px){main{grid-template-columns:1fr}#list{max-height:34vh}.py-thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script src="skulpt.min.js"></script>
+<script src="skulpt-stdlib.js"></script>
+</head><body>
+<header>
+ <div class="hdr-row hdr-grades">
+  <div id="grades" class="grades" role="tablist" aria-label="Выбор класса"></div>
+  <div class="hdr-files">
+   <button id="dirBtn" title="Выбрать папку с уроками, чтобы переключаться между классами и сохранять в файлы">Папка</button>
+   <button id="open" class="ghost" title="Открыть произвольный файл вручную">Другой файл…</button>
+  </div>
+ </div>
+ <div class="hdr-row">
+  <button id="save" class="pri" disabled>Сохранить</button>
+  <button id="bak" disabled>Скачать оригинал</button>
+  <select id="addSec" hidden title="Раздел для нового задания">
+   <option value="algo">Алгоритмы (algo)</option>
+   <option value="for">Цикл for</option>
+   <option value="while">Цикл while</option>
+   <option value="if">Условия if</option>
+   <option value="cif">Сложные условия (cif)</option>
+  </select>
+  <button id="add" disabled>Добавить задание</button>
+  <button id="dup" hidden disabled>Дублировать</button>
+  <button id="del" disabled>Удалить</button>
+  <span id="st">Загрузка заданий из папки…</span>
+  <span id="er"></span>
+ </div>
+ <input type="file" id="dirInp" webkitdirectory hidden>
+ <input type="file" id="file" accept=".html,.js" hidden>
+</header>
 <main><nav id="list"></nav><section id="form"></section></main>
 <script>
 /*core*/
 const unesc=s=>s.replace(/\\([\s\S])/g,(_,c)=>({n:'\n',t:'\t',r:'\r'}[c]||c));
 const esc=s=>s.replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$\{/g,'\\${');
 const STR="('(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\]|\\\\[\\s\\S])*`)";
+function scanTkCalls(src,fromIdx){
+ const res=[],n=src.length;
+ let i=Math.max(0,fromIdx),canRegex=true,catsDepth=1;
+ const isIdStart=ch=>/[A-Za-z_$]/.test(ch),isIdChar=ch=>/[\w$]/.test(ch);
+ const RE_KW=/^(return|case|throw|in|of|typeof|void|delete|await|yield|new|else|do)$/;
+ function skipStr(q){
+  i++;
+  while(i<n){
+   const c=src[i];
+   if(c==='\\'){i+=2;continue}
+   if(c===q){i++;return true}
+   if(q!=='`'&&c==='\n')return false;
+   if(q==='`'&&c==='$'&&src[i+1]==='{'){
+    i+=2;let td=1;
+    while(i<n&&td>0){
+     const tc=src[i];
+     if(tc==="'"||tc==='"'||tc==='`')skipStr(tc);
+     else if(tc==='/'&&src[i+1]==='/'){while(i<n&&src[i]!=='\n')i++}
+     else if(tc==='/'&&src[i+1]==='*'){i+=2;while(i<n&&!(src[i]==='*'&&src[i+1]==='/'))i++;i+=2}
+     else if(tc==='{'){td++;i++}
+     else if(tc==='}'){td--;i++}
+     else i++;
+    }
+    continue;
+   }
+   i++;
+  }
+  return false;
+ }
+ function skipRegex(){
+  i++;let inCls=false;
+  while(i<n){
+   const c=src[i];
+   if(c==='\\'){i+=2;continue}
+   if(c==='[')inCls=true;
+   else if(c===']')inCls=false;
+   else if(c==='/'&&!inCls){i++;break}
+   else if(c==='\n')break;
+   i++;
+  }
+  while(i<n&&/[a-z]/i.test(src[i]))i++;
+ }
+ while(i<n&&catsDepth>0){
+  const c=src[i];
+  if(/\s/.test(c)){i++;continue}
+  if(c==='/'&&src[i+1]==='/'){while(i<n&&src[i]!=='\n')i++;continue}
+  if(c==='/'&&src[i+1]==='*'){i+=2;while(i<n&&!(src[i]==='*'&&src[i+1]==='/'))i++;i+=2;continue}
+  if(c==='/'){if(canRegex){skipRegex();canRegex=false}else{canRegex=true;i++}continue}
+  if(c==="'"||c==='"'||c==='`'){skipStr(c);canRegex=false;continue}
+  if(c==='['||c==='('||c==='{'){catsDepth++;canRegex=true;i++;continue}
+  if(c===']'||c===')'||c==='}'){catsDepth--;canRegex=(c==='}');i++;continue}
+  if(isIdStart(c)){
+   const st=i;while(i<n&&isIdChar(src[i]))i++;
+   const word=src.slice(st,i);
+   if(word==='Tk'&&src[i]==='('){
+    i++;let depth=1,argStart=i,innerCanRegex=true;const args=[];
+    while(i<n&&depth>0){
+     const ic=src[i];
+     if(/\s/.test(ic)){i++;continue}
+     if(ic==='/'&&src[i+1]==='/'){while(i<n&&src[i]!=='\n')i++;continue}
+     if(ic==='/'&&src[i+1]==='*'){i+=2;while(i<n&&!(src[i]==='*'&&src[i+1]==='/'))i++;i+=2;continue}
+     if(ic==='/'){if(innerCanRegex){skipRegex();innerCanRegex=false}else{innerCanRegex=true;i++}continue}
+     if(ic==="'"||ic==='"'||ic==='`'){skipStr(ic);innerCanRegex=false;continue}
+     if(ic==='='&&src[i+1]==='>'){i+=2;innerCanRegex=true;continue}
+     if(isIdStart(ic)){const ist=i;while(i<n&&isIdChar(src[i]))i++;innerCanRegex=RE_KW.test(src.slice(ist,i));continue}
+     if(/\d/.test(ic)){while(i<n&&/[\d.xXa-fA-FeE_n]/.test(src[i]))i++;innerCanRegex=false;continue}
+     if(ic===','&&depth===1){args.push({start:argStart,end:i});i++;argStart=i;innerCanRegex=true;continue}
+     if(ic==='('||ic==='['||ic==='{'){depth++;i++;innerCanRegex=true;continue}
+     if(ic===')'||ic===']'||ic==='}'){
+      depth--;
+      if(depth===0&&ic===')'){args.push({start:argStart,end:i});i++;res.push({a:st,b:i,args});canRegex=false;break}
+      i++;innerCanRegex=(ic==='}');continue;
+     }
+     innerCanRegex=true;i++;
+    }
+    continue;
+   }
+   canRegex=RE_KW.test(word);continue;
+  }
+  if(/\d/.test(c)){while(i<n&&/[\d.xXa-fA-FeE_n]/.test(src[i]))i++;canRegex=false;continue}
+  canRegex=true;i++;
+ }
+ return res;
+}
+function parseJsArg(src,start,end,title){
+ while(start<end&&/\s/.test(src[start]))start++;
+ while(end>start&&/\s/.test(src[end-1]))end--;
+ const raw=src.slice(start,end);
+ let q='';
+ if(raw.length>=2&&(raw[0]==="'"||raw[0]==='"'||raw[0]==='`')){
+  const qc=raw[0];let k=1,closedAt=-1,hasTplExpr=false;
+  while(k<raw.length){
+   if(raw[k]==='\\'){k+=2;continue}
+   if(qc==='`'&&raw[k]==='$'&&raw[k+1]==='{'){hasTplExpr=true;break}
+   if(raw[k]===qc){closedAt=k;break}
+   k++;
+  }
+  if(!hasTplExpr&&closedAt===raw.length-1)q=qc;
+ }
+ const v=q?unesc(raw.slice(1,-1)):raw.replace(/\r\n/g,'\n');
+ return{title,start,end,q,expr:!q&&!/^Проверки/.test(title),v,old:v};
+}
 function parseJs(D){
  const src=D.src, turtle=src.includes("{n:'Первая линия'")||!src.includes('function Tk(');
- const re=new RegExp(turtle?`\\{n:${STR},\\s*x:${STR},\\s*s:${STR}\\s*\\}`
-  :`Tk\\(${STR},${STR},${STR},${STR},${STR},([\\s\\S]*?)\\)(?=,?[ \\t]*\\r?\\n(?:Tk\\(|\\]\\]))`,'g');
- const groups=[...src.matchAll(turtle?/\{n:'([^'\n]*)',\s*k:/g:/^\['([^'\n]*)',\[/gm)];
+ const catsAt=src.indexOf('CATS=[');
+ const groups=[...src.matchAll(turtle?/\{n:'([^'\n]*)',\s*k:/g:/^[ \t]*\['([^'\n]*)',\s*\[/gm)];
  const names=turtle?['Название','Условие','Эталонный код (по нему строится образец)']
-  :['Название','Режим (z — заполнить пропуски, пусто — обычный)','Условие','Стартовый код','Подсказка','Проверки: [описание, функция]'];
- D.type='js';D.turtle=turtle;D.tasks=[];re.lastIndex=src.indexOf('CATS=[');
- for(let m;(m=re.exec(src));){
-  let at=m.index;
-  const fields=m.slice(1).map((lit,i)=>{
-   at=src.indexOf(lit,at);const start=at;at+=lit.length;
-   const q=lit[0]==="'"||lit[0]==='`'?lit[0]:'';
-   const v=q?unesc(lit.slice(1,-1)):lit.replace(/\r\n/g,'\n');
-   return{title:names[i],start,end:at,q,v,old:v};
-  });
-  D.tasks.push({a:m.index,b:m.index+m[0].length,fields,g:groups.filter(x=>x.index<m.index).pop()?.[1]||''});
+  :['Название','Режим (z — заполнить пропуски, пусто — обычный)','Условие','Стартовый код','Подсказка','Проверки: [описание, функция]','Дополнительно'];
+ D.type='js';D.turtle=turtle;D.tasks=[];
+ if(turtle){
+  const re=new RegExp(`\\{n:${STR},\\s*x:${STR},\\s*s:${STR}\\s*\\}`,'g');
+  re.lastIndex=catsAt;
+  for(let m;(m=re.exec(src));){
+   let at=m.index;
+   const fields=m.slice(1).map((raw,i)=>{
+    at=src.indexOf(raw,at);const start=at;at+=raw.length;
+    const q=raw[0]==="'"||raw[0]==='`'?raw[0]:'';
+    const v=q?unesc(raw.slice(1,-1)):raw.replace(/\r\n/g,'\n');
+    return{title:names[i],start,end:at,q,expr:false,v,old:v};
+   });
+   D.tasks.push({a:m.index,b:m.index+m[0].length,fields,g:groups.filter(x=>x.index<m.index).pop()?.[1]||''});
+  }
+ }else if(catsAt>=0){
+  for(const call of scanTkCalls(src,catsAt+6)){
+   const fields=call.args.map((ag,i)=>parseJsArg(src,ag.start,ag.end,names[i]||('Поле '+(i+1))));
+   D.tasks.push({a:call.a,b:call.b,fields,g:groups.filter(x=>x.index<call.a).pop()?.[1]||''});
+  }
  }
  if(!D.tasks.length)throw Error('Задания не найдены');
  return D;
 }
 function lit(f,nl){
  if(!f.q){
+  if(f.expr){
+   try{new Function('return ('+f.v+')')}catch(e){throw Error('Ошибка в «'+f.title+'»: '+e.message)}
+   return f.v.replace(/\n/g,nl);
+  }
   try{new Function('return ['+f.v+']')}catch(e){throw Error('Ошибка в проверках: '+e.message)}
   return f.v.replace(/\n/g,nl);
  }
  let s=f.v.replace(/\\/g,'\\\\').replace(/\n/g,'\\n');
- s=f.q==="'"?s.replace(/'/g,"\\'"):s.replace(/`/g,'\\`').replace(/\$\{/g,'\\${');
+ s=f.q==="'"?s.replace(/'/g,"\\'"):f.q==='"'?s.replace(/"/g,'\\"'):s.replace(/`/g,'\\`').replace(/\$\{/g,'\\${');
  return f.q+s+f.q;
 }
 function parse(src){
@@ -103,6 +342,8 @@ function build(D){
  return out+D.src.slice(pos);
 }
 /*ui*/
+const PY_GROUPS={algo:'Алгоритмы (algo)',for:'Цикл for',while:'Цикл while',if:'Условия if',cif:'Сложные условия (cif)'};
+const PY_GROUP_HEADERS={algo:'# Алгоритмические задания (algo_tasks)',for:'# Задания на циклы For (for_tasks)',while:'# Задания на циклы While (while_tasks)',if:'# Задания на условия If (if_tasks)',cif:'# Задания на сложные условия (cif_tasks)'};
 const HELP={
  'app.':[['clear_task()','очистить поле; вызывается первым'],['field(5, 5)','размер поля: строк, столбцов'],['robot.start_pos(1, 1)','старт робота: строка, столбец'],
   ['add_end_position(5, 5)','клетка, где робот должен закончить'],["add_wall('up', 1, 1)",'стена у клетки: left, right, up, down'],['mark_cell_to_fill(1, 1)','клетка, которую нужно закрасить'],['add_filled_cell(1, 1)','клетка, закрашенная с самого начала'],['save_environment_to_memory()','сохранить поле; вызывается последним']],
@@ -216,6 +457,7 @@ function cleanPy(s){
 }
 function checkPy(t){
  const {code,errs}=cleanPy(t);
+ if(/`|\$\{/.test(t))errs.push('Нельзя использовать символ ` и сочетание ${ (сломает tasks.js)');
  const hm=t.match(/^def (\w+)\s*\(([^)]*)\)\s*:/);
  if(!hm)errs.push('Неверный заголовок: нужно def algo_task_1(app, input_value):');
  else{
@@ -258,7 +500,7 @@ function checkPy(t){
  return errs;
 }
 function refresh(){
- if(D?.type!=='py')return;
+ if(D?.type!=='py'){$('er').textContent='';return}
  const num=new Map(),groups={};
  for(const p of D.parts){
   const m=p.t.match(/^def (algo|for|while|if|cif)_task_(\d+)\s*\(/);
@@ -275,21 +517,453 @@ function refresh(){
  }
  $('er').textContent=total?'Ошибок: '+total:'';
 }
-let D,cur,handle,fname,orig,dirty=false;
-const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/^http/.test(location.protocol);
+/* 7th grade visual studio helpers */
+const pyTail=t=>{const m=t.match(/\n((?:[ \t]*#[^\n]*\n)+)$/);return m?{body:t.slice(0,m.index),tail:m[1]}:{body:t,tail:''}};
+const getMeta=(code,key)=>{const m=code.match(new RegExp('^[ \\t]*#[ \\t]*'+key+':[ \\t]*(.*)$','m'));return m?m[1].trim():''};
+function setMeta(code,key,val){
+ const {body,tail}=pyTail(code);
+ const lines=body.replace(/\n*$/,'').split('\n');
+ const re=new RegExp('^[ \\t]*#[ \\t]*'+key+':[ \\t]*.*$');
+ const idx=lines.findIndex(l=>re.test(l));
+ const v=val.trim();
+ if(idx>=0){
+  if(v)lines[idx]='    # '+key+': '+v;
+  else lines.splice(idx,1);
+ }else if(v){
+  let ins=1;
+  if(key==='Сцена'&&lines[1]&&/^[ \t]*#[ \t]*Задание:/.test(lines[1]))ins=2;
+  lines.splice(ins,0,'    # '+key+': '+v);
+ }
+ return lines.join('\n')+'\n\n'+tail;
+}
+function isStaticPy(code){
+ const {body}=pyTail(code);
+ const rest=body.replace(/^def [^\n]*\n?/,'');
+ const {code:c,errs}=cleanPy(rest);
+ if(errs.length)return false;
+ if(/\b(for|while|if|elif|else|random|_if_pick|def|class|try|with|return|yield|lambda|import|from)\b/.test(c))return false;
+ if(/^[ \t]*[A-Za-z_]\w*\s*=/m.test(c))return false;
+ const stripped=c.replace(/app\.(?:clear_task|field|robot\.start_pos|add_end_position|add_wall|mark_cell_to_fill|add_filled_cell|save_environment_to_memory)\s*\([^)]*\)/g,'').trim();
+ return stripped==='';
+}
+function detectTaskFeatures(code){
+ const {code:c}=cleanPy(code.replace(/^def [^\n]*\n?/,''));
+ const pk=[...c.matchAll(/_if_pick\(\s*(\d+)\s*\)/g)].map(m=>+m[1]);
+ return{
+  isStatic:isStaticPy(code),
+  hasRandom:/\brandom\b|_if_pick/.test(c),
+  ifPickN:pk.length?Math.max(...pk):0
+ };
+}
+function extractRandomControls(taskCode){
+ const {body}=pyTail(taskCode);
+ const {code:c}=cleanPy(body);
+ const ctrls=[];
+ /* Line-start helper to grab LHS variable name for readable labels */
+ const lhsVar=(idx)=>{
+  const ls=c.lastIndexOf('\n',idx-1)+1;
+  const before=c.slice(ls,idx);
+  const vm=before.match(/^[ \t]*([A-Za-z_]\w*)\s*=\s*$/);
+  if(vm)return vm[1];
+  const vm2=before.match(/^[ \t]*([A-Za-z_]\w*)\s*=\s*\[[^\]]*\]\s*\[$/);
+  if(vm2)return vm2[1];
+  return'';
+ };
+ /* 1) random.randint(a, b) with integer bounds */
+ for(const m of c.matchAll(/random\.randint\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)/g)){
+  ctrls.push({kind:'randint',a:+m[1],b:+m[2],start:m.index,end:m.index+m[0].length,ln:LN(body,m.index),varName:lhsVar(m.index)});
+ }
+ /* 2) random.random() < p  or  > p */
+ for(const m of c.matchAll(/random\.random\(\s*\)\s*(<=?|>=?)\s*(\d+(?:\.\d+)?)/g)){
+  const op=m[1],thr=+m[2];
+  const pct=Math.round((op[0]==='<'?thr:1-thr)*100);
+  ctrls.push({kind:'prob',op,thr,pct,start:m.index,end:m.index+m[0].length,ln:LN(body,m.index),varName:lhsVar(m.index)});
+ }
+ /* 3) random.choice([...]) */
+ for(const m of c.matchAll(/random\.choice\(\s*(\[[^\]]*\])\s*\)/g)){
+  const rawList=body.slice(m.index+m[0].indexOf('['),m.index+m[0].indexOf(']')+1);
+  ctrls.push({kind:'choice',rawList,start:m.index,end:m.index+m[0].length,ln:LN(body,m.index),varName:lhsVar(m.index)});
+ }
+ /* 4) _if_pick(N) */
+ for(const m of c.matchAll(/_if_pick\(\s*(\d+)\s*\)/g)){
+  ctrls.push({kind:'pick',n:+m[1],start:m.index,end:m.index+m[0].length,ln:LN(body,m.index),varName:lhsVar(m.index)});
+ }
+ ctrls.sort((x,y)=>x.start-y.start);
+ return ctrls;
+}
+/* Skulpt execution & board state for 7th grade */
+const PV={m:5,n:5,sx:0,sy:0,end:null,tofill:[],init:[],wall:{left:[],right:[],up:[],down:[]},err:'',warns:[],logs:[],randChecks:0,variant:-1,seed:null,samples:[],tool:'auto',hover:null,insertClick:true};
+function blankWalls(m,n){
+ const w={left:[],right:[],up:[],down:[]};
+ for(let i=1;i<=m*n;i++){if((i-1)%n===0)w.left.push(i);if(i%n===0)w.right.push(i);if(i<=n)w.up.push(i);if(i>n*(m-1))w.down.push(i)}
+ return w;
+}
+function pvCellNo(a){return a.length===1?+a[0]:(+a[0]-1)*PV.n+(+a[1])}
+function pvOk(a){return (a.length===1&&a[0]>=1&&a[0]<=PV.m*PV.n)||(a.length===2&&a[0]>=1&&a[0]<=PV.m&&a[1]>=1&&a[1]<=PV.n)}
+let skReady=false;
+function ensureSkulpt(){
+ if(skReady||typeof Sk==='undefined'||!Sk.builtinFiles?.files)return skReady;
+ try{
+  Sk.configure({
+   output:()=>{},
+   read:x=>{if(!Sk.builtinFiles||!Sk.builtinFiles.files[x])throw "File not found: '"+x+"'";return Sk.builtinFiles.files[x]},
+   __future__:Sk.python3,
+   yieldLimit:100,
+   execLimit:1500
+  });
+  const pyv=v=>v===undefined?Sk.builtin.none.none$:Sk.ffi.remapToPy(v);
+  const wrap=f=>new Sk.builtin.func(function(){return pyv(f(...[...arguments].map(v=>Sk.ffi.remapToJs(v))))});
+  const RB={
+   clear_task:()=>{PV.tofill=[];PV.init=[];PV.end=null;PV.wall=blankWalls(PV.m,PV.n);PV.sx=0;PV.sy=0},
+   field:(m,n)=>{
+    m=+m;n=+n;
+    if(!Number.isInteger(m)||!Number.isInteger(n)||m<1||n<1||m>30||n>30){
+     PV.warns.push('Неверный размер поля field('+m+', '+n+'): допустимо 1..30');
+     m=Math.max(1,Math.min(30,Math.round(m)||5));n=Math.max(1,Math.min(30,Math.round(n)||5));
+    }
+    PV.m=m;PV.n=n;PV.wall=blankWalls(m,n);PV.tofill=[];PV.init=[];PV.end=null;
+    PV.sx=Math.min(PV.sx,n-1);PV.sy=Math.min(PV.sy,m-1);
+   },
+   start_pos:(...a)=>{
+    if(!pvOk(a))return PV.warns.push('start_pos('+a.join(', ')+') вне поля '+PV.m+'×'+PV.n);
+    const c=pvCellNo(a);PV.sx=(c-1)%PV.n;PV.sy=((c-1)/PV.n)|0;
+   },
+   add_end_position:(...a)=>{
+    if(!pvOk(a))return PV.warns.push('add_end_position('+a.join(', ')+') вне поля '+PV.m+'×'+PV.n);
+    PV.end=pvCellNo(a);
+   },
+   add_wall:(d,...a)=>{
+    d=String(d).replace(/[()]/g,'');
+    if(!PV.wall[d])return PV.warns.push("Неизвестная сторона стены '"+d+"'");
+    if(!pvOk(a))return PV.warns.push('add_wall('+a.join(', ')+') вне поля '+PV.m+'×'+PV.n);
+    const c=pvCellNo(a);if(!PV.wall[d].includes(c))PV.wall[d].push(c);
+   },
+   mark_cell_to_fill:(...a)=>{
+    if(!pvOk(a))return PV.warns.push('mark_cell_to_fill('+a.join(', ')+') вне поля '+PV.m+'×'+PV.n);
+    const c=pvCellNo(a);if(!PV.tofill.includes(c))PV.tofill.push(c);
+   },
+   add_filled_cell:(...a)=>{
+    if(!pvOk(a))return PV.warns.push('add_filled_cell('+a.join(', ')+') вне поля '+PV.m+'×'+PV.n);
+    const c=pvCellNo(a);if(!PV.init.includes(c))PV.init.push(c);
+   },
+   save_env:()=>{},
+   log:(k,v)=>{if(PV.logs.length<12)PV.logs.push([String(k),String(v)])},
+   tick_rand:()=>{PV.randChecks++}
+  };
+  window.__ed_rb=()=>{const m={};for(const k in RB)m[k]=wrap(RB[k]);return m};
+  Sk.builtinFiles.files['src/lib/rb.js']='var $builtinmodule=function(){return window.__ed_rb()}';
+  skReady=true;
+ }catch(e){console.error(e)}
+ return skReady;
+}
+function snapPV(){
+ return{
+  m:PV.m,n:PV.n,sx:PV.sx,sy:PV.sy,end:PV.end,
+  tofill:[...PV.tofill],init:[...PV.init],
+  wall:{left:[...PV.wall.left],right:[...PV.wall.right],up:[...PV.wall.up],down:[...PV.wall.down]},
+  err:PV.err,warns:[...PV.warns],logs:PV.logs.map(x=>[...x]),randChecks:PV.randChecks
+ };
+}
+function runTaskPreview(taskCode,opts){
+ const variant=opts?.variant!==undefined?opts.variant:PV.variant;
+ const seed=opts?.seed!==undefined?opts.seed:PV.seed;
+ PV.err='';PV.warns=[];PV.logs=[];PV.randChecks=0;
+ PV.m=5;PV.n=5;PV.sx=0;PV.sy=0;PV.end=null;PV.tofill=[];PV.init=[];PV.wall=blankWalls(5,5);
+ const hm=taskCode.match(/^def (\w+)\s*\(/);
+ if(!hm){PV.err='Не найден заголовок функции def ..._task_N(app, input_value):';return}
+ const fnName=hm[1];
+ if(ensureSkulpt()){
+  const prelude=(D?.parts||[]).filter(p=>!/^def (algo|for|while|if|cif)_task_\d+\s*\(/.test(p.t)).map(p=>p.t).join('\n');
+  const {body}=pyTail(taskCode);
+  const seedLine=seed!=null?`random.seed(${Math.floor(seed)})\n`:'';
+  const safeBody=body.replace(/(#[^\n]*|'''[\s\S]*?'''|"""[\s\S]*?"""|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|\brandom\./g,(m,skip)=>skip?m:'_ed_r.');
+  const pySrc=`import random, rb\n`+seedLine+`TASK_VARIANT = ${variant}\ndef _if_pick(n):\n    v = TASK_VARIANT if 0 <= TASK_VARIANT < n else random.randrange(n)\n    rb.log('вариант', str(v + 1) + ' из ' + str(n))\n    return v\n`
+   +prelude+`\n_ed_ri = random.randint\n_ed_ch = random.choice\n_ed_rr = random.randrange\n_ed_rn = random.random\nclass _EdRnd(object):\n    def randint(self, a, b):\n        v = _ed_ri(a, b)\n        rb.log('randint(' + str(a) + ',' + str(b) + ')', v)\n        return v\n    def choice(self, seq):\n        v = _ed_ch(seq)\n        rb.log('choice', repr(v))\n        return v\n    def randrange(self, *a):\n        v = _ed_rr(*a)\n        rb.log('randrange', v)\n        return v\n    def random(self):\n        rb.tick_rand()\n        return _ed_rn()\n    def sample(self, *a): return random.sample(*a)\n    def shuffle(self, *a): return random.shuffle(*a)\n    def uniform(self, *a): return random.uniform(*a)\n    def seed(self, *a): return random.seed(*a)\n_ed_r = _EdRnd()\n`
+   +safeBody
+   +`\nclass _R(object):\n    def start_pos(self, *a): rb.start_pos(*a)\nclass _A(object):\n    def __init__(self): self.robot = _R()\n    def clear_task(self): rb.clear_task()\n    def field(self, m, n): rb.field(m, n)\n    def add_wall(self, d, *a): rb.add_wall(d, *a)\n    def add_end_position(self, *a): rb.add_end_position(*a)\n    def mark_cell_to_fill(self, *a): rb.mark_cell_to_fill(*a)\n    def add_filled_cell(self, *a): rb.add_filled_cell(*a)\n    def save_environment_to_memory(self): rb.save_env()\n${fnName}(_A(), 1)\n`;
+  try{
+   Sk.importMainWithBody('<editor_preview>',false,pySrc,true);
+   return;
+  }catch(e){
+   PV.err=e.toString();
+   return;
+  }
+ }
+ /* Fallback parser when skulpt.min.js is unavailable */
+ const {body}=pyTail(taskCode);
+ const fm=body.match(/app\.field\(\s*(\d+)\s*,\s*(\d+)\s*\)/);
+ if(fm){PV.m=Math.max(1,Math.min(30,+fm[1]));PV.n=Math.max(1,Math.min(30,+fm[2]));PV.wall=blankWalls(PV.m,PV.n)}
+ const sm=body.match(/app\.robot\.start_pos\(\s*(\d+)(?:\s*,\s*(\d+))?\s*\)/);
+ if(sm){const a=sm[2]?[+sm[1],+sm[2]]:[+sm[1]];if(pvOk(a)){const c=pvCellNo(a);PV.sx=(c-1)%PV.n;PV.sy=((c-1)/PV.n)|0}}
+ const em=body.match(/app\.add_end_position\(\s*(\d+)(?:\s*,\s*(\d+))?\s*\)/);
+ if(em){const a=em[2]?[+em[1],+em[2]]:[+em[1]];if(pvOk(a))PV.end=pvCellNo(a)}
+ for(const wm of body.matchAll(/app\.add_wall\(\s*['"](left|right|up|down)['"]\s*,\s*(\d+)(?:\s*,\s*(\d+))?\s*\)/g)){
+  const a=wm[3]?[+wm[2],+wm[3]]:[+wm[2]];if(pvOk(a)){const c=pvCellNo(a);if(!PV.wall[wm[1]].includes(c))PV.wall[wm[1]].push(c)}
+ }
+ for(const tm of body.matchAll(/app\.mark_cell_to_fill\(\s*(\d+)(?:\s*,\s*(\d+))?\s*\)/g)){
+  const a=tm[2]?[+tm[1],+tm[2]]:[+tm[1]];if(pvOk(a)){const c=pvCellNo(a);if(!PV.tofill.includes(c))PV.tofill.push(c)}
+ }
+ for(const am of body.matchAll(/app\.add_filled_cell\(\s*(\d+)(?:\s*,\s*(\d+))?\s*\)/g)){
+  const a=am[2]?[+am[1],+am[2]]:[+am[1]];if(pvOk(a)){const c=pvCellNo(a);if(!PV.init.includes(c))PV.init.push(c)}
+ }
+}
+function drawBoardState(cv,st,compact){
+ if(!cv||!st)return;
+ const w=cv.clientWidth||110,h=cv.clientHeight||110,dpr=devicePixelRatio||1;
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+ const dk=matchMedia('(prefers-color-scheme: dark)').matches;
+ const bg=dk?'#181c36':'#ffffff',ink=dk?'#eef0fa':'#1d2233',grid=dk?'#353d68':'#cbd5e1',
+  lbl=dk?'#9ea8cc':'#5a6585',fillC=dk?'#10b981':'#16a34a',dotC=dk?'#34d399':'#0f8a52',acc='#ff7a1a';
+ g.fillStyle=bg;g.fillRect(0,0,w,h);
+ const pad=compact?6:26,cs=Math.max(compact?3:12,Math.min((w-2*pad)/st.n,(h-2*pad)/st.m)),gx=(w-cs*st.n)/2,gy=(h-cs*st.m)/2;
+ if(!compact)PV._geom={gx,gy,cs};
+ const X=j=>gx+j*cs,Y=i=>gy+i*cs,cell=k=>[(k-1)%st.n,((k-1)/st.n)|0];
+ if(!compact){
+  g.fillStyle=lbl;g.font='700 12px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  for(let j=0;j<st.n;j++)g.fillText(j+1,X(j)+cs/2,gy-12);
+  for(let i=0;i<st.m;i++)g.fillText(i+1,gx-13,Y(i)+cs/2);
+  if(PV.hover&&!PV.hover.d){
+   g.fillStyle=dk?'rgba(255,122,26,.14)':'rgba(255,122,26,.11)';
+   g.fillRect(X(PV.hover.j),Y(PV.hover.i),cs,cs);
+  }
+ }
+ for(const k of st.init){const[x,y]=cell(k);g.fillStyle=fillC;g.fillRect(X(x),Y(y),cs,cs)}
+ g.strokeStyle=grid;g.lineWidth=compact?.6:1;g.beginPath();
+ for(let i=0;i<=st.m;i++){g.moveTo(X(0),Y(i));g.lineTo(X(st.n),Y(i))}
+ for(let j=0;j<=st.n;j++){g.moveTo(X(j),Y(0));g.lineTo(X(j),Y(st.m))}
+ g.stroke();
+ for(const k of st.tofill){
+  const[x,y]=cell(k),s=Math.max(compact?2.5:5,cs*.32);
+  g.fillStyle=dotC;g.fillRect(X(x)+(cs-s)/2,Y(y)+(cs-s)/2,s,s);
+ }
+ if(st.end!=null){
+  const[x,y]=cell(st.end),s=Math.max(compact?3:6,cs*.28),px=X(x)+cs-s-cs*.12,py=Y(y)+cs*.12;
+  g.fillStyle=ink;g.fillRect(px,py,s,s);
+  g.strokeStyle=acc;g.lineWidth=compact?1.1:1.8;g.strokeRect(X(x)+(compact?1:3),Y(y)+(compact?1:3),Math.max(1,cs-(compact?2:6)),Math.max(1,cs-(compact?2:6)));
+ }
+ g.strokeStyle=ink;g.lineWidth=compact?1.8:3;g.lineCap='square';g.beginPath();
+ for(const d in st.wall)for(const k of st.wall[d]){
+  const[x,y]=cell(k);
+  if(d==='left'){g.moveTo(X(x),Y(y));g.lineTo(X(x),Y(y+1))}
+  else if(d==='right'){g.moveTo(X(x+1),Y(y));g.lineTo(X(x+1),Y(y+1))}
+  else if(d==='up'){g.moveTo(X(x),Y(y));g.lineTo(X(x+1),Y(y))}
+  else{g.moveTo(X(x),Y(y+1));g.lineTo(X(x+1),Y(y+1))}
+ }
+ g.rect(X(0),Y(0),cs*st.n,cs*st.m);g.stroke();
+ if(!compact&&PV.hover&&PV.hover.d){
+  const{j,i,d}=PV.hover;
+  g.save();g.strokeStyle=acc;g.lineWidth=5;g.lineCap='round';g.beginPath();
+  if(d==='left'){g.moveTo(X(j),Y(i));g.lineTo(X(j),Y(i+1))}
+  else if(d==='right'){g.moveTo(X(j+1),Y(i));g.lineTo(X(j+1),Y(i+1))}
+  else if(d==='up'){g.moveTo(X(j),Y(i));g.lineTo(X(j+1),Y(i))}
+  else{g.moveTo(X(j),Y(i+1));g.lineTo(X(j+1),Y(i+1))}
+  g.stroke();g.restore();
+ }
+ const cx=X(st.sx)+cs/2,cy=Y(st.sy)+cs/2,rs=Math.max(2.4,cs*.34);
+ if(compact){
+  g.fillStyle='#2563eb';g.beginPath();g.arc(cx,cy,rs,0,Math.PI*2);g.fill();
+  return;
+ }
+ g.save();g.translate(cx,cy);
+ g.fillStyle='#2563eb';g.strokeStyle=dk?'#93c5fd':'#1e3a8a';g.lineWidth=Math.max(1.2,cs*.04);
+ g.beginPath();g.roundRect?g.roundRect(-rs,-rs*.78,rs*2,rs*1.65,rs*.38):g.rect(-rs,-rs*.78,rs*2,rs*1.65);g.fill();g.stroke();
+ g.beginPath();g.moveTo(0,-rs*.78);g.lineTo(0,-rs*1.12);g.stroke();
+ g.fillStyle=acc;g.beginPath();g.arc(0,-rs*1.16,Math.max(2,rs*.18),0,Math.PI*2);g.fill();
+ g.fillStyle='#e0f2fe';g.fillRect(-rs*.62,-rs*.28,rs*1.24,rs*.44);
+ g.fillStyle='#0f172a';g.beginPath();g.arc(-rs*.28,-rs*.06,Math.max(1.4,rs*.13),0,Math.PI*2);g.arc(rs*.28,-rs*.06,Math.max(1.4,rs*.13),0,Math.PI*2);g.fill();
+ g.restore();
+}
+/* Canonical internal walls helper: v(r,c) is right edge of (r,c) 1<=c<n; h(r,c) is down edge of (r,c) 1<=r<m */
+function getInternalEdges(){
+ const v=new Set(),h=new Set(),m=PV.m,n=PV.n;
+ const rc=k=>[((k-1)/n|0)+1,(k-1)%n+1];
+ for(const k of PV.wall.right){const[r,c]=rc(k);if(c<n)v.add(r+':'+c)}
+ for(const k of PV.wall.left){const[r,c]=rc(k);if(c>1)v.add(r+':'+(c-1))}
+ for(const k of PV.wall.down){const[r,c]=rc(k);if(r<m)h.add(r+':'+c)}
+ for(const k of PV.wall.up){const[r,c]=rc(k);if(r>1)h.add((r-1)+':'+c)}
+ return{v,h};
+}
+function toggleEdge(edges,d,r,c){
+ const m=PV.m,n=PV.n;
+ let kind=null,kr=r,kc=c;
+ if(d==='right'&&c<n){kind='v';kr=r;kc=c}
+ else if(d==='left'&&c>1){kind='v';kr=r;kc=c-1}
+ else if(d==='down'&&r<m){kind='h';kr=r;kc=c}
+ else if(d==='up'&&r>1){kind='h';kr=r-1;kc=c}
+ if(!kind)return false;
+ const set=kind==='v'?edges.v:edges.h,key=kr+':'+kc;
+ if(set.has(key))set.delete(key);else set.add(key);
+ return true;
+}
+function modelToPy(oldCode,edges){
+ const {body,tail}=pyTail(oldCode);
+ const lines=body.replace(/\n*$/,'').split('\n');
+ const defLine=/^def\s+/.test(lines[0])?lines[0]:'def algo_task_1(app, input_value):';
+ const taskNote=getMeta(body,'Задание');
+ const sceneNote=getMeta(body,'Сцена');
+ const docM=body.match(/^[ \t]*(?:"""[\s\S]*?"""|'''[\s\S]*?''')/m);
+ const out=[defLine];
+ if(taskNote)out.push('    # Задание: '+taskNote);
+ if(sceneNote)out.push('    # Сцена: '+sceneNote);
+ if(docM)out.push(docM[0]);
+ out.push('    app.clear_task()');
+ out.push(`    app.field(${PV.m}, ${PV.n})`);
+ out.push(`    app.robot.start_pos(${PV.sy+1}, ${PV.sx+1})`);
+ if(PV.end!=null){
+  const er=((PV.end-1)/PV.n|0)+1,ec=(PV.end-1)%PV.n+1;
+  out.push(`    app.add_end_position(${er}, ${ec})`);
+ }
+ const vList=[...edges.v].map(s=>s.split(':').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const hList=[...edges.h].map(s=>s.split(':').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ for(const[r,c]of hList)out.push(`    app.add_wall('down', ${r}, ${c})`);
+ for(const[r,c]of vList)out.push(`    app.add_wall('right', ${r}, ${c})`);
+ const sortC=arr=>[...new Set(arr)].map(k=>[((k-1)/PV.n|0)+1,(k-1)%PV.n+1]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ for(const[r,c]of sortC(PV.tofill))out.push(`    app.mark_cell_to_fill(${r}, ${c})`);
+ for(const[r,c]of sortC(PV.init))out.push(`    app.add_filled_cell(${r}, ${c})`);
+ out.push('    app.save_environment_to_memory()');
+ return out.join('\n')+'\n\n'+tail;
+}
+function drawBoard(cv){drawBoardState(cv,PV,false)}
+function hitBoard(cv,ev,allowEdge){
+ const g=PV._geom;if(!g)return null;
+ const r=cv.getBoundingClientRect(),px=ev.clientX-r.left-g.gx,py=ev.clientY-r.top-g.gy;
+ const j=Math.floor(px/g.cs),i=Math.floor(py/g.cs);
+ if(j<0||i<0||j>=PV.n||i>=PV.m)return null;
+ const rx=px-j*g.cs,ry=py-i*g.cs,c=i*PV.n+j+1;
+ let d=null;
+ if(allowEdge){
+  const th=Math.max(6,g.cs*(PV.tool==='wall'?.32:.22));
+  const dl=rx,dr=g.cs-rx,du=ry,dd=g.cs-ry,mn=Math.min(dl,dr,du,dd);
+  if(mn<=th){
+   if(mn===dl&&j>0)d='left';
+   else if(mn===dr&&j<PV.n-1)d='right';
+   else if(mn===du&&i>0)d='up';
+   else if(mn===dd&&i<PV.m-1)d='down';
+  }
+ }
+ return{j,i,r:i+1,col:j+1,c,d};
+}
+const TEMPLATES={
+ empty:(name,task,scene)=>`def ${name}(app, input_value):
+    # Задание: ${task||'переместить робота к финишу.'}
+    # Сцена: ${scene||'поле 5x5; старт (1,1), финиш (5,5).'}
+    app.clear_task()
+    app.field(5, 5)
+    app.robot.start_pos(1, 1)
+    app.add_end_position(5, 5)
+    app.save_environment_to_memory()
+
+`,
+ corridor:(name,task,scene)=>`def ${name}(app, input_value):
+    # Задание: ${task||'пройти по коридору и закрасить его клетки.'}
+    # Сцена: ${scene||'поле 3x7; коридор в 2-м ряду со стенами сверху и снизу.'}
+    app.clear_task()
+    app.field(3, 7)
+    app.robot.start_pos(2, 1)
+    app.add_end_position(2, 7)
+    for c in range(1, 8):
+        app.add_wall('up', 2, c)
+        app.add_wall('down', 2, c)
+        app.mark_cell_to_fill(2, c)
+    app.save_environment_to_memory()
+
+`,
+ stairs:(name,task,scene)=>`def ${name}(app, input_value):
+    # Задание: ${task||'подняться по лестнице и закрасить ступеньки.'}
+    # Сцена: ${scene||'поле 6x6; старт (6,1), финиш (1,6).'}
+    app.clear_task()
+    app.field(6, 6)
+    app.robot.start_pos(6, 1)
+    app.add_end_position(1, 6)
+    for i in range(1, 6):
+        app.add_wall('up', 7 - i, i)
+        app.add_wall('right', 6 - i, i)
+        app.mark_cell_to_fill(6 - i, i + 1)
+    app.save_environment_to_memory()
+
+`,
+ frame:(name,task,scene)=>`def ${name}(app, input_value):
+    # Задание: ${task||'обойти и закрасить клетки вдоль рамки поля.'}
+    # Сцена: ${scene||'поле 5x5; старт и финиш (1,1).'}
+    app.clear_task()
+    app.field(5, 5)
+    app.robot.start_pos(1, 1)
+    app.add_end_position(1, 1)
+    for i in range(1, 6):
+        app.mark_cell_to_fill(1, i)
+        app.mark_cell_to_fill(5, i)
+        app.mark_cell_to_fill(i, 1)
+        app.mark_cell_to_fill(i, 5)
+    app.save_environment_to_memory()
+
+`,
+ if_wall:(name,task,scene)=>`def ${name}(app, input_value):
+    # Задание: ${task||'проверить наличие стены и закрасить нужную клетку.'}
+    # Сцена: ${scene||'поле 3x3; старт (2,2); случайно стена сверху или снизу.'}
+    app.clear_task()
+    app.field(3, 3)
+    app.robot.start_pos(2, 2)
+    if _if_pick(2) == 0:
+        app.add_wall('up', 2, 2)
+        app.add_end_position(2, 3)
+        app.mark_cell_to_fill(2, 3)
+    else:
+        app.add_wall('down', 2, 2)
+        app.add_end_position(2, 1)
+        app.mark_cell_to_fill(2, 1)
+    app.save_environment_to_memory()
+
+`,
+ rand_corridor:(name,task,scene)=>`def ${name}(app, input_value):
+    # Задание: ${task||'пройти по коридору случайной длины до стены.'}
+    # Сцена: ${scene||'поле 3x(длина+2); длина 3-8; старт (2,2), финиш (2,длина+1).'}
+    app.clear_task()
+    length = random.randint(3, 8)
+    app.field(3, length + 2)
+    app.robot.start_pos(2, 2)
+    app.add_end_position(2, length + 1)
+    app.add_wall('right', 2, length + 1)
+    for c in range(2, length + 2):
+        app.add_wall('up', 2, c)
+        app.add_wall('down', 2, c)
+        app.mark_cell_to_fill(2, c)
+    app.save_environment_to_memory()
+
+`
+};
+const GRADES=[
+ {id:'6',label:'6 класс',sub:'Черепаха',file:'6.html'},
+ {id:'7',label:'7 класс',sub:'Робот',file:'tasks.js'},
+ {id:'8',label:'8 класс',sub:'Python',file:'8.html'},
+ {id:'9',label:'9 класс',sub:'Строки',file:'9.html'},
+ {id:'10',label:'10 класс',sub:'Массивы',file:'10.html'},
+ {id:'11',label:'11 класс',sub:'HTML',file:'11.html'}
+];
+let D,cur,handle,fname,orig,dirty=false,activeGrade=null,dirHandle=null;
+const dirFiles=new Map(),gradeAvail=new Map();
+const IS_HTTP=/^https?:$/.test(location.protocol);
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&IS_HTTP;
 const items=()=>D.type==='js'?D.tasks.map(t=>({p:t,g:t.g,n:t.fields[0].v})):D.type==='py'?D.parts.filter(p=>/^def \w+_task_\d+/.test(p.t)).map(p=>({p,g:p.t.match(/^def (\w+)_task/)[1],n:p.t.match(/^def (\w+)/)[1]}))
  :D.cats.flatMap(c=>c.lines.filter(l=>l.f).map(l=>({p:l,c,g:c.name,n:l.f[0].trim()||'Без названия'})));
-const pyTail=t=>{const m=t.match(/\n((?:[ \t]*#[^\n]*\n)+)$/);return m?{body:t.slice(0,m.index),tail:m[1]}:{body:t,tail:''}};
 const say=t=>$('st').textContent=t;
 const touch=()=>{dirty=true;refresh();say(fname+': есть несохранённые изменения')};
 function list(){
  const nav=$('list');nav.textContent='';let g;
  for(const it of items()){
-  if(it.g!==g){g=it.g;nav.appendChild(document.createElement('h4')).textContent=g}
+  if(it.g!==g){g=it.g;nav.appendChild(document.createElement('h4')).textContent=D.type==='py'?(PY_GROUPS[g]||g):g}
   const e=it.p._errs||[],b=nav.appendChild(document.createElement('button'));
-  b.textContent=(e.length?'⚠ ':'')+it.n;if(e.length){b.className='bad';b.title=e.join('\n')}
+  const sub=D.type==='py'?getMeta(it.p.t,'Задание'):'';
+  if(sub){
+   const nm=document.createElement('span');nm.className='t-name';nm.textContent=(e.length?'⚠ ':'')+it.n;
+   const sb=document.createElement('span');sb.className='t-sub';sb.textContent=sub;
+   b.append(nm,sb);b.title=e.length?e.join('\n'):sub;
+  }else{
+   b.textContent=(e.length?'⚠ ':'')+it.n;if(e.length)b.title=e.join('\n');
+  }
+  if(e.length)b.className='bad';
   if(it.p===cur?.p)b.className=(e.length?'bad on':'on');
-  b.onclick=()=>{cur=it;list();form()};
+  b.onclick=()=>{cur=it;if(D.type==='py'&&$('addSec'))$('addSec').value=it.g;list();form()};
  }
 }
 function field(title,value,rows,change){
@@ -301,9 +975,785 @@ function field(title,value,rows,change){
  if(rows&&isCode)codeKeys(e,D.type==='py'||!!D.turtle);
  return e;
 }
+function insertAtCursor(ta,snippet){
+ ta.focus();
+ const s=ta.selectionStart,v=ta.value;
+ const ls=v.lastIndexOf('\n',s-1)+1,line=v.slice(ls,s);
+ const ind=(line.match(/^[ \t]*/)||['    '])[0]||'    ';
+ const needNl=line.trim().length>0;
+ const txt=(needNl?'\n':'')+(line.length&&!needNl?'':ind)+snippet.replace(/\n/g,'\n'+ind)+'\n';
+ if(!document.execCommand('insertText',false,txt)){
+  ta.setRangeText(txt,s,ta.selectionEnd,'end');
+  ta.dispatchEvent(new Event('input'));
+ }
+}
+function renumberPyGroup(g){
+ let k=0;
+ for(const q of D.parts){
+  const m=q.t.match(new RegExp('^(def '+g+'_task_)\\d+'));
+  if(m){k++;q.t=q.t.replace(m[0],m[1]+k)}
+ }
+}
+function movePyTask(dir){
+ if(!cur||D.type!=='py')return;
+ const g=cur.g,same=items().filter(i=>i.g===g),idx=same.findIndex(i=>i.p===cur.p);
+ const target=same[idx+dir];if(!target)return;
+ const a=cur.p,b=target.p,sa=pyTail(a.t),sb=pyTail(b.t);
+ a.t=sb.body.replace(/\n*$/,'\n\n')+sa.tail;
+ b.t=sa.body.replace(/\n*$/,'\n\n')+sb.tail;
+ renumberPyGroup(g);
+ touch();cur=items().find(i=>i.p===b);list();form();
+}
+function cloneEdgeSet(e){return{v:new Set(e.v),h:new Set(e.h)}}
+function stToVariant(st){
+ const prev={m:PV.m,n:PV.n,wall:PV.wall};
+ PV.m=st.m;PV.n=st.n;PV.wall=st.wall;
+ const edges=getInternalEdges();
+ PV.m=prev.m;PV.n=prev.n;PV.wall=prev.wall;
+ return{m:st.m,n:st.n,sx:st.sx,sy:st.sy,end:st.end,tofill:[...st.tofill],init:[...st.init],edges};
+}
+function variantToSnap(v){
+ const w=blankWalls(v.m,v.n);
+ const add=(dir,r,c)=>{const k=(r-1)*v.n+c;if(!w[dir].includes(k))w[dir].push(k)};
+ for(const s of v.edges.v){const[r,c]=s.split(':').map(Number);add('right',r,c);add('left',r,c+1)}
+ for(const s of v.edges.h){const[r,c]=s.split(':').map(Number);add('down',r,c);add('up',r+1,c)}
+ return{m:v.m,n:v.n,sx:v.sx,sy:v.sy,end:v.end,tofill:[...v.tofill],init:[...v.init],wall:w,err:'',warns:[],logs:[],randChecks:0};
+}
+function importIfVariants(taskCode,sampleCount,baseSeed){
+ const f=detectTaskFeatures(taskCode);
+ const cnt=f.ifPickN>0?Math.min(f.ifPickN,16):(sampleCount||((f.hasRandom)?4:2));
+ const saved=snapPV();
+ const out=[],seen=new Set();
+ const maxTries=f.ifPickN>0?cnt:Math.max(cnt*4,8);
+ for(let i=0;i<maxTries&&out.length<cnt;i++){
+  const vi=f.ifPickN>0?i:-1;
+  const sd=f.ifPickN>0?null:((baseSeed||100)+i*37);
+  runTaskPreview(taskCode,{variant:vi,seed:sd});
+  const v=stToVariant(snapPV());
+  if(f.ifPickN>0||!f.hasRandom){out.push(v);continue}
+  const sig=variantSig(v);
+  if(!seen.has(sig)||i>=maxTries-(cnt-out.length)){seen.add(sig);out.push(v)}
+ }
+ Object.assign(PV,saved);
+ return out;
+}
+function variantSig(v){
+ return JSON.stringify([v.m,v.n,v.sx,v.sy,v.end,[...v.tofill].sort((a,b)=>a-b),[...v.init].sort((a,b)=>a-b),[...v.edges.h].sort(),[...v.edges.v].sort()]);
+}
+function cloneVariants(list){
+ return list.map(v=>({m:v.m,n:v.n,sx:v.sx,sy:v.sy,end:v.end,tofill:[...v.tofill],init:[...v.init],edges:cloneEdgeSet(v.edges)}));
+}
+function emitVariantLines(v,ind,withField){
+ const lines=[];
+ if(withField)lines.push(ind+`app.field(${v.m}, ${v.n})`);
+ lines.push(ind+`app.robot.start_pos(${v.sy+1}, ${v.sx+1})`);
+ if(v.end!=null){
+  const er=((v.end-1)/v.n|0)+1,ec=(v.end-1)%v.n+1;
+  lines.push(ind+`app.add_end_position(${er}, ${ec})`);
+ }
+ const hList=[...v.edges.h].map(s=>s.split(':').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const vList=[...v.edges.v].map(s=>s.split(':').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ for(const[r,c]of hList)lines.push(ind+`app.add_wall('down', ${r}, ${c})`);
+ for(const[r,c]of vList)lines.push(ind+`app.add_wall('right', ${r}, ${c})`);
+ const sortC=arr=>[...new Set(arr)].map(k=>[((k-1)/v.n|0)+1,(k-1)%v.n+1]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ for(const[r,c]of sortC(v.tofill))lines.push(ind+`app.mark_cell_to_fill(${r}, ${c})`);
+ for(const[r,c]of sortC(v.init))lines.push(ind+`app.add_filled_cell(${r}, ${c})`);
+ return lines;
+}
+function buildIfCode(name,taskNote,sceneNote,variants,tail){
+ const n=variants.length;
+ const sameSize=variants.every(v=>v.m===variants[0].m&&v.n===variants[0].n);
+ const out=[`def ${name}(app, input_value):`];
+ if(taskNote)out.push('    # Задание: '+taskNote);
+ if(sceneNote)out.push('    # Сцена: '+sceneNote);
+ out.push('    app.clear_task()');
+ if(sameSize)out.push(`    app.field(${variants[0].m}, ${variants[0].n})`);
+ if(n===1){
+  out.push(...emitVariantLines(variants[0],'    ',!sameSize));
+ }else{
+  out.push(`    v = _if_pick(${n})`);
+  variants.forEach((v,i)=>{
+   out.push(i===0?'    if v == 0:':i===n-1?'    else:':`    elif v == ${i}:`);
+   out.push(...emitVariantLines(v,'        ',!sameSize));
+  });
+ }
+ out.push('    app.save_environment_to_memory()');
+ return out.join('\n')+'\n\n'+(tail||'');
+}
+
+function formPy(){
+ const root=$('form'),p=cur.p;
+ const undoStack=[];
+ let lastCommitted=p.t;
+ const pushUndo=()=>{if(lastCommitted!==p.t){undoStack.push(lastCommitted);if(undoStack.length>30)undoStack.shift();lastCommitted=p.t}};
+ /* Header */
+ const hd=root.appendChild(document.createElement('div'));hd.className='py-head';
+ const ttl=hd.appendChild(document.createElement('div'));ttl.className='py-title';
+ const h2=ttl.appendChild(document.createElement('h2'));h2.textContent=cur.n;
+ const modeEl=ttl.appendChild(document.createElement('span'));modeEl.className='py-mode';
+ const acts=hd.appendChild(document.createElement('div'));acts.className='py-actions';
+ const same=items().filter(i=>i.g===cur.g),idxInGroup=same.findIndex(i=>i.p===p);
+ const bUp=acts.appendChild(document.createElement('button'));bUp.textContent='↑ Выше';bUp.disabled=idxInGroup<=0;bUp.onclick=()=>movePyTask(-1);
+ const bDn=acts.appendChild(document.createElement('button'));bDn.textContent='↓ Ниже';bDn.disabled=idxInGroup>=same.length-1;bDn.onclick=()=>movePyTask(1);
+ /* Meta strip */
+ const meta=root.appendChild(document.createElement('div'));meta.className='py-meta';
+ const mkInp=(lbl,key)=>{
+  const l=meta.appendChild(document.createElement('label'));l.textContent=lbl;
+  const inp=l.appendChild(document.createElement('input'));inp.value=getMeta(p.t,key);
+  inp.placeholder=key==='Задание'?'Что должен сделать робот...':'Краткое описание поля...';
+  return inp;
+ };
+ const inTask=mkInp('Условие (# Задание:)','Задание');
+ const inScene=mkInp('Заметка о сцене (# Сцена:)','Сцена');
+ const tplWrap=meta.appendChild(document.createElement('div'));tplWrap.className='py-tpl';
+ const tplSel=tplWrap.appendChild(document.createElement('select'));
+ [['','Шаблон сцены…'],['empty','Пустое поле 5×5'],['corridor','Коридор с закраской'],['stairs','Лестница'],['frame','Рамка (периметр)'],['if_wall','Выбор со стеной (_if_pick)'],['rand_corridor','Случайный коридор (random)']].forEach(([v,t])=>tplSel.add(new Option(t,v)));
+ const tplBtn=tplWrap.appendChild(document.createElement('button'));tplBtn.textContent='Применить';
+ /* Mode tabs: unified code view + visual multi-variant editor */
+ let pyTab='code',varRO=null;
+ const tabs=root.appendChild(document.createElement('div'));tabs.className='py-tabs';
+ const tabBtns={};
+ [['code','Код и поле'],['variants','Варианты']].forEach(([id,lbl])=>{
+  const b=tabs.appendChild(document.createElement('button'));b.type='button';b.textContent=lbl;
+  b.onclick=()=>switchTab(id);
+  tabBtns[id]=b;
+ });
+ const tabHint=tabs.appendChild(document.createElement('span'));tabHint.className='hint';
+ tabHint.textContent='Во вкладке «Варианты» можно нарисовать несколько полей — в 7 классе они случайно выпадают и все проверяются';
+ /* Main 2-col studio */
+ const studio=root.appendChild(document.createElement('div'));studio.className='py-studio';
+ const bldHost=root.appendChild(document.createElement('div'));bldHost.className='bld-panel';bldHost.hidden=true;
+ const left=studio.appendChild(document.createElement('div'));left.className='py-card';
+ const right=studio.appendChild(document.createElement('div'));right.className='py-card';
+ /* Size & Utility bar */
+ const bar1=left.appendChild(document.createElement('div'));bar1.className='py-bar';
+ const mkSize=(label,val,onChg)=>{
+  const w=bar1.appendChild(document.createElement('span'));w.className='py-size';
+  const sp=w.appendChild(document.createElement('span'));sp.className='lbl';sp.textContent=label;
+  const bm=w.appendChild(document.createElement('button'));bm.textContent='−';
+  const inp=w.appendChild(document.createElement('input'));inp.type='number';inp.min=1;inp.max=20;inp.value=val;
+  const bp=w.appendChild(document.createElement('button'));bp.textContent='+';
+  bm.onclick=()=>onChg(Math.max(1,(+inp.value||5)-1));
+  bp.onclick=()=>onChg(Math.min(20,(+inp.value||5)+1));
+  inp.onchange=()=>onChg(Math.max(1,Math.min(20,Math.round(+inp.value)||5)));
+  return{inp,bm,bp};
+ };
+ const szR=mkSize('Строки:',5,nm=>resizeStaticField(nm,PV.n));
+ const szC=mkSize('Столбцы:',5,nn=>resizeStaticField(PV.m,nn));
+ const bClrW=bar1.appendChild(document.createElement('button'));bClrW.className='sm';bClrW.textContent='Без стен';bClrW.title='Удалить внутренние стены';
+ const bClrM=bar1.appendChild(document.createElement('button'));bClrM.className='sm';bClrM.textContent='Без меток';bClrM.title='Очистить клетки для закраски и заливки';
+ const bUndo=bar1.appendChild(document.createElement('button'));bUndo.className='sm';bUndo.textContent='↩ Отменить';bUndo.disabled=true;
+ /* Drawing tools */
+ const seg=left.appendChild(document.createElement('div'));seg.className='seg';
+ const tools=[['auto','Авто'],['wall','Стены'],['start','Старт'],['end','Финиш'],['tofill','Закрасить'],['fill','Закрашена'],['erase','Ластик']];
+ const toolBtns={};
+ tools.forEach(([k,t])=>{
+  const b=seg.appendChild(document.createElement('button'));b.textContent=t;
+  b.className=PV.tool===k?'on':'';
+  b.onclick=()=>{PV.tool=k;Object.entries(toolBtns).forEach(([id,el])=>el.className=id===k?'on':'');drawBoard(cv)};
+  toolBtns[k]=b;
+ });
+ /* Variant switcher (shown when randomized) */
+ const varBar=left.appendChild(document.createElement('div'));varBar.className='py-var';varBar.hidden=true;
+ /* Canvas */
+ const cvWrap=left.appendChild(document.createElement('div'));cvWrap.className='py-cv-wrap';
+ const cv=cvWrap.appendChild(document.createElement('canvas'));cv.id='pyBoard';
+ const infoRow=left.appendChild(document.createElement('div'));infoRow.className='py-info';
+ const infoHover=infoRow.appendChild(document.createElement('span'));
+ const infoStats=infoRow.appendChild(document.createElement('span'));
+ const procBox=left.appendChild(document.createElement('div'));procBox.className='py-proc';procBox.hidden=true;
+ const procLbl=procBox.appendChild(document.createElement('label'));
+ const procChk=procLbl.appendChild(document.createElement('input'));procChk.type='checkbox';procChk.checked=PV.insertClick;
+ procLbl.appendChild(document.createTextNode('Клик по сетке вставляет строку в код'));
+ procChk.onchange=()=>PV.insertClick=procChk.checked;
+ const freezeBtn=procBox.appendChild(document.createElement('button'));freezeBtn.className='sm';freezeBtn.textContent='Преобразовать в статичное поле';
+ const dynBox=left.appendChild(document.createElement('div'));dynBox.className='py-dyn';dynBox.hidden=true;
+ const runErrBox=left.appendChild(document.createElement('div'));runErrBox.className='err';runErrBox.hidden=true;
+ /* Right column: snippets + textarea + syntax errors + cheatsheet */
+ const snipRow=right.appendChild(document.createElement('div'));snipRow.className='py-snip';
+ const taLbl=right.appendChild(document.createElement('label'));taLbl.className='py-code-lbl';taLbl.textContent='Код задания (Python)';
+ const ta=taLbl.appendChild(document.createElement('textarea'));ta.rows=20;ta.value=p.t;ta.spellcheck=false;
+ codeKeys(ta,true);
+ const errBox=right.appendChild(document.createElement('div'));errBox.className='err';errBox.hidden=true;
+ const det=right.appendChild(document.createElement('details'));det.className='py-help';
+ det.innerHTML='<summary>Справка по командам и клавишам (Tab, Ctrl+Space, Ctrl+S)</summary><div class="py-help-grid"></div>';
+ const hGrid=det.lastChild;
+ HELP['app.'].forEach(([n,t])=>{const d=hGrid.appendChild(document.createElement('div'));d.innerHTML='<code></code> — ';d.firstChild.textContent='app.'+n;d.append(t)});
+ HELP['random.'].forEach(([n,t])=>{const d=hGrid.appendChild(document.createElement('div'));d.innerHTML='<code></code> — ';d.firstChild.textContent='random.'+n;d.append(t)});
+ /* Snippets */
+ [
+  ['+ старт',()=>`app.robot.start_pos(${PV.hover?PV.hover.r:1}, ${PV.hover?PV.hover.col:1})`],
+  ['+ финиш',()=>`app.add_end_position(${PV.hover?PV.hover.r:PV.m}, ${PV.hover?PV.hover.col:PV.n})`],
+  ['+ стена',()=>`app.add_wall('${PV.hover?.d||'right'}', ${PV.hover?PV.hover.r:1}, ${PV.hover?PV.hover.col:1})`],
+  ['+ закрасить',()=>`app.mark_cell_to_fill(${PV.hover?PV.hover.r:1}, ${PV.hover?PV.hover.col:1})`],
+  ['+ залитая',()=>`app.add_filled_cell(${PV.hover?PV.hover.r:1}, ${PV.hover?PV.hover.col:1})`],
+  ['+ for i',()=>`for i in range(1, ${PV.n+1}):\n    app.mark_cell_to_fill(1, i)`],
+  ['+ _if_pick',()=>`if _if_pick(2) == 0:\n    app.add_wall('up', 2, 2)\nelse:\n    app.add_wall('down', 2, 2)`],
+  ['+ randint',()=>`n = random.randint(3, 7)`]
+ ].forEach(([lbl,fn])=>{
+  const b=snipRow.appendChild(document.createElement('button'));b.type='button';b.textContent=lbl;
+  b.onmousedown=e=>e.preventDefault();
+  b.onclick=()=>insertAtCursor(ta,fn());
+ });
+ /* State sync functions */
+ let feat=detectTaskFeatures(p.t);
+ const updateStats=()=>{
+  const edges=getInternalEdges(),wCnt=edges.v.size+edges.h.size;
+  const er=PV.end!=null?((PV.end-1)/PV.n|0)+1:null,ec=PV.end!=null?(PV.end-1)%PV.n+1:null;
+  infoStats.textContent=`Поле ${PV.m}×${PV.n} · Старт (${PV.sy+1}, ${PV.sx+1})`
+   +(er?` · Финиш (${er}, ${ec})`:' · Без финиша')
+   +` · Закрасить: ${PV.tofill.length}`
+   +(PV.init.length?` · Залито: ${PV.init.length}`:'')
+   +` · Стен: ${wCnt}`;
+  if(PV.hover){
+   const dRu={left:'слева',right:'справа',up:'сверху',down:'снизу'};
+   infoHover.textContent=PV.hover.d
+    ?`Граница (${PV.hover.r}, ${PV.hover.col}) ${dRu[PV.hover.d]}`
+    :`Клетка (${PV.hover.r}, ${PV.hover.col})`;
+  }else{
+   infoHover.textContent=feat.isStatic?'Клик по клетке или границе редактирует поле':'Наведите на поле для координат';
+  }
+ };
+ let sampleSeeds=[11,23,37,53];
+ let pickOffset=0;
+ const jumpToLine=(ln)=>{
+  const lines=ta.value.split('\n');
+  let pos=0;for(let i=0;i<ln-1&&i<lines.length;i++)pos+=lines[i].length+1;
+  ta.focus();ta.setSelectionRange(pos,pos+(lines[ln-1]?.length||0));
+  const lh=parseFloat(getComputedStyle(ta).lineHeight)||19;
+  ta.scrollTop=Math.max(0,(ln-4)*lh);
+ };
+ const patchBody=(start,end,rep)=>{
+  const {body,tail}=pyTail(p.t);
+  const next=body.slice(0,start)+rep+body.slice(end)+'\n\n'+tail;
+  applyGeneratedCode(next);
+ };
+ const updateVariantBar=()=>{
+  varBar.hidden=!feat.hasRandom;
+  if(!feat.hasRandom)return;
+  varBar.textContent='';
+  const lbl=varBar.appendChild(document.createElement('span'));lbl.className='lbl';
+  lbl.textContent=feat.ifPickN?`Варианты (всего ${feat.ifPickN}):`:'Случайная генерация:';
+  if(feat.ifPickN){
+   const bRand=varBar.appendChild(document.createElement('button'));bRand.textContent='Случайный';
+   if(PV.variant<0)bRand.className='on';
+   bRand.onclick=()=>{PV.variant=-1;PV.seed=null;runAndRender()};
+   if(feat.ifPickN<=8){
+    for(let vi=0;vi<feat.ifPickN;vi++){
+     const b=varBar.appendChild(document.createElement('button'));b.textContent='№'+(vi+1);
+     if(PV.variant===vi)b.className='on';
+     b.onclick=()=>{PV.variant=vi;PV.seed=null;runAndRender()};
+    }
+   }else{
+    const curV=PV.variant<0?0:PV.variant;
+    const bPrev=varBar.appendChild(document.createElement('button'));bPrev.textContent='◀';
+    bPrev.onclick=()=>{PV.variant=(curV-1+feat.ifPickN)%feat.ifPickN;PV.seed=null;runAndRender()};
+    const num=varBar.appendChild(document.createElement('span'));num.className='lbl';
+    num.textContent=PV.variant<0?'—':'№'+(PV.variant+1)+' / '+feat.ifPickN;
+    const bNext=varBar.appendChild(document.createElement('button'));bNext.textContent='▶';
+    bNext.onclick=()=>{PV.variant=(curV+1)%feat.ifPickN;PV.seed=null;runAndRender()};
+   }
+  }
+  const bNew=varBar.appendChild(document.createElement('button'));
+  bNew.textContent=feat.ifPickN?'Другой вариант':'Перемешать пример';
+  bNew.onclick=()=>{
+   PV.variant=-1;
+   PV.seed=Math.floor(Math.random()*90000)+100;
+   sampleSeeds=[0,1,2,3].map(()=>Math.floor(Math.random()*90000)+100);
+   runAndRender();
+  };
+ };
+ const updateDynBox=()=>{
+  const ctrls=extractRandomControls(p.t);
+  dynBox.hidden=!feat.hasRandom&&!ctrls.length;
+  if(dynBox.hidden)return;
+  dynBox.textContent='';
+  const dh=dynBox.appendChild(document.createElement('div'));dh.className='py-dyn-head';
+  const dt=dh.appendChild(document.createElement('strong'));
+  dt.textContent='Что меняется в этом задании';
+  const bShuffle=dh.appendChild(document.createElement('button'));bShuffle.className='sm';
+  if(feat.ifPickN>4){
+   bShuffle.textContent='Следующие 4';
+   bShuffle.onclick=()=>{pickOffset=(pickOffset+4)%feat.ifPickN;updateDynBox()};
+  }else if(!feat.ifPickN){
+   bShuffle.textContent='Другие 4 примера';
+   bShuffle.onclick=()=>{sampleSeeds=[0,1,2,3].map(()=>Math.floor(Math.random()*90000)+100);updateDynBox()};
+  }else{
+   bShuffle.hidden=true;
+  }
+  /* Parameter editor rows */
+  if(ctrls.length){
+   const listEl=dynBox.appendChild(document.createElement('div'));listEl.className='py-dyn-list';
+   for(const c of ctrls){
+    const row=listEl.appendChild(document.createElement('div'));row.className='py-dyn-row';
+    if(c.kind==='randint'){
+     const name=row.appendChild(document.createElement('code'));
+     name.textContent=c.varName?c.varName:'случайное число';
+     row.append(' от ');
+     const iMin=row.appendChild(document.createElement('input'));iMin.type='number';iMin.value=c.a;
+     row.append(' до ');
+     const iMax=row.appendChild(document.createElement('input'));iMax.type='number';iMax.value=c.b;
+     const applyRange=()=>{
+      const a=Math.round(+iMin.value),b=Math.round(+iMax.value);
+      if(!Number.isFinite(a)||!Number.isFinite(b)||a>b)return;
+      patchBody(c.start,c.end,`random.randint(${a}, ${b})`);
+     };
+     iMin.onchange=applyRange;iMax.onchange=applyRange;
+    }else if(c.kind==='prob'){
+     const name=row.appendChild(document.createElement('code'));
+     name.textContent=c.varName?c.varName:'шанс события';
+     row.append(' ');
+     const iPct=row.appendChild(document.createElement('input'));iPct.type='number';iPct.min=0;iPct.max=100;iPct.step=5;iPct.value=c.pct;
+     row.append('%');
+     iPct.onchange=()=>{
+      const pct=Math.max(0,Math.min(100,Math.round(+iPct.value)));
+      const pVal=c.op[0]==='<'?(pct/100):((100-pct)/100);
+      const pStr=Number(pVal.toFixed(2)).toString();
+      patchBody(c.start,c.end,`random.random() ${c.op} ${pStr}`);
+     };
+    }else if(c.kind==='choice'){
+     const name=row.appendChild(document.createElement('code'));
+     name.textContent=c.varName?c.varName:'выбор';
+     row.append(' из '+c.rawList);
+    }else if(c.kind==='pick'){
+     const name=row.appendChild(document.createElement('code'));
+     name.textContent=c.varName?c.varName:'_if_pick';
+     row.append(` — ${c.n} фиксир. варианта`);
+    }
+    const lnBtn=row.appendChild(document.createElement('button'));
+    lnBtn.type='button';lnBtn.className='ln';lnBtn.textContent='стр. '+c.ln;
+    lnBtn.title='Показать строку в коде';
+    lnBtn.onclick=()=>jumpToLine(c.ln);
+   }
+  }
+  /* Rolled values chip strip from current main run */
+  if(PV.logs.length||PV.randChecks){
+   const rRow=dynBox.appendChild(document.createElement('div'));rRow.className='py-rolled';
+   rRow.append('Сейчас выпало:');
+   for(const[k,v]of PV.logs){
+    const ch=rRow.appendChild(document.createElement('span'));ch.className='chip';
+    ch.textContent=k+' = '+v;
+   }
+   if(PV.randChecks){
+    const ch=rRow.appendChild(document.createElement('span'));ch.className='chip';
+    ch.textContent='проверок шанса: '+PV.randChecks;
+   }
+  }
+  /* 4 live sample mini-boards */
+  const thumbs=dynBox.appendChild(document.createElement('div'));thumbs.className='py-thumbs';
+  const savedSnap=snapPV();
+  const sampleCount=feat.ifPickN?Math.min(4,feat.ifPickN):4;
+  for(let si=0;si<sampleCount;si++){
+   const vi=feat.ifPickN?(pickOffset+si)%feat.ifPickN:-1;
+   const sd=feat.ifPickN?null:sampleSeeds[si];
+   runTaskPreview(p.t,{variant:vi,seed:sd});
+   const stSnap=snapPV();
+   const btn=thumbs.appendChild(document.createElement('button'));
+   btn.type='button';btn.className='py-thumb';
+   const active=feat.ifPickN?PV.variant===vi:PV.seed===sd;
+   if(active)btn.className+=' on';
+   const mcv=btn.appendChild(document.createElement('canvas'));
+   const cap=btn.appendChild(document.createElement('span'));
+   cap.textContent=(feat.ifPickN?'№'+(vi+1):'Пример '+(si+1))+` · ${stSnap.m}×${stSnap.n} · закр. ${stSnap.tofill.length}`;
+   btn.onclick=()=>{
+    if(feat.ifPickN){PV.variant=vi;PV.seed=null}
+    else{PV.variant=-1;PV.seed=sd}
+    runAndRender();
+   };
+   requestAnimationFrame(()=>drawBoardState(mcv,stSnap,true));
+  }
+  /* Restore main PV snapshot so stats & canvas match main run */
+  Object.assign(PV,savedSnap);
+ };
+ const runAndRender=()=>{
+  feat=detectTaskFeatures(p.t);
+  runTaskPreview(p.t);
+  modeEl.textContent=feat.isStatic
+   ?'Статичное поле — можно рисовать мышкой'
+   :'Генератор (циклы / условия) — живой предпросмотр';
+  szR.inp.value=PV.m;szC.inp.value=PV.n;
+  szR.inp.disabled=szR.bm.disabled=szR.bp.disabled=szC.inp.disabled=szC.bm.disabled=szC.bp.disabled=!feat.isStatic;
+  bClrW.disabled=bClrM.disabled=!feat.isStatic;
+  procBox.hidden=feat.isStatic;
+  updateVariantBar();
+  updateDynBox();
+  drawBoard(cv);
+  updateStats();
+  const rMsgs=[...(PV.err?[PV.err]:[]),...PV.warns];
+  runErrBox.textContent=rMsgs.join('\n');runErrBox.hidden=!rMsgs.length;
+ };
+ const syncErrors=()=>{
+  refresh();
+  const hm=p.t.match(/^def (\w+)/);
+  if(hm){cur.n=hm[1];h2.textContent=cur.n}
+  const errs=p._errs||[];
+  errBox.textContent=errs.join('\n');errBox.hidden=!errs.length;
+  const b=$('list').querySelector('.on');
+  if(b){
+   const nmEl=b.querySelector('.t-name')||b;
+   nmEl.textContent=(errs.length?'⚠ ':'')+cur.n;
+   const sbEl=b.querySelector('.t-sub');if(sbEl)sbEl.textContent=getMeta(p.t,'Задание');
+   b.title=errs.join('\n')||getMeta(p.t,'Задание');
+  }
+  bUndo.disabled=!undoStack.length;
+ };
+ const applyGeneratedCode=(next)=>{
+  pushUndo();
+  p.t=next;ta.value=next;
+  inTask.value=getMeta(next,'Задание');inScene.value=getMeta(next,'Сцена');
+  touch();syncErrors();runAndRender();
+ };
+ function resizeStaticField(nm,nn){
+  if(!feat.isStatic)return;
+  const oldN=PV.n,edges=getInternalEdges();
+  const remap=c=>{if(c==null)return null;const r=((c-1)/oldN)|0,col=(c-1)%oldN;return r<nm&&col<nn?r*nn+col+1:null};
+  PV.tofill=PV.tofill.map(remap).filter(c=>c!=null);
+  PV.init=PV.init.map(remap).filter(c=>c!=null);
+  PV.end=remap(PV.end);
+  PV.sx=Math.min(PV.sx,nn-1);PV.sy=Math.min(PV.sy,nm-1);
+  for(const k of [...edges.v]){const[r,c]=k.split(':').map(Number);if(r>nm||c>=nn)edges.v.delete(k)}
+  for(const k of [...edges.h]){const[r,c]=k.split(':').map(Number);if(r>=nm||c>nn)edges.h.delete(k)}
+  PV.m=nm;PV.n=nn;
+  applyGeneratedCode(modelToPy(p.t,edges));
+ }
+ bClrW.onclick=()=>{if(!feat.isStatic)return;applyGeneratedCode(modelToPy(p.t,{v:new Set(),h:new Set()}))};
+ bClrM.onclick=()=>{if(!feat.isStatic)return;PV.tofill=[];PV.init=[];applyGeneratedCode(modelToPy(p.t,getInternalEdges()))};
+ bUndo.onclick=()=>{
+  if(!undoStack.length)return;
+  const prev=undoStack.pop();lastCommitted=prev;
+  p.t=prev;ta.value=prev;
+  inTask.value=getMeta(prev,'Задание');inScene.value=getMeta(prev,'Сцена');
+  touch();syncErrors();runAndRender();
+ };
+ freezeBtn.onclick=()=>{
+  if(!confirm('Заменить циклы и случайную генерацию на статичное описание этого варианта поля?'))return;
+  applyGeneratedCode(modelToPy(p.t,getInternalEdges()));
+ };
+ tplBtn.onclick=()=>{
+  const k=tplSel.value;if(!k||!TEMPLATES[k])return;
+  if(!confirm('Заменить код текущего задания выбранным шаблоном?'))return;
+  const {tail}=pyTail(p.t);
+  applyGeneratedCode(TEMPLATES[k](cur.n,inTask.value.trim(),inScene.value.trim())+tail);
+  tplSel.value='';
+ };
+ /* Meta & code listeners */
+ const syncMeta=()=>{
+  let next=setMeta(p.t,'Задание',inTask.value);
+  next=setMeta(next,'Сцена',inScene.value);
+  p.t=next;ta.value=next;lastCommitted=next;
+  touch();syncErrors();
+ };
+ inTask.oninput=syncMeta;inScene.oninput=syncMeta;
+ let pvTimer=0;
+ ta.oninput=()=>{
+  p.t=ta.value.replace(/\n*$/,'\n\n');
+  inTask.value=getMeta(p.t,'Задание');inScene.value=getMeta(p.t,'Сцена');
+  touch();syncErrors();
+  clearTimeout(pvTimer);pvTimer=setTimeout(runAndRender,140);
+ };
+ /* Canvas interactive pointer events */
+ let dragMode=null,seenDrag=new Set(),dragEdges=null;
+ const toggleArr=(arr,c)=>{const i=arr.indexOf(c);if(i>=0)arr.splice(i,1);else arr.push(c)};
+ const applyCellTool=(h,edges,btn)=>{
+  if(btn===2){
+   if(PV.end===h.c)PV.end=null;else{PV.end=h.c}
+   return true;
+  }
+  const t=PV.tool;
+  if(t==='wall'){return h.d?toggleEdge(edges,h.d,h.r,h.col):false}
+  if(t==='start'){PV.sx=h.j;PV.sy=h.i;return true}
+  if(t==='end'){PV.end=PV.end===h.c?null:h.c;return true}
+  if(t==='tofill'){
+   toggleArr(PV.tofill,h.c);
+   const fi=PV.init.indexOf(h.c);if(fi>=0)PV.init.splice(fi,1);
+   return true;
+  }
+  if(t==='fill'){
+   toggleArr(PV.init,h.c);
+   const ti=PV.tofill.indexOf(h.c);if(ti>=0)PV.tofill.splice(ti,1);
+   return true;
+  }
+  if(t==='erase'){
+   if(h.d)return toggleEdge(edges,h.d,h.r,h.col);
+   const ti=PV.tofill.indexOf(h.c);if(ti>=0)PV.tofill.splice(ti,1);
+   const fi=PV.init.indexOf(h.c);if(fi>=0)PV.init.splice(fi,1);
+   if(PV.end===h.c)PV.end=null;
+   return true;
+  }
+  /* Auto tool */
+  if(h.d)return toggleEdge(edges,h.d,h.r,h.col);
+  if(h.j===PV.sx&&h.i===PV.sy){dragMode='start';return false}
+  toggleArr(PV.tofill,h.c);
+  const fi=PV.init.indexOf(h.c);if(fi>=0)PV.init.splice(fi,1);
+  return true;
+ };
+ cv.oncontextmenu=e=>e.preventDefault();
+ cv.onpointerdown=e=>{
+  const allowEdge=PV.tool==='auto'||PV.tool==='wall'||PV.tool==='erase';
+  const h=hitBoard(cv,e,allowEdge);if(!h)return;
+  if(!feat.isStatic){
+   if(!PV.insertClick)return;
+   let cmd='';
+   if(e.button===2||PV.tool==='end')cmd=`app.add_end_position(${h.r}, ${h.col})`;
+   else if(h.d&&(PV.tool==='auto'||PV.tool==='wall'))cmd=`app.add_wall('${h.d}', ${h.r}, ${h.col})`;
+   else if(PV.tool==='start')cmd=`app.robot.start_pos(${h.r}, ${h.col})`;
+   else if(PV.tool==='fill')cmd=`app.add_filled_cell(${h.r}, ${h.col})`;
+   else cmd=`app.mark_cell_to_fill(${h.r}, ${h.col})`;
+   insertAtCursor(ta,cmd);
+   return;
+  }
+  if(e.shiftKey){PV.sx=h.j;PV.sy=h.i;applyGeneratedCode(modelToPy(p.t,getInternalEdges()));return}
+  seenDrag.clear();dragEdges=getInternalEdges();dragMode=PV.tool;
+  const key=h.d?`${h.d}:${h.r}:${h.col}`:`c:${h.c}`;
+  seenDrag.add(key);
+  if(applyCellTool(h,dragEdges,e.button))applyGeneratedCode(modelToPy(p.t,dragEdges));
+ };
+ cv.onpointermove=e=>{
+  const allowEdge=PV.tool==='auto'||PV.tool==='wall'||PV.tool==='erase';
+  const h=hitBoard(cv,e,allowEdge);
+  PV.hover=h;
+  if(feat.isStatic&&e.buttons===1&&h){
+   if(dragMode==='start'){
+    if(h.j!==PV.sx||h.i!==PV.sy){PV.sx=h.j;PV.sy=h.i;applyGeneratedCode(modelToPy(p.t,getInternalEdges()))}
+   }else if(PV.tool==='tofill'||PV.tool==='fill'||PV.tool==='erase'){
+    const key=`c:${h.c}`;
+    if(!h.d&&!seenDrag.has(key)){
+     seenDrag.add(key);dragEdges=getInternalEdges();
+     if(applyCellTool(h,dragEdges,0))applyGeneratedCode(modelToPy(p.t,dragEdges));
+    }
+   }
+  }
+  drawBoard(cv);updateStats();
+ };
+ cv.onpointerleave=()=>{PV.hover=null;dragMode=null;drawBoard(cv);updateStats()};
+ addEventListener('pointerup',()=>{dragMode=null;seenDrag.clear()},{passive:true});
+ new ResizeObserver(()=>drawBoard(cv)).observe(cv);
+ /* ---------- Unified visual multi-variant constructor (algo / for / while / if / cif) ---------- */
+ const renderCodePreview=(parent,getCode)=>{
+  const det=parent.appendChild(document.createElement('details'));det.className='bld-code';
+  det.innerHTML='<summary>Посмотреть сгенерированный Python-код</summary><pre></pre>';
+  const pre=det.lastChild;
+  const sync=()=>{pre.textContent=getCode()};
+  det.ontoggle=sync;sync();
+  return sync;
+ };
+ const commitBuilder=(nextCode,msgEl)=>{
+  const {body,tail}=pyTail(nextCode);
+  applyGeneratedCode(body+'\n\n'+tail);
+  if(msgEl){msgEl.textContent='Записано в задание ✓';setTimeout(()=>{if(msgEl)msgEl.textContent=''},2200)}
+ };
+ function renderVariantsBuilder(){
+  if(varRO){varRO.disconnect();varRO=null}
+  bldHost.textContent='';
+  const srcFeat=detectTaskFeatures(p.t);
+  let variants=importIfVariants(p.t);
+  let vi=0,tool='auto',sampleBatch=1;
+  const vUndo=[];
+  const pushVUndo=()=>{vUndo.push({vi,list:cloneVariants(variants)});if(vUndo.length>30)vUndo.shift()};
+  const grid=bldHost.appendChild(document.createElement('div'));grid.className='bld-grid';
+  const lCol=grid.appendChild(document.createElement('div'));
+  const rCol=grid.appendChild(document.createElement('div'));
+  /* Variant pills + add/dup/del */
+  const vBar=lCol.appendChild(document.createElement('div'));vBar.className='bld-vars';
+  /* Size & utility bar */
+  const szBar=lCol.appendChild(document.createElement('div'));szBar.className='py-bar';
+  const mkSz=(lbl,fn)=>{
+   const w=szBar.appendChild(document.createElement('span'));w.className='py-size';
+   const sp=w.appendChild(document.createElement('span'));sp.className='lbl';sp.textContent=lbl;
+   const bm=w.appendChild(document.createElement('button'));bm.type='button';bm.textContent='−';
+   const inp=w.appendChild(document.createElement('input'));inp.type='number';inp.min=1;inp.max=15;
+   const bp=w.appendChild(document.createElement('button'));bp.type='button';bp.textContent='+';
+   bm.onclick=()=>fn(Math.max(1,(+inp.value||3)-1));
+   bp.onclick=()=>fn(Math.min(15,(+inp.value||3)+1));
+   inp.onchange=()=>fn(Math.max(1,Math.min(15,Math.round(+inp.value)||3)));
+   return inp;
+  };
+  const iRows=mkSz('Строки:',nm=>resizeVar(nm,variants[vi].n));
+  const iCols=mkSz('Столбцы:',nn=>resizeVar(variants[vi].m,nn));
+  const bSame=szBar.appendChild(document.createElement('button'));bSame.type='button';bSame.className='sm';
+  bSame.textContent='Размер для всех';
+  bSame.onclick=()=>{pushVUndo();const m=variants[vi].m,n=variants[vi].n;variants.forEach((v,i)=>{if(i!==vi)resizeOne(v,m,n)});redraw()};
+  const bClrWV=szBar.appendChild(document.createElement('button'));bClrWV.type='button';bClrWV.className='sm';
+  bClrWV.textContent='Без стен';bClrWV.title='Удалить внутренние стены на этом варианте';
+  bClrWV.onclick=()=>{pushVUndo();variants[vi].edges={v:new Set(),h:new Set()};redraw()};
+  const bClrMV=szBar.appendChild(document.createElement('button'));bClrMV.type='button';bClrMV.className='sm';
+  bClrMV.textContent='Без меток';bClrMV.title='Очистить закраски на этом варианте';
+  bClrMV.onclick=()=>{pushVUndo();variants[vi].tofill=[];variants[vi].init=[];redraw()};
+  const bUndoV=szBar.appendChild(document.createElement('button'));bUndoV.type='button';bUndoV.className='sm';
+  bUndoV.textContent='↩';bUndoV.title='Отменить последнее изменение варианта';bUndoV.disabled=true;
+  bUndoV.onclick=()=>{if(!vUndo.length)return;const st=vUndo.pop();variants=st.list;vi=Math.min(st.vi,variants.length-1);redraw()};
+  /* Tool buttons */
+  const tSeg=lCol.appendChild(document.createElement('div'));tSeg.className='seg';
+  const tBtns={};
+  [['auto','Авто'],['wall','Стены'],['start','Старт'],['end','Финиш'],['tofill','Закрасить'],['fill','Закрашена'],['erase','Ластик']].forEach(([k,t])=>{
+   const b=tSeg.appendChild(document.createElement('button'));b.type='button';b.textContent=t;
+   b.className=tool===k?'on':'';
+   b.onclick=()=>{tool=k;Object.entries(tBtns).forEach(([id,el])=>el.className=id===k?'on':'')};
+   tBtns[k]=b;
+  });
+  const cvW=lCol.appendChild(document.createElement('div'));cvW.className='bld-cv-wrap';
+  const mcv=cvW.appendChild(document.createElement('canvas'));
+  const stLine=lCol.appendChild(document.createElement('div'));stLine.className='py-info';
+  /* Right column: intro + dup warning + mini gallery of all variants + apply */
+  const info=rCol.appendChild(document.createElement('p'));info.style.margin='0 0 8px';info.style.color='var(--m)';info.style.fontSize='13px';
+  info.textContent='Нарисуйте один или несколько вариантов поля для этой задачи. При запуске ученику случайно выпадет один из них, а при проверке программа прогоняется на всех вариантах.';
+  const dupWarn=rCol.appendChild(document.createElement('div'));dupWarn.className='bld-warn';dupWarn.hidden=true;
+  const thTitle=rCol.appendChild(document.createElement('div'));thTitle.style.fontWeight='600';thTitle.style.fontSize='13px';thTitle.style.marginBottom='6px';thTitle.textContent='Все варианты задачи:';
+  const thumbs=rCol.appendChild(document.createElement('div'));thumbs.className='py-thumbs';
+  const foot=rCol.appendChild(document.createElement('div'));foot.className='bld-foot';
+  const bApply=foot.appendChild(document.createElement('button'));bApply.type='button';bApply.className='pri';bApply.textContent='Записать варианты в задание';
+  if(srcFeat.hasRandom&&!srcFeat.ifPickN){
+   const bSample=foot.appendChild(document.createElement('button'));bSample.type='button';bSample.textContent='Взять 4 случайных';
+   bSample.title='Сгенерировать 4 новых варианта из текущего Python-генератора и открыть их для правки';
+   bSample.onclick=()=>{
+    pushVUndo();sampleBatch++;
+    variants=importIfVariants(p.t,4,100+sampleBatch*173);
+    vi=0;redraw();
+   };
+  }
+  const bBack=foot.appendChild(document.createElement('button'));bBack.type='button';bBack.textContent='Открыть код';
+  const okMsg=foot.appendChild(document.createElement('span'));okMsg.className='ok-msg';
+  const getCode=()=>{const {tail}=pyTail(p.t);return buildIfCode(cur.n,inTask.value.trim(),inScene.value.trim(),variants,tail)};
+  const syncCode=renderCodePreview(rCol,getCode);
+  bApply.onclick=()=>commitBuilder(getCode(),okMsg);
+  bBack.onclick=()=>switchTab('code');
+  function resizeOne(v,nm,nn){
+   const oldN=v.n,remap=c=>{if(c==null)return null;const r=((c-1)/oldN|0),col=(c-1)%oldN;return r<nm&&col<nn?r*nn+col+1:null};
+   v.tofill=v.tofill.map(remap).filter(c=>c!=null);
+   v.init=v.init.map(remap).filter(c=>c!=null);
+   v.end=remap(v.end);
+   v.sx=Math.min(v.sx,nn-1);v.sy=Math.min(v.sy,nm-1);
+   for(const k of [...v.edges.v]){const[r,c]=k.split(':').map(Number);if(r>nm||c>=nn)v.edges.v.delete(k)}
+   for(const k of [...v.edges.h]){const[r,c]=k.split(':').map(Number);if(r>=nm||c>nn)v.edges.h.delete(k)}
+   v.m=nm;v.n=nn;
+  }
+  function resizeVar(nm,nn){pushVUndo();resizeOne(variants[vi],nm,nn);redraw()}
+  const redraw=()=>{
+   bUndoV.disabled=!vUndo.length;
+   vBar.textContent='';
+   variants.forEach((_,i)=>{
+    const b=vBar.appendChild(document.createElement('button'));b.type='button';
+    b.textContent='Вариант '+(i+1);b.className=i===vi?'on':'';
+    b.onclick=()=>{vi=i;redraw()};
+   });
+   const sep=vBar.appendChild(document.createElement('span'));sep.className='sep';
+   const bEmpty=vBar.appendChild(document.createElement('button'));bEmpty.type='button';bEmpty.textContent='+ Пустой';
+   bEmpty.disabled=variants.length>=16;
+   bEmpty.onclick=()=>{
+    pushVUndo();
+    const m=variants[vi].m,n=variants[vi].n;
+    variants.push({m,n,sx:0,sy:0,end:m*n,tofill:[],init:[],edges:{v:new Set(),h:new Set()}});
+    vi=variants.length-1;redraw();
+   };
+   const bDup=vBar.appendChild(document.createElement('button'));bDup.type='button';bDup.textContent='+ Копия';
+   bDup.disabled=variants.length>=16;
+   bDup.onclick=()=>{
+    pushVUndo();
+    const src=variants[vi];
+    variants.push({m:src.m,n:src.n,sx:src.sx,sy:src.sy,end:src.end,tofill:[...src.tofill],init:[...src.init],edges:cloneEdgeSet(src.edges)});
+    vi=variants.length-1;redraw();
+   };
+   const bDelV=vBar.appendChild(document.createElement('button'));bDelV.type='button';bDelV.textContent='Удалить';
+   bDelV.disabled=variants.length<=1;
+   bDelV.onclick=()=>{pushVUndo();variants.splice(vi,1);vi=Math.max(0,vi-1);redraw()};
+   const v=variants[vi];
+   iRows.value=v.m;iCols.value=v.n;
+   drawBoardState(mcv,variantToSnap(v),false);
+   stLine.textContent=`Вариант ${vi+1} из ${variants.length} · Поле ${v.m}×${v.n} · Старт (${v.sy+1}, ${v.sx+1}) · Закрасить: ${v.tofill.length}`+(v.init.length?` · Залито: ${v.init.length}`:'')+` · Стен: ${v.edges.v.size+v.edges.h.size}`;
+   /* Detect identical variants */
+   const sigs=variants.map(variantSig);
+   const dupPairs=[];
+   const bySig=new Map();
+   sigs.forEach((sg,i)=>{if(bySig.has(sg))dupPairs.push(`№${bySig.get(sg)+1} и №${i+1}`);else bySig.set(sg,i)});
+   dupWarn.hidden=!dupPairs.length;
+   if(dupPairs.length)dupWarn.textContent=`⚠ Совпадают варианты: ${dupPairs.slice(0,3).join(', ')}${dupPairs.length>3?'…':''}. Измените один из них, чтобы при проверке были разные поля.`;
+   thumbs.textContent='';
+   variants.forEach((vv,i)=>{
+    const btn=thumbs.appendChild(document.createElement('button'));btn.type='button';
+    btn.className='py-thumb'+(i===vi?' on':'');
+    const tc=btn.appendChild(document.createElement('canvas'));
+    const sp=btn.appendChild(document.createElement('span'));
+    sp.textContent=`№${i+1} · ${vv.m}×${vv.n} · закр. ${vv.tofill.length}`;
+    btn.onclick=()=>{vi=i;redraw()};
+    const sn=variantToSnap(vv);
+    requestAnimationFrame(()=>drawBoardState(tc,sn,true));
+   });
+   syncCode();
+  };
+  let drag=null,seen=new Set();
+  const hitVar=(ev,allowEdge)=>{
+   const v=variants[vi],prevM=PV.m,prevN=PV.n,prevT=PV.tool;
+   PV.m=v.m;PV.n=v.n;PV.tool=tool;
+   const h=hitBoard(mcv,ev,allowEdge);
+   PV.m=prevM;PV.n=prevN;PV.tool=prevT;
+   return h;
+  };
+  const applyOnVar=(h,btn)=>{
+   const v=variants[vi],prevM=PV.m,prevN=PV.n;
+   PV.m=v.m;PV.n=v.n;
+   let ok=false;
+   if(btn===2){v.end=v.end===h.c?null:h.c;ok=true}
+   else if(tool==='wall')ok=h.d?toggleEdge(v.edges,h.d,h.r,h.col):false;
+   else if(tool==='start'){v.sx=h.j;v.sy=h.i;ok=true}
+   else if(tool==='end'){v.end=v.end===h.c?null:h.c;ok=true}
+   else if(tool==='tofill'){toggleArr(v.tofill,h.c);const fi=v.init.indexOf(h.c);if(fi>=0)v.init.splice(fi,1);ok=true}
+   else if(tool==='fill'){toggleArr(v.init,h.c);const ti=v.tofill.indexOf(h.c);if(ti>=0)v.tofill.splice(ti,1);ok=true}
+   else if(tool==='erase'){
+    if(h.d)ok=toggleEdge(v.edges,h.d,h.r,h.col);
+    else{const ti=v.tofill.indexOf(h.c);if(ti>=0)v.tofill.splice(ti,1);const fi=v.init.indexOf(h.c);if(fi>=0)v.init.splice(fi,1);if(v.end===h.c)v.end=null;ok=true}
+   }else{
+    if(h.d)ok=toggleEdge(v.edges,h.d,h.r,h.col);
+    else if(h.j===v.sx&&h.i===v.sy){drag='start';ok=false}
+    else{toggleArr(v.tofill,h.c);const fi=v.init.indexOf(h.c);if(fi>=0)v.init.splice(fi,1);ok=true}
+   }
+   PV.m=prevM;PV.n=prevN;
+   return ok;
+  };
+  mcv.oncontextmenu=e=>e.preventDefault();
+  mcv.onpointerdown=e=>{
+   const allowEdge=tool==='auto'||tool==='wall'||tool==='erase';
+   const h=hitVar(e,allowEdge);if(!h)return;
+   drag=null;seen.clear();
+   seen.add(`c:${h.c}`);
+   if(e.shiftKey){pushVUndo();variants[vi].sx=h.j;variants[vi].sy=h.i;redraw();return}
+   pushVUndo();
+   if(applyOnVar(h,e.button))redraw();else if(drag!=='start')vUndo.pop();
+  };
+  mcv.onpointermove=e=>{
+   const allowEdge=tool==='auto'||tool==='wall'||tool==='erase';
+   const h=hitVar(e,allowEdge);
+   if(e.buttons===1&&h){
+    if(drag==='start'){
+     const v=variants[vi];if(h.j!==v.sx||h.i!==v.sy){v.sx=h.j;v.sy=h.i;redraw()}
+    }else if((tool==='tofill'||tool==='fill'||tool==='erase')&&!h.d){
+     const key=`c:${h.c}`;
+     if(!seen.has(key)){seen.add(key);if(applyOnVar(h,0))redraw()}
+    }
+   }
+  };
+  addEventListener('pointerup',()=>{drag=null;seen.clear()},{passive:true});
+  varRO=new ResizeObserver(()=>{if(!bldHost.hidden&&pyTab==='variants')redraw()});
+  varRO.observe(mcv);
+  redraw();
+ }
+ function switchTab(id){
+  pyTab=id;
+  Object.entries(tabBtns).forEach(([k,el])=>el.className=k===id?'on':'');
+  studio.hidden=id!=='code';
+  bldHost.hidden=id==='code';
+  if(id==='variants')renderVariantsBuilder();
+  else{if(varRO){varRO.disconnect();varRO=null}drawBoard(cv);runAndRender()}
+ }
+ syncErrors();switchTab('code');
+}
 function form(){
  document.querySelectorAll('.ac').forEach(x=>x.remove());
- $('form').textContent='';$('del').disabled=!cur;if(!cur)return;
+ $('form').textContent='';
+ const isPy=D?.type==='py';
+ $('del').disabled=!cur;
+ if($('addSec'))$('addSec').hidden=!isPy;
+ if($('dup')){$('dup').hidden=!isPy;$('dup').disabled=!cur}
+ if(!cur)return;
  const p=cur.p;
  if(D.type==='js'){
   p.fields.forEach((f,i)=>field(f.title,f.v,i<2&&f.title!=='Условие'?0:6,v=>f.v=v));
@@ -313,24 +1763,11 @@ function form(){
   TCMD.forEach(([n,t])=>d.appendChild(document.createElement('div')).textContent=n+' — '+t);
   return;
  }
- if(D.type==='py'){
-  const e=field('Код задания (поле, робот, стены, клетки)',p.t,24,v=>p.t=v.replace(/\n*$/,'\n\n'));
-  const box=$('form').appendChild(document.createElement('div'));box.className='err';
-  const upd=()=>{
-   refresh();box.textContent=(p._errs||[]).join('\n');box.hidden=!p._errs?.length;
-   const b=$('list').querySelector('.on');if(b){b.textContent=(p._errs?.length?'⚠ ':'')+cur.n;b.title=(p._errs||[]).join('\n')}
-  };
-  e.addEventListener('input',upd);upd();
-  const d=$('form').appendChild(document.createElement('p'));
-  d.textContent='Tab / Shift+Tab: отступ. Ctrl+Space: все подсказки. Enter или Tab: выбрать. Ctrl+S: сохранить. Команды:';
-  HELP['app.'].forEach(([n,t])=>d.appendChild(document.createElement('div')).textContent='app.'+n+' — '+t);
-  HELP['random.'].forEach(([n,t])=>d.appendChild(document.createElement('div')).textContent='random.'+n+' — '+t);
-  return;
- }
+ if(isPy)return formPy();
  const set=(i,v)=>p.f[i]=v;
  const code=(i,t)=>field(t,p.f[i].trim().replace(/¶/g,'\n'),7,v=>set(i,v.replace(/\n/g,'¶')));
  const text=(i,t,r)=>field(t,p.f[i].trim(),r,v=>set(i,v.replace(/\n/g,'<br>')));
- const full=D.type===7, sep=full?'|':' ';
+ const full=D.type===7;
  text(0,'Название');
  if(full){
   const l=$('form').appendChild(document.createElement('label'));l.textContent='Тип';
@@ -347,21 +1784,145 @@ function form(){
   raw==='-'?'':raw.split(';').map(x=>x.trim()).join('\n'),5,
   v=>set(t,v.split('\n').filter(x=>x.trim()).join(';')||'-'));
 }
-function load(text,name){
+function gradeLabel(id){const g=GRADES.find(x=>x.id===id);return g?g.label+' ('+g.file+')':fname}
+function renderGrades(){
+ const bar=$('grades');if(!bar)return;
+ bar.textContent='';
+ for(const g of GRADES){
+  const b=bar.appendChild(document.createElement('button'));
+  b.type='button';
+  b.setAttribute('role','tab');
+  const isOn=activeGrade===g.id;
+  b.setAttribute('aria-selected',String(isOn));
+  const miss=gradeAvail.get(g.file)===false&&!dirFiles.has(g.file);
+  b.className=(isOn?'on ':'')+(miss?'miss':'');
+  b.title=g.label+' — '+g.sub+' ('+g.file+')'+(miss?' · файл не найден':'');
+  const sp=b.appendChild(document.createElement('span'));sp.textContent=g.label;
+  const sm=b.appendChild(document.createElement('small'));sm.textContent=g.sub;
+  b.onclick=()=>selectGrade(g.id);
+ }
+ if($('dirBtn')){
+  $('dirBtn').className=dirHandle||dirFiles.size?'on':'';
+  $('dirBtn').textContent=dirHandle?'Папка подключена':dirFiles.size?'Папка выбрана':'Подключить папку';
+ }
+}
+function showEmptyGate(reason){
+ D=null;cur=null;activeGrade=null;fname='';orig='';dirty=false;
+ $('list').textContent='';
+ $('save').disabled=$('bak').disabled=$('add').disabled=$('del').disabled=true;
+ if($('addSec'))$('addSec').hidden=true;
+ if($('dup'))$('dup').hidden=true;
+ renderGrades();
+ const root=$('form');root.textContent='';
+ const box=root.appendChild(document.createElement('div'));box.className='empty-gate';
+ const h=box.appendChild(document.createElement('h2'));h.textContent='Подключите папку с заданиями';
+ const p=box.appendChild(document.createElement('p'));p.textContent=reason;
+ const acts=box.appendChild(document.createElement('div'));acts.className='acts';
+ const bDir=acts.appendChild(document.createElement('button'));bDir.className='pri';bDir.textContent='Выбрать папку algo';bDir.onclick=()=>pickFolder('7');
+ const bFile=acts.appendChild(document.createElement('button'));bFile.textContent='Открыть один файл';bFile.onclick=()=>$('open').click();
+}
+function load(text,name,gradeId=null,fileHandle=null){
  try{D=parse(text)}catch(e){return alert(e.message)}
- fname=name;orig=text;dirty=false;cur=items()[0];refresh();list();form();
+ handle=fileHandle;activeGrade=gradeId||(GRADES.find(x=>x.file===name)?.id??null);
+ fname=name;orig=text;dirty=false;cur=items()[0];
+ if(activeGrade)try{sessionStorage.setItem('ed_grade',activeGrade)}catch{}
+ if(D.type==='py'&&cur&&$('addSec'))$('addSec').value=cur.g;
+ PV.variant=-1;PV.seed=null;
+ refresh();renderGrades();list();form();
  $('save').disabled=$('bak').disabled=$('add').disabled=false;
- say(name+': заданий '+items().length);
+ say((activeGrade?gradeLabel(activeGrade):name)+': заданий '+items().length);
 }
 function download(text,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();
 }
+async function selectGrade(id){
+ const g=GRADES.find(x=>x.id===id);if(!g)return;
+ if(activeGrade===id&&D&&fname===g.file)return;
+ if(dirty&&!confirm('В «'+gradeLabel(activeGrade)+'» есть несохранённые изменения. Переключиться без сохранения?'))return;
+ const entry=dirFiles.get(g.file);
+ if(entry){
+  try{
+   const txt=entry.handle?await(await entry.handle.getFile()).text():entry.file?await entry.file.text():entry.text;
+   if(typeof txt==='string')return load(txt,g.file,g.id,entry.handle||null);
+  }catch(e){alert('Не удалось прочитать '+g.file+': '+e.message);return}
+ }
+ if(IS_HTTP){
+  try{
+   const r=await fetch(g.file,{cache:'no-store'});
+   if(r.ok){gradeAvail.set(g.file,true);return load(await r.text(),g.file,g.id,null)}
+   gradeAvail.set(g.file,false);renderGrades();
+  }catch{}
+ }
+ if(!dirFiles.size&&!IS_HTTP){return pickFolder(id)}
+ if(window.showDirectoryPicker&&confirm('Файл '+g.file+' не найден автоматически. Выбрать папку с уроками?'))return pickFolder(id);
+ alert('Файл '+g.file+' не найден в подключённой папке.');
+}
+async function scanDirEntries(dir){
+ const found=new Map();
+ const targets=new Set(GRADES.map(g=>g.file));
+ for await(const[name,ent]of dir.entries()){
+  if(ent.kind==='file'&&targets.has(name))found.set(name,{handle:ent});
+ }
+ return found;
+}
+async function pickFolder(targetGrade){
+ if(window.showDirectoryPicker){
+  try{
+   let picked=await showDirectoryPicker({mode:'readwrite'});
+   let found=await scanDirEntries(picked);
+   if(!found.size){
+    try{
+     const sub=await picked.getDirectoryHandle('algo');
+     const subFound=await scanDirEntries(sub);
+     if(subFound.size){picked=sub;found=subFound}
+    }catch{}
+   }
+   if(!found.size){alert('В выбранной папке не найдены файлы уроков (tasks.js, 6.html, 8–11.html).');return}
+   dirHandle=picked;dirFiles.clear();gradeAvail.clear();
+   for(const g of GRADES){
+    const hit=found.get(g.file);
+    if(hit){dirFiles.set(g.file,hit);gradeAvail.set(g.file,true)}
+    else gradeAvail.set(g.file,false);
+   }
+   const want=(targetGrade&&dirFiles.has(GRADES.find(x=>x.id===targetGrade)?.file))
+    ?targetGrade:(GRADES.find(g=>dirFiles.has(g.file))?.id||'7');
+   await selectGrade(want);
+   return;
+  }catch(e){
+   if(e.name==='AbortError')return;
+  }
+ }
+ $('dirInp').dataset.want=targetGrade||'7';
+ $('dirInp').value='';$('dirInp').click();
+}
+$('dirBtn').onclick=()=>pickFolder(activeGrade||'7');
+$('dirInp').onchange=async e=>{
+ const files=[...(e.target.files||[])],targets=new Set(GRADES.map(g=>g.file));
+ const picked=new Map();
+ for(const f of files){
+  if(!targets.has(f.name))continue;
+  const depth=(f.webkitRelativePath||f.name).split('/').length;
+  const inAlgo=/(?:^|\/)algo\//i.test(f.webkitRelativePath||'');
+  const prev=picked.get(f.name);
+  if(!prev||(inAlgo&&!prev.inAlgo)||depth<prev.depth)picked.set(f.name,{file:f,depth,inAlgo});
+ }
+ if(!picked.size){alert('В выбранной папке не найдены файлы уроков (tasks.js, 6.html, 8–11.html).');return}
+ dirHandle=null;dirFiles.clear();gradeAvail.clear();
+ for(const g of GRADES){
+  const hit=picked.get(g.file);
+  if(hit){dirFiles.set(g.file,{file:hit.file});gradeAvail.set(g.file,true)}
+  else gradeAvail.set(g.file,false);
+ }
+ const tg=$('dirInp').dataset.want||'7';
+ const want=dirFiles.has(GRADES.find(x=>x.id===tg)?.file)?tg:(GRADES.find(g=>dirFiles.has(g.file))?.id||'7');
+ await selectGrade(want);
+};
 $('open').onclick=async()=>{
  if(dirty&&!confirm('Несохранённые изменения пропадут. Продолжить?'))return;
  if(!window.showOpenFilePicker){$('file').value='';return $('file').click()}
- try{[handle]=await showOpenFilePicker();const f=await handle.getFile();load(await f.text(),f.name)}catch(e){if(e.name!=='AbortError')alert(e.message)}
+ try{const [fh]=await showOpenFilePicker();const f=await fh.getFile();load(await f.text(),f.name,null,fh)}catch(e){if(e.name!=='AbortError')alert(e.message)}
 };
-$('file').onchange=async e=>{const f=e.target.files[0];handle=null;load(await f.text(),f.name)};
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)load(await f.text(),f.name,null,null)};
 $('save').onclick=async()=>{
  try{
   const out=build(D);
@@ -370,12 +1931,14 @@ $('save').onclick=async()=>{
    if(await(await handle.getFile()).text()!==out)throw Error('файл на диске не изменился');
    say('✔ '+fname+' записан в '+new Date().toLocaleTimeString()+'. Обновите страницу задания (F5)');
   }else if(LOCAL&&await saveLocal(out,fname)){
+   if(dirFiles.has(fname))dirFiles.set(fname,{...dirFiles.get(fname),text:out,file:null});
    say('✔ '+fname+' записан в '+new Date().toLocaleTimeString()+'. Обновите страницу задания (F5)');
   }else{
+   if(dirFiles.has(fname))dirFiles.set(fname,{...dirFiles.get(fname),text:out,file:null});
    download(out,fname);say('Файл скачан в «Загрузки»');
    alert(location.protocol==='file:'
-    ?'Редактор открыт с диска (file://), поэтому браузер запрещает запись в файл. Новый '+fname+' скачан в «Загрузки»: перенесите его в папку algo с заменой (имя без «(1)»).\n\nЧтобы сохранять сразу: запустите в папке algo команду «python -m http.server 8000» и откройте http://localhost:8000/editor.html в Chrome или Edge.'
-    :'Этот браузер не может писать в файл напрямую. Новый '+fname+' лежит в «Загрузках»: переместите его в папку algo с заменой (имя без «(1)»). Чтобы сохранять сразу, используйте Chrome или Edge по HTTPS или на localhost.');
+    ?'Чтобы сохранять изменения прямо в папку, подключите папку кнопкой «Подключить папку» или запустите «Редактор.bat».\n\nСейчас новый '+fname+' скачан в «Загрузки»: перенесите его в папку algo с заменой (имя без «(1)»).'
+    :'Чтобы сохранять прямо в файл на диске, подключите папку кнопкой «Подключить папку» (или запустите «Редактор.bat»).\n\nСейчас новый '+fname+' скачан в «Загрузки»: перенесите его в папку algo с заменой.');
   }
   dirty=false;
  }catch(e){alert('Не удалось сохранить: '+e.message)}
@@ -393,18 +1956,33 @@ function splice(change){
 $('add').onclick=()=>{
  if(D.type==='js')return splice((s,t,i)=>[s.slice(0,t[i].b)+','+D.nl+s.slice(t[i].a,t[i].b)+s.slice(t[i].b),i+1]);
  if(D.type==='py'){
-  const g=cur.g,n=Math.max(...items().filter(i=>i.g===g).map(i=>+i.n.split('_').pop()))+1;
-  const p={t:`def ${g}_task_${n}(app, input_value):\n    app.clear_task()\n    app.field(5, 5)\n    app.robot.start_pos(1, 1)\n    app.add_end_position(5, 5)\n    app.save_environment_to_memory()\n\n`};
+  const g=$('addSec')?.value||cur?.g||'algo';
+  const nums=items().filter(i=>i.g===g).map(i=>+i.n.split('_').pop());
+  const n=(nums.length?Math.max(...nums):0)+1;
+  const p={t:`def ${g}_task_${n}(app, input_value):\n    # Задание: переместить робота в финишную клетку.\n    # Сцена: поле 5x5; старт (1,1), финиш (5,5).\n    app.clear_task()\n    app.field(5, 5)\n    app.robot.start_pos(1, 1)\n    app.add_end_position(5, 5)\n    app.save_environment_to_memory()\n\n`};
   let at=-1;D.parts.forEach((x,i)=>{if(x.t.startsWith(`def ${g}_task_`))at=i+1});
-  if(at<0)at=D.parts.length;
   let tail='';
-  if(at>0){const s=pyTail(D.parts[at-1].t);D.parts[at-1].t=s.body.replace(/\n*$/,'\n\n');tail=s.tail}
+  if(at<0){
+   at=D.parts.length;
+   if(at>0)D.parts[at-1].t=D.parts[at-1].t.replace(/\n*$/,'\n\n')+(PY_GROUP_HEADERS[g]||`# ${g}`)+'\n';
+  }else{
+   const s=pyTail(D.parts[at-1].t);D.parts[at-1].t=s.body.replace(/\n*$/,'\n\n');tail=s.tail;
+  }
   D.parts.splice(at,0,p);if(tail)p.t+=tail;cur={p,g};
  }else{
   const p={f:D.type===7?['Новое задание','b','Условие','','Подсказка','print(input())','1']:['Новое задание ',' Условие ',' Подсказка ',' print(input()) ',' 1']};
   const a=cur.c.lines;a.splice(a.indexOf(cur.p)+1,0,p);cur={p,c:cur.c};
  }
  touch();cur=items().find(i=>i.p===cur.p);list();form();
+};
+$('dup').onclick=()=>{
+ if(D?.type!=='py'||!cur)return;
+ const g=cur.g,idx=D.parts.indexOf(cur.p),s=pyTail(cur.p.t);
+ cur.p.t=s.body.replace(/\n*$/,'\n\n');
+ const copy={t:s.body.replace(/\n*$/,'\n\n')+s.tail};
+ D.parts.splice(idx+1,0,copy);
+ renumberPyGroup(g);
+ touch();cur=items().find(i=>i.p===copy);list();form();
 };
 $('del').onclick=()=>{
  if(D.type==='js'){
@@ -426,11 +2004,7 @@ $('del').onclick=()=>{
    if(i>0)D.parts[i-1].t=D.parts[i-1].t.replace(/\n*$/,'\n\n')+s.tail;
    else if(D.parts[i])D.parts[i].t=s.tail+D.parts[i].t;
   }
-  let k=0;
-  for(const q of D.parts){
-   const m=q.t.match(new RegExp('^(def '+g+'_task_)\\d+'));
-   if(m){k++;q.t=q.t.replace(m[0],m[1]+k)}
-  }
+  renumberPyGroup(g);
   touch();cur=items()[0];refresh();list();form();
   return;
  }
@@ -440,5 +2014,32 @@ $('del').onclick=()=>{
  a.splice(a.indexOf(cur.p),1);touch();cur=items()[0];list();form();
 };
 onbeforeunload=e=>{if(dirty)e.preventDefault()};
-if(LOCAL)fetch('tasks.js',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(t)load(t,'tasks.js')}).catch(()=>{});
+async function boot(){
+ renderGrades();
+ const qp=new URLSearchParams(location.search).get('grade');
+ const hp=location.hash.replace('#','');
+ const want=(qp&&GRADES.some(g=>g.id===qp))?qp:(hp&&GRADES.some(g=>g.id===hp))?hp:(() => {try{const s=sessionStorage.getItem('ed_grade');return GRADES.some(g=>g.id===s)?s:'7'}catch{return '7'}})();
+ if(IS_HTTP){
+  await Promise.all(GRADES.map(async g=>{
+   try{
+    let r=await fetch(g.file,{method:'HEAD',cache:'no-store'});
+    if(r.status===405)r=await fetch(g.file,{cache:'no-store'});
+    gradeAvail.set(g.file,r.ok);
+   }catch{gradeAvail.set(g.file,false)}
+  }));
+  const target=gradeAvail.get(GRADES.find(g=>g.id===want)?.file)?want:(GRADES.find(g=>gradeAvail.get(g.file))?.id||'7');
+  await selectGrade(target);
+  if(!D)showEmptyGate('Не удалось загрузить файлы заданий из текущей папки. Выберите папку с файлами 6–11 классов вручную.');
+  return;
+ }
+ /* Try automatic relative fetch (works in some browsers/flags), else ask user once to connect folder */
+ try{
+  const g=GRADES.find(x=>x.id===want)||GRADES[1];
+  const r=await fetch(g.file,{cache:'no-store'});
+  if(r.ok){gradeAvail.set(g.file,true);return load(await r.text(),g.file,g.id,null)}
+ }catch{}
+ say('Нажмите «Выбрать папку algo» или откройте нужный класс сверху');
+ showEmptyGate('Редактор открыт напрямую с диска (file://), поэтому браузер не даёт читать соседние файлы без вашего разрешения. Выберите папку algo один раз — все классы (6–11) подтянутся сразу и смогут сохраняться напрямую. Либо запускайте «Редактор.bat» — тогда всё загружается само.');
+}
+boot();
 </script></body></html>

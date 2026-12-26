@@ -558,11 +558,14 @@ const D={on:false,tok:0,x:0,y:0,ox:0,oy:0,dir:0,fill:[]};
 /* FS: счётчики команд робота. ta — всего команд, fa — команд внутри тела for, it — повторений for, в которых была хотя бы одна команда */
 let errPos=null,runLn=0,lastAct=0,runSteps=0,lastExecLn=0,lastLoopLn=0,loopHits={},lnShift={},stepWait=null,inReject=null,bumpRaf=0;
 const FS={d:0,st:[],ta:0,fa:0,it:0},act=()=>{FS.ta++;if(FS.d>0)FS.fa++;lastAct=performance.now();if(S.busy||S.fast){const lim=S.fast?3000:1000;if(++runSteps>lim)throw new Sk.builtin.Exception('Слишком много шагов ('+lim+'): возможно, программа зациклилась')}},TRIAL_N=10,FOR_MIN=35/* минимум % команд робота внутри for */;
-/* для if-заданий число уникальных вариантов и очередь показа: сначала все варианты по одному разу, затем случайный */
+/* для заданий с вариантами (_if_pick(N)) число уникальных вариантов и очередь показа: сначала все варианты по одному разу, затем случайный */
 const IF_TRIALS={1:2,2:2,3:3,4:2,5:2,6:4,7:4,8:4,9:16,10:6,11:2,12:3,13:2,14:4,15:2,16:2,17:2,18:4,19:4,20:2},IF_KEY='robotIfVariants';
-function ifNextVariant(num){const total=IF_TRIALS[num]||1;let s={};try{s=JSON.parse(localStorage.getItem(IF_KEY))||{}}catch(e){}
- const c=+s[num]||0,v=c<total?c:Math.floor(Math.random()*total);
- if(c<total){s[num]=c+1;try{localStorage.setItem(IF_KEY,JSON.stringify(s))}catch(e){}}
+const TASK_VARIANTS={};
+TM.forEach((m,idx)=>{const start=m.index,end=idx+1<TM.length?TM[idx+1].index:TPY.length,src=TPY.slice(start,end).replace(/#.*$/gm,'');let mx=0;for(const pm of src.matchAll(/\b_if_pick\(\s*(\d+)\s*\)/g))mx=Math.max(mx,+pm[1]);if(mx>0)TASK_VARIANTS[m[1]]=mx;else if(m[2]=='if'&&IF_TRIALS[+m[3]])TASK_VARIANTS[m[1]]=IF_TRIALS[+m[3]]});
+const taskVarCount=(t,n)=>TASK_VARIANTS[t+'_task_'+n]||0;
+function ifNextVariant(num,t){t=t||'if';const total=taskVarCount(t,num)||1;const key=t=='if'?String(num):t+':'+num;let s={};try{s=JSON.parse(localStorage.getItem(IF_KEY))||{}}catch(e){}
+ const c=+s[key]||0,v=c<total?c:Math.floor(Math.random()*total);
+ if(c<total){s[key]=c+1;try{localStorage.setItem(IF_KEY,JSON.stringify(s))}catch(e){}}
  return v}
 const RU={left:'влево',right:'вправо',up:'вверх',down:'вниз'};
 const bw=()=>{const w={left:[],right:[],up:[],down:[]},{m,n}=S;for(let i=1;i<=m*n;i++){if((i-1)%n==0)w.left.push(i);if(i%n==0)w.right.push(i);if(i<=n)w.up.push(i);if(i>n*(m-1))w.down.push(i)}return w};
@@ -649,8 +652,8 @@ function addFilled(...a){if(!okc(a))return;const c=cellNo(a);if(!S.init.includes
 function saveEnv(){S.env=JSON.parse(JSON.stringify({robot_start_pos:[S.x,S.y],filled_cells:S.init,walls:S.wall,grid_size:[S.m,S.n],end_position:S.end,cells_to_fill:S.tofill}))}
 function loadEnv(){const e=S.env;if(!e)return;[S.m,S.n]=e.grid_size;S.x=S.sx=e.robot_start_pos[0];S.y=S.sy=e.robot_start_pos[1];S.init=[...(e.filled_cells||[])];S.fill=[...S.init];S.tofill=[...e.cells_to_fill];S.end=e.end_position;S.wall=JSON.parse(JSON.stringify(e.walls));S.dir=0}
 function pyTask(name,num,variant){const m=Sk.importModule('robot_tasks',false,false);Sk.misceval.callsimArray(m.$d.run_task,[new Sk.builtin.str(name),new Sk.builtin.int_(num),new Sk.builtin.int_(variant==null?-1:variant)]);draw()}
-function loadTask(t,n){if(!sameTask(t,n)){resShow(false);S.done=false}S.failEnv=null;clearBump();S.task={type:t,num:n};msg('');clearTask();try{pyTask(t+'_task_'+n,n,t=='if'?ifNextVariant(n):undefined)}catch(e){toast('Ошибка загрузки задания: '+e)}const nm=t[0].toUpperCase()+t.slice(1)+' '+n;sel(nm);stat('Задание '+nm);draw()}
-function reloadTask(variant){S.fill=[];S.init=[];S.tofill=[];S.end=null;S.wall=bw();if(S.task.type=='custom')loadEnv();else pyTask(S.task.type+'_task_'+S.task.num,S.task.num,S.task.type=='if'?(variant==null?ifNextVariant(S.task.num):variant):undefined);draw()}
+function loadTask(t,n){if(!sameTask(t,n)){resShow(false);S.done=false}S.failEnv=null;clearBump();S.task={type:t,num:n};msg('');clearTask();try{pyTask(t+'_task_'+n,n,taskVarCount(t,n)?ifNextVariant(n,t):undefined)}catch(e){toast('Ошибка загрузки задания: '+e)}const nm=t[0].toUpperCase()+t.slice(1)+' '+n;sel(nm);stat('Задание '+nm);draw()}
+function reloadTask(variant){S.fill=[];S.init=[];S.tofill=[];S.end=null;S.wall=bw();if(S.task.type=='custom')loadEnv();else{const vc=taskVarCount(S.task.type,S.task.num);pyTask(S.task.type+'_task_'+S.task.num,S.task.num,vc?(variant==null?ifNextVariant(S.task.num,S.task.type):variant):undefined)}draw()}
 const usesFor=c=>/^\s*for\b.*\bin\b.*:/m.test(c.replace(/("""|''')[\s\S]*?\1/g,'').replace(/"[^"\n]*"|'[^'\n]*'/g,'').replace(/#.*$/gm,''));
 /* for: заголовок цикла оборачивается генератором _it(), он отмечает, что команды робота выполняются именно в теле цикла */
 function instrFor(code){return code.split('\n').map((l,idx)=>{const m=l.match(/^(\s*)for\s+(.+?)\s+in\s+/);if(!m)return l;
@@ -680,11 +683,12 @@ async function runOnce(code,raw){S.stop=false;S.run=true;S.x=S.sx;S.y=S.sy;S.dir
 /* Контрольные прогоны на других (случайно сгенерированных) вариантах поля: решение, подогнанное под один вариант, не пройдёт */
 async function trials(code,raw){
  const saved=envSnap();
- const isIf=S.task&&S.task.type=='if',need=isIf?(IF_TRIALS[S.task.num]||4):TRIAL_N;
+ const vCnt=S.task&&S.task.type!='custom'?taskVarCount(S.task.type,S.task.num):0;
+ const isVar=vCnt>0,need=isVar?vCnt:TRIAL_N;
  const seen=new Set([envSig()]);let idle=0,bad=null,failEnv=null;stat('Проверка на других вариантах поля…','blue');
  S.fast=true;
  let vi=0;
- try{while(seen.size<need&&idle<30){reloadTask(isIf?vi++:undefined);S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[...S.init];const k=envSig();
+ try{while(seen.size<need&&idle<30&&(!isVar||vi<vCnt)){reloadTask(isVar?vi++:undefined);S.x=S.sx;S.y=S.sy;S.dir=0;S.fill=[...S.init];const k=envSig();
    if(seen.has(k)){idle++;continue}seen.add(k);idle=0;
    const r=await runOnce(code,raw);if(r){if(r.stopped){bad=r;break}failEnv=envSnap();bad=r;break}}}
  catch(e){console.error(e)}
