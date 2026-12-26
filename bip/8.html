@@ -1723,8 +1723,8 @@ $('#prev').onclick=()=>{if(step>0){step--;show()}};
 $('#fwd').onclick=()=>{if(passed[step]&&step<STEPS.length-2){step++;show()}};
 const GR=[[0,5,'0','Идеальный программист','Ни разу не разозлил меня! Мои шестерёнки поют!'],[2,4,'1–2','Отличный программист','Я почти не сердился. Очень чисто!'],[5,3,'3–5','Хороший программист','Иногда я хмурился, но ты быстро всё исправлял.'],[10,2,'6–10','Упорный ученик','Было жарковато, но ты не сдался — это главное!'],[17,1,'11–17','Начинающий программист','Я пару раз закипал. Зато теперь ты знаешь, где ошибаешься. Пройди ещё раз!'],[1e9,1,'18+','Терпеливый ученик','Я был в ярости, но ты дошёл до конца. Пройди ещё раз — станет легче!']];
 /* ---------- отправка результата учителю ---------- */
-/* Адрес приёмника результатов (Cloudflare Worker), см. RESULTS_SETUP.md. Если пусто или нет сети — ученику покажется код для отправки учителю. */
-const RESULTS_URL='https://bip-result.punkivanko.workers.dev/';
+/* Адрес приёмника результатов (URL веб-приложения Google Apps Script из google-sheets/Code.gs). Если пусто или нет сети — ученику покажется код для отправки учителю. */
+const RESULTS_URL='https://script.google.com/macros/s/AKfycbzrqK5-lCrPvhxB_ozDKKJkKgx4wVdbbkZs8UIN7aH6iK8OkqEdJD4w4G-D-aufx0YH7w/exec';
 const CODE_PAGE='py';
 function h53(str,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
@@ -1754,7 +1754,7 @@ function initSend(g){
     btn.disabled=true;msg.className='smsg';msg.textContent='Отправляю…';
     try{
       if(!RESULTS_URL)throw new Error('no-url');
-      const r=await fetch(RESULTS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
+      const r=await fetch(RESULTS_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
       const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');
       SENT[LV]={surname,cls};
       box.innerHTML=`<div class="smsg ok">✅ Результат отправлен: ${esc(surname)}, ${esc(cls)}. Молодец!</div>`;
