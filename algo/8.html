@@ -739,10 +739,6 @@ function setRunLn(ln){
   }
  }
 }
-function waitPauseResume(cb){
- const prev=stepWait;
- stepWait=()=>{if(prev)prev();cb()};
-}
 function pauseGate(ln){
  if(SILENT||S.stop)return undefined;
  if(S.stepMode||S.paused){

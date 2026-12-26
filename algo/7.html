@@ -1510,7 +1510,6 @@ function win(id,title,html,w,h,x,y){let e=$(id);if(e){e.style.zIndex=++Z;return 
    e.style.left=lx+'px';e.style.top=ly+'px'};
   document.addEventListener('mousemove',mv);document.addEventListener('mouseup',()=>document.removeEventListener('mousemove',mv),{once:true})};
  e.onmousedown=()=>e.style.zIndex=++Z;hd.lastChild.onclick=()=>e.remove();return e}
-function showTarget(){tsig='';drawT()}
 const HELP_HTML=`<div class="hp">
 <h3>Движение и закрашивание</h3>
 <table>

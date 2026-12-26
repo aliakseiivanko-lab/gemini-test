@@ -526,8 +526,6 @@ async function login(repo, token, remember) {
   const pub = await fetchText('docs/tests.json');
   try { if (pub) $('#perTest').value = JSON.parse(pub).per_test || 5; } catch (e) {}
   await refresh();
-  let rr = ''; try { rr = localStorage.getItem('qa_res_repo') || ''; } catch (e) {}
-  if (rr) { $('#resRepo').value = rr; try { await resOpen(); await resRead(); renderResults(); resMsg('Загружено записей: ' + RES.rows.length + '.'); } catch (e) { resMsg(e.message, 'err'); } }
 }
 $('#btnLogin').onclick = async () => {
   $('#loginErr').textContent = ''; $('#btnLogin').disabled = true;

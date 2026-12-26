@@ -916,11 +916,6 @@ function replaceSpanFix(lineNo,raw,start,end,repl){
   if(!lineNo||typeof raw!=='string'||start<0||end<start)return null;
   return{line:lineNo,text:raw.slice(0,start)+repl+raw.slice(end)};
 }
-function decYcuken(word){
-  let out='';
-  for(const c of word)out+=YCUKEN_MAP[c]||c;
-  return out;
-}
 function cyrInfo(word){
   const chars=[];let fixed='';let ycuken='';
   for(let i=0;i<word.length;i++){
@@ -1075,18 +1070,6 @@ function makeWorld(map){
   if(c==='#')walls.add(k);else if(c==='*'||c==='G')goals.add(k);
   else if(c==='F'){goals.add(k);filled.add(k)}else if(c==='@'){goals.add(k);x=i;y=j}else if(c==='B')targets.add(k);else if(c==='R'){x=i;y=j}}));
  return{w,h,walls,edges,goals,filled,targets,x,y,trace:[],crash:null}}
-function solvedWorld(map,sol){
- const w=makeWorld(map);w.goals.forEach(k=>w.filled.add(k));
- const t=[...w.targets][0];
- if(t){const p=t.split(',').map(Number);w.x=p[0];w.y=p[1];return w}
- if(sol){
-  const sm=MAP,sw=lastWorld,se=EV;
-  try{MAP=map;EV=null;run(sol,[]);if(lastWorld&&!lastWorld.crash){w.x=lastWorld.x;w.y=lastWorld.y;return w}}
-  catch(e){}
-  finally{MAP=sm;lastWorld=sw;EV=se}
- }
- w.x=-1;w.y=-1;
- return w}
 function isWall(w,x,y){return x<0||y<0||x>=w.w||y>=w.h||w.walls.has(x+','+y)}
 function isBlocked(w,x,y,nx,ny){return isWall(w,nx,ny)||(w.edges&&w.edges.has(edgeKey(x,y,nx,ny)))}
 /* запоминаем каждый шаг, чтобы потом показать его на поле */
@@ -1212,7 +1195,6 @@ function diagnoseRich(w,code){
  }
  return{text:p.join(' '),tip:tips.join(' '),marks,soft};
 }
-function diagnose(w,code){return diagnoseRich(w,code).text}
 let LOOP_STATS={forMax:0,forCount:0,whileRan:0,whileCount:0};
 function run(code,inputs){
  const rawLines=code.replace(/\r/g,'').split('\n');
